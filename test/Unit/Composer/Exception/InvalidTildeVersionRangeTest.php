@@ -13,7 +13,6 @@ declare(strict_types=1);
 
 namespace Ergebnis\VersionConstraint\Test\Unit\Composer\Exception;
 
-use Ergebnis\VersionConstraint;
 use Ergebnis\VersionConstraint\Composer;
 use Ergebnis\VersionConstraint\Test;
 use PHPUnit\Framework;

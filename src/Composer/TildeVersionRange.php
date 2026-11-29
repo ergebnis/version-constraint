@@ -13,8 +13,6 @@ declare(strict_types=1);
 
 namespace Ergebnis\VersionConstraint\Composer;
 
-use Ergebnis\VersionConstraint;
-
 final class TildeVersionRange
 {
     private const REGEX = <<<'PCRE'

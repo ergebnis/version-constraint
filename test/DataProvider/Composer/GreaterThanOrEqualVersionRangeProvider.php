@@ -13,8 +13,6 @@ declare(strict_types=1);
 
 namespace Ergebnis\VersionConstraint\Test\DataProvider\Composer;
 
-use Ergebnis\VersionConstraint;
-
 final class GreaterThanOrEqualVersionRangeProvider extends AbstractDataProvider
 {
     /**
