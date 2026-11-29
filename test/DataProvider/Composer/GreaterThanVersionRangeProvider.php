@@ -15,7 +15,7 @@ namespace Ergebnis\VersionConstraint\Test\DataProvider\Composer;
 
 use Ergebnis\VersionConstraint;
 
-final class GreaterThanVersionRangeProvider extends VersionConstraint\Test\DataProvider\Composer\AbstractDataProvider
+final class GreaterThanVersionRangeProvider extends AbstractDataProvider
 {
     /**
      * @see https://getcomposer.org/doc/articles/versions.md#version-range

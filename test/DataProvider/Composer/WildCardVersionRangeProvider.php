@@ -15,7 +15,7 @@ namespace Ergebnis\VersionConstraint\Test\DataProvider\Composer;
 
 use Ergebnis\VersionConstraint;
 
-final class WildCardVersionRangeProvider extends VersionConstraint\Test\DataProvider\Composer\AbstractDataProvider
+final class WildCardVersionRangeProvider extends AbstractDataProvider
 {
     /**
      * @see https://getcomposer.org/doc/articles/versions.md#wildcard-version-range-

@@ -14,6 +14,8 @@ declare(strict_types=1);
 namespace Ergebnis\VersionConstraint\Test\Unit\Composer\Exception;
 
 use Ergebnis\VersionConstraint;
+use Ergebnis\VersionConstraint\Composer;
+use Ergebnis\VersionConstraint\Test;
 use PHPUnit\Framework;
 
 /**
@@ -21,13 +23,13 @@ use PHPUnit\Framework;
  */
 final class InvalidTildeVersionRangeTest extends Framework\TestCase
 {
-    use VersionConstraint\Test\Util\Helper;
+    use Test\Util\Helper;
 
     public function testFromStringReturnsException(): void
     {
         $value = self::faker()->word();
 
-        $exception = VersionConstraint\Composer\Exception\InvalidTildeVersionRange::fromString($value);
+        $exception = Composer\Exception\InvalidTildeVersionRange::fromString($value);
 
         $message = \sprintf(
             'Value "%s" does not appear to be a valid value.',

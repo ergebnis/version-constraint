@@ -15,7 +15,7 @@ namespace Ergebnis\VersionConstraint\Test\DataProvider\Composer;
 
 use Ergebnis\VersionConstraint;
 
-final class HyphenatedVersionRangeProvider extends VersionConstraint\Test\DataProvider\Composer\AbstractDataProvider
+final class HyphenatedVersionRangeProvider extends AbstractDataProvider
 {
     /**
      * @see https://getcomposer.org/doc/articles/versions.md#hyphenated-version-range-

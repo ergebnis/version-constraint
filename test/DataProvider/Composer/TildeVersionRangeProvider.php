@@ -15,7 +15,7 @@ namespace Ergebnis\VersionConstraint\Test\DataProvider\Composer;
 
 use Ergebnis\VersionConstraint;
 
-final class TildeVersionRangeProvider extends VersionConstraint\Test\DataProvider\Composer\AbstractDataProvider
+final class TildeVersionRangeProvider extends AbstractDataProvider
 {
     /**
      * @see https://getcomposer.org/doc/articles/versions.md#tilde-version-range-

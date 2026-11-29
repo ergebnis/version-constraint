@@ -14,6 +14,8 @@ declare(strict_types=1);
 namespace Ergebnis\VersionConstraint\Test\Unit\Composer;
 
 use Ergebnis\VersionConstraint;
+use Ergebnis\VersionConstraint\Composer;
+use Ergebnis\VersionConstraint\Test;
 use PHPUnit\Framework;
 
 /**
@@ -23,7 +25,7 @@ use PHPUnit\Framework;
  */
 final class TildeVersionRangeTest extends Framework\TestCase
 {
-    use VersionConstraint\Test\Util\Helper;
+    use Test\Util\Helper;
 
     /**
      * @dataProvider \Ergebnis\VersionConstraint\Test\DataProvider\Composer\CaretVersionRangeProvider::valid
@@ -38,9 +40,9 @@ final class TildeVersionRangeTest extends Framework\TestCase
      */
     public function testFromStringRejectsInvalidValue(string $value): void
     {
-        $this->expectException(VersionConstraint\Composer\Exception\InvalidTildeVersionRange::class);
+        $this->expectException(Composer\Exception\InvalidTildeVersionRange::class);
 
-        VersionConstraint\Composer\TildeVersionRange::fromString($value);
+        Composer\TildeVersionRange::fromString($value);
     }
 
     /**
@@ -48,7 +50,7 @@ final class TildeVersionRangeTest extends Framework\TestCase
      */
     public function testFromStringReturnsTildeVersionRange(string $value): void
     {
-        $versionConstraint = VersionConstraint\Composer\TildeVersionRange::fromString($value);
+        $versionConstraint = Composer\TildeVersionRange::fromString($value);
 
         self::assertSame($value, $versionConstraint->toString());
     }
