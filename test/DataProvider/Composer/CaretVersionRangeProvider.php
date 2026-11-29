@@ -13,9 +13,7 @@ declare(strict_types=1);
 
 namespace Ergebnis\VersionConstraint\Test\DataProvider\Composer;
 
-use Ergebnis\VersionConstraint;
-
-final class CaretVersionRangeProvider extends VersionConstraint\Test\DataProvider\Composer\AbstractDataProvider
+final class CaretVersionRangeProvider extends AbstractDataProvider
 {
     /**
      * @see https://getcomposer.org/doc/articles/versions.md#caret-version-range-

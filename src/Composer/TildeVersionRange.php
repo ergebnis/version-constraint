@@ -13,8 +13,6 @@ declare(strict_types=1);
 
 namespace Ergebnis\VersionConstraint\Composer;
 
-use Ergebnis\VersionConstraint;
-
 final class TildeVersionRange
 {
     private const REGEX = <<<'PCRE'
@@ -54,12 +52,12 @@ final class TildeVersionRange
     }
 
     /**
-     * @throws VersionConstraint\Composer\Exception\InvalidTildeVersionRange
+     * @throws Exception\InvalidTildeVersionRange
      */
     public static function fromString(string $value): self
     {
         if (1 !== \preg_match(self::REGEX, $value)) {
-            throw VersionConstraint\Composer\Exception\InvalidTildeVersionRange::fromString($value);
+            throw Exception\InvalidTildeVersionRange::fromString($value);
         }
 
         return new self($value);
