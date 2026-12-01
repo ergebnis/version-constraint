@@ -13,7 +13,7 @@ declare(strict_types=1);
 
 namespace Ergebnis\VersionConstraint\Composer;
 
-final class Interval
+final class NumericInterval
 {
     private Bound $start;
     private Bound $end;

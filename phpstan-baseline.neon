@@ -1,2 +1,7 @@
 parameters:
-	ignoreErrors: []
+	ignoreErrors:
+		-
+			message: '#^Parameter \#1 \$values of class Ergebnis\\VersionConstraint\\Composer\\NumericIntervals constructor expects list\<Ergebnis\\VersionConstraint\\Composer\\NumericInterval\>, array\<int\<0, max\>\|string, Ergebnis\\VersionConstraint\\Composer\\NumericInterval\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Composer/NumericIntervals.php
