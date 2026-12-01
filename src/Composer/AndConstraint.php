@@ -13,7 +13,7 @@ declare(strict_types=1);
 
 namespace Ergebnis\VersionConstraint\Composer;
 
-final class AndConstraint
+final class AndConstraint implements Constraint
 {
     /**
      * @var list<SingleVersionConstraint>

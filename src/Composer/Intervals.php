@@ -57,4 +57,56 @@ final class Intervals
     {
         return $this->branches;
     }
+
+    /**
+     * @see https://github.com/composer/semver/blob/3.6.0/src/Intervals.php#L53-L100
+     */
+    public function isSubsetOf(self $other): bool
+    {
+        $intersection = IntervalsFactory::intersection(
+            $this,
+            $other,
+        );
+
+        if (\count($intersection->numeric) !== \count($this->numeric)) {
+            return false;
+        }
+
+        foreach ($intersection->numeric as $index => $interval) {
+            $candidate = $this->numeric[$index];
+
+            if (!self::boundsAreEqual($candidate->start(), $interval->start())) {
+                return false;
+            }
+
+            if (!self::boundsAreEqual($candidate->end(), $interval->end())) {
+                return false;
+            }
+        }
+
+        if ($intersection->branches->isExclusive() !== $this->branches->isExclusive()) {
+            return false;
+        }
+
+        if ($intersection->branches->names() !== $this->branches->names()) {
+            return false;
+        }
+
+        return true;
+    }
+
+    private static function boundsAreEqual(
+        Bound $one,
+        Bound $two
+    ): bool {
+        if ($one->operator() !== $two->operator()) {
+            return false;
+        }
+
+        if ($one->version()->toString() !== $two->version()->toString()) {
+            return false;
+        }
+
+        return true;
+    }
 }
