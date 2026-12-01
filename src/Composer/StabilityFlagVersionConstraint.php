@@ -73,4 +73,9 @@ final class StabilityFlagVersionConstraint implements SingleVersionConstraint
     {
         return $this->stabilityFlag;
     }
+
+    public function intervals(): Intervals
+    {
+        return IntervalsFactory::fromSingleVersionConstraint($this);
+    }
 }

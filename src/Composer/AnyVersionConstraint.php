@@ -46,4 +46,9 @@ final class AnyVersionConstraint implements SingleVersionConstraint
     {
         return $this->value;
     }
+
+    public function intervals(): Intervals
+    {
+        return IntervalsFactory::fromSingleVersionConstraint($this);
+    }
 }

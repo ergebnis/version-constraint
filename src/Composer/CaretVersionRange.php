@@ -64,6 +64,11 @@ final class CaretVersionRange implements SingleVersionConstraint
         return $this->version;
     }
 
+    public function intervals(): Intervals
+    {
+        return IntervalsFactory::fromSingleVersionConstraint($this);
+    }
+
     /**
      * @param array<int|string, string> $matches
      */

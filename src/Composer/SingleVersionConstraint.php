@@ -16,4 +16,6 @@ namespace Ergebnis\VersionConstraint\Composer;
 interface SingleVersionConstraint
 {
     public function toString(): string;
+
+    public function intervals(): Intervals;
 }

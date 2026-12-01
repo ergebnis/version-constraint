@@ -74,4 +74,9 @@ final class InlineAliasVersionConstraint implements SingleVersionConstraint
     {
         return $this->alias;
     }
+
+    public function intervals(): Intervals
+    {
+        return IntervalsFactory::fromSingleVersionConstraint($this);
+    }
 }
