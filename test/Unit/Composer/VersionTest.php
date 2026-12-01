@@ -22,6 +22,7 @@ use PHPUnit\Framework;
  *
  * @uses \Ergebnis\VersionConstraint\Composer\InvalidVersion
  * @uses \Ergebnis\VersionConstraint\Composer\NormalizedVersion
+ * @uses \Ergebnis\VersionConstraint\Composer\Pattern
  */
 final class VersionTest extends Framework\TestCase
 {
