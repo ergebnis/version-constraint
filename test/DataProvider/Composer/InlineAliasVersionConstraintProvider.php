@@ -23,7 +23,6 @@ final class InlineAliasVersionConstraintProvider extends AbstractDataProvider
         yield from self::provideValues([
             'inline-alias-branch-dev-main-as-major-one-minor-zero-x-dev' => 'dev-main as 1.0.x-dev',
             'inline-alias-commit-reference-as-major-one-minor-zero' => 'dev-main#abc123 as 1.0',
-            'inline-alias-greater-than-or-equal-whitespace-major-one-minor-zero-as-major-one-minor-zero' => '>= 1.0 as 1.0',
             'inline-alias-major-minor-one-patch-zero-as-major-minor-one-patch-zero' => '4.1.0 as 4.1.0',
             'inline-alias-major-one-minor-zero-as-word' => '1.0 as foo',
             'inline-alias-stability-flag-as-major-one-minor-zero' => '1.0@dev as 1.0',

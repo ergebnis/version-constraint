@@ -114,6 +114,16 @@ final class GreaterThanOrEqualVersionRangeTest extends Framework\TestCase
                 Composer\ComparisonOperator::fromString('>='),
                 Composer\Version::fromString('1.0'),
             ],
+            'greater-than-or-equal-whitespace-major-one-minor-zero-as-major-one-minor-zero' => [
+                '>= 1.0 as 1.0',
+                Composer\ComparisonOperator::fromString('>='),
+                Composer\Version::fromString('1.0'),
+            ],
+            'greater-than-or-equal-whitespace-major-one-minor-zero-stability-flag-dev' => [
+                '>= 1.0@dev',
+                Composer\ComparisonOperator::fromString('>='),
+                Composer\Version::fromString('1.0'),
+            ],
         ];
 
         foreach ($values as $key => [$value, $operator, $version]) {

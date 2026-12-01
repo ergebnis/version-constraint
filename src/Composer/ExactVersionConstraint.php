@@ -32,10 +32,6 @@ final class ExactVersionConstraint implements SingleVersionConstraint
      */
     public static function fromString(string $value): self
     {
-        if (1 === \preg_match(Pattern::COMMIT_REFERENCE, $value)) {
-            throw InvalidExactVersionConstraint::notRecognizedByComposer($value);
-        }
-
         try {
             $comparison = Comparison::fromString($value);
         } catch (InvalidVersion $invalidVersion) {

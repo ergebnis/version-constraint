@@ -42,10 +42,15 @@ final class ComparisonTest extends Framework\TestCase
     public static function provideValueThatIsNotAComparison(): iterable
     {
         $values = [
+            'branch-with-dev-suffix-and-inline-alias-after-whitespace' => '>= foo-dev as 1.0',
+            'branch-with-dev-suffix-and-inline-alias-with-dev-suffix-after-whitespace' => '>= foo-dev as bar-dev',
             'branch-with-dev-suffix-and-trailing-tab' => "foo-dev\t",
+            'commit-reference' => 'dev-main#abc123',
             'empty' => '',
+            'inline-alias' => '1.0 as 1.0',
             'operator-only' => '>=',
             'operator-with-whitespace-only' => '>= ',
+            'stability-flag' => '1.0@dev',
         ];
 
         foreach ($values as $key => $value) {
@@ -124,6 +129,16 @@ final class ComparisonTest extends Framework\TestCase
             'not-equal' => [
                 '!=1.0',
                 Composer\ComparisonOperator::fromString('!='),
+                Composer\Version::fromString('1.0'),
+            ],
+            'with-inline-alias-after-whitespace' => [
+                '>= 1.0 as 2.0',
+                Composer\ComparisonOperator::fromString('>='),
+                Composer\Version::fromString('1.0'),
+            ],
+            'with-stability-flag-after-whitespace' => [
+                '>= 1.0@dev',
+                Composer\ComparisonOperator::fromString('>='),
                 Composer\Version::fromString('1.0'),
             ],
             'with-trailing-new-line-and-text' => [
