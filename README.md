@@ -46,7 +46,7 @@ echo $version->toString(); // v1.2-beta1
 echo $version->toNormalizedVersion()->toString(); // 1.2.0.0-beta1
 ```
 
-`Composer\Version::toNormalizedVersion()` returns a `Composer\NormalizedVersion`, which `compare()` orders the way `version_compare()` does.
+`Composer\Version::toNormalizedVersion()` returns a `Composer\NormalizedVersion`, which `compare()` orders the way `version_compare()` does, and which `Composer\Bound::version()` returns as well.
 
 `Composer\Version::fromString()` accepts every version that [`composer/semver`](https://github.com/composer/semver) normalizes and that can appear in a version constraint, as well as branch names with a `-dev` suffix such as `main-dev`, which [`composer/semver`](https://github.com/composer/semver) reads as `dev-main` in version constraints, and throws a `Composer\InvalidVersion` for every other value. Surrounding whitespace, inline aliases (`1.0 as 1.0`), stability flags (`1.0@beta`), and `|`, `,` or whitespace where Composer splits a version constraint (`dev-a ^1.0`) are not part of a version.
 
