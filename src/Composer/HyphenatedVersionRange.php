@@ -15,15 +15,18 @@ namespace Ergebnis\VersionConstraint\Composer;
 
 final class HyphenatedVersionRange implements SingleVersionConstraint
 {
+    private string $value;
     private Version $from;
     private string $separator;
     private Version $to;
 
     private function __construct(
+        string $value,
         Version $from,
         string $separator,
         Version $to
     ) {
+        $this->value = $value;
         $this->from = $from;
         $this->separator = $separator;
         $this->to = $to;
@@ -46,6 +49,7 @@ final class HyphenatedVersionRange implements SingleVersionConstraint
         }
 
         return new self(
+            $value,
             $from,
             $matches['separator'],
             $to,
@@ -54,7 +58,7 @@ final class HyphenatedVersionRange implements SingleVersionConstraint
 
     public function toString(): string
     {
-        return $this->from->toString() . $this->separator . $this->to->toString();
+        return $this->value;
     }
 
     public function from(): Version

@@ -45,9 +45,9 @@ use PHPUnit\Framework;
 final class OrConstraintTest extends Framework\TestCase
 {
     /**
-     * @dataProvider provideValueWithSurroundingWhitespace
+     * @dataProvider provideValueThatIsNotAnOrConstraint
      */
-    public function testFromStringThrowsInvalidOrConstraintWhenValueHasSurroundingWhitespace(string $value): void
+    public function testFromStringThrowsInvalidOrConstraintWhenValueIsNotAnOrConstraint(string $value): void
     {
         $this->expectException(Composer\InvalidOrConstraint::class);
 
@@ -57,9 +57,10 @@ final class OrConstraintTest extends Framework\TestCase
     /**
      * @return \Generator<string, array{0: string}>
      */
-    public static function provideValueWithSurroundingWhitespace(): iterable
+    public static function provideValueThatIsNotAnOrConstraint(): iterable
     {
         $values = [
+            'invalid-and-constraint' => '^1.0 || foo',
             'leading' => ' ^1.0 || ^2.0',
             'trailing' => '^1.0 || ^2.0 ',
         ];

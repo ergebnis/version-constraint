@@ -47,6 +47,13 @@ final class CaretVersionRangeTest extends Framework\TestCase
         Composer\CaretVersionRange::fromString($value);
     }
 
+    public function testFromStringThrowsInvalidCaretVersionRangeWhenValueEndsWithNewLineAndHasNoStability(): void
+    {
+        $this->expectException(Composer\InvalidCaretVersionRange::class);
+
+        Composer\CaretVersionRange::fromString("^1\n");
+    }
+
     /**
      * @dataProvider \Ergebnis\VersionConstraint\Test\DataProvider\Composer\CaretVersionRangeProvider::valid
      */
@@ -63,5 +70,33 @@ final class CaretVersionRangeTest extends Framework\TestCase
         ));
 
         self::assertEquals($expectedVersion, $versionConstraint->version());
+    }
+
+    /**
+     * @dataProvider provideValueEndingWithNewLineAndHavingStability
+     */
+    public function testFromStringReturnsCaretVersionRangeWhenValueEndsWithNewLineAndHasStability(string $value): void
+    {
+        $versionConstraint = Composer\CaretVersionRange::fromString($value);
+
+        self::assertSame($value, $versionConstraint->toString());
+    }
+
+    /**
+     * @return \Generator<string, array{0: string}>
+     */
+    public static function provideValueEndingWithNewLineAndHavingStability(): iterable
+    {
+        $values = [
+            'branch' => "^1.x-dev\n",
+            'dev' => "^1-dev\n",
+            'stability' => "^1-beta\n",
+        ];
+
+        foreach ($values as $key => $value) {
+            yield $key => [
+                $value,
+            ];
+        }
     }
 }

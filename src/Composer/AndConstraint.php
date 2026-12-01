@@ -48,16 +48,30 @@ final class AndConstraint
             throw InvalidAndConstraint::notRecognizedByComposer($value);
         }
 
-        $parts = \preg_split(
-            '{((?<!^|as|[=>< ,]) *(?<!-)[, ](?!-) *(?!,|as|$))}',
+        \preg_match_all(
+            Pattern::AND_SEPARATOR,
             $value,
-            -1,
-            \PREG_SPLIT_DELIM_CAPTURE,
+            $matches,
+            \PREG_OFFSET_CAPTURE,
         );
 
-        if (!\is_array($parts)) {
-            throw InvalidAndConstraint::notRecognizedByComposer($value);
+        $parts = [];
+        $offset = 0;
+
+        foreach ($matches[0] as [$separator, $position]) {
+            $parts[] = \substr(
+                $value,
+                $offset,
+                $position - $offset,
+            );
+            $parts[] = $separator;
+            $offset = $position + \strlen($separator);
         }
+
+        $parts[] = \substr(
+            $value,
+            $offset,
+        );
 
         $singleVersionConstraints = [];
         $separators = [];

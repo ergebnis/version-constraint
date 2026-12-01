@@ -32,6 +32,8 @@ final class GreaterThanOrEqualVersionRangeProvider extends AbstractDataProvider
             'greater-than-or-equal-v-major-one' => '>=v1',
             'greater-than-or-equal-v-major-one-minor-patch' => '>=v1.2.3',
             'greater-than-or-equal-whitespace-major-one-minor-zero' => '>= 1.0',
+            'greater-than-or-equal-whitespace-major-one-minor-zero-as-major-one-minor-zero' => '>= 1.0 as 1.0',
+            'greater-than-or-equal-whitespace-major-one-minor-zero-stability-flag-dev' => '>= 1.0@dev',
         ]);
     }
 }

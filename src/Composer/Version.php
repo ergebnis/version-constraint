@@ -18,7 +18,6 @@ namespace Ergebnis\VersionConstraint\Composer;
  */
 final class Version
 {
-    private const AND_SEPARATOR = '{(?<!^|as|[=>< ,]) *(?<!-)[, ](?!-) *(?!,|as|$)}';
     private const BRANCH_WITH_DEV_SUFFIX = '{^[0-9a-zA-Z-./]+$}';
     private const BUILD_METADATA = <<<'EOD'
         {
@@ -79,7 +78,6 @@ final class Version
             $
         }ix
         EOD;
-    private const OR_SEPARATOR = '{\s*\|\|?\s*}';
     private const STABILITY_FLAG_SUFFIX = '{@(?:' . Pattern::STABILITIES . ')$}i';
     private string $value;
     private NormalizedVersion $normalizedVersion;
@@ -109,11 +107,11 @@ final class Version
             throw InvalidVersion::notRecognizedByComposer($value);
         }
 
-        if (1 === \preg_match(self::OR_SEPARATOR, $value)) {
+        if (1 === \preg_match(Pattern::OR_SEPARATOR, $value)) {
             throw InvalidVersion::notRecognizedByComposer($value);
         }
 
-        if (1 === \preg_match(self::AND_SEPARATOR, $value)) {
+        if (1 === \preg_match(Pattern::AND_SEPARATOR, $value)) {
             throw InvalidVersion::notRecognizedByComposer($value);
         }
 

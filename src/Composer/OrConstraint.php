@@ -44,20 +44,30 @@ final class OrConstraint
      */
     public static function fromString(string $value): self
     {
-        if (\trim($value) !== $value) {
-            throw InvalidOrConstraint::notRecognizedByComposer($value);
-        }
-
-        $parts = \preg_split(
-            '{(\s*\|\|?\s*)}',
+        \preg_match_all(
+            Pattern::OR_SEPARATOR,
             $value,
-            -1,
-            \PREG_SPLIT_DELIM_CAPTURE,
+            $matches,
+            \PREG_OFFSET_CAPTURE,
         );
 
-        if (!\is_array($parts)) {
-            throw InvalidOrConstraint::notRecognizedByComposer($value);
+        $parts = [];
+        $offset = 0;
+
+        foreach ($matches[0] as [$separator, $position]) {
+            $parts[] = \substr(
+                $value,
+                $offset,
+                $position - $offset,
+            );
+            $parts[] = $separator;
+            $offset = $position + \strlen($separator);
         }
+
+        $parts[] = \substr(
+            $value,
+            $offset,
+        );
 
         $andConstraints = [];
         $separators = [];

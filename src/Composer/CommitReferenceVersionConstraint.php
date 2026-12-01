@@ -15,13 +15,16 @@ namespace Ergebnis\VersionConstraint\Composer;
 
 final class CommitReferenceVersionConstraint implements SingleVersionConstraint
 {
+    private string $value;
     private SingleVersionConstraint $constraint;
     private string $commitReference;
 
     private function __construct(
+        string $value,
         SingleVersionConstraint $constraint,
         string $commitReference
     ) {
+        $this->value = $value;
         $this->constraint = $constraint;
         $this->commitReference = $commitReference;
     }
@@ -35,7 +38,7 @@ final class CommitReferenceVersionConstraint implements SingleVersionConstraint
             throw InvalidCommitReferenceVersionConstraint::notRecognizedByComposer($value);
         }
 
-        if (1 === \preg_match('{^([^,\s]*?)@(' . Pattern::STABILITIES . ')$}i', $value)) {
+        if (1 === \preg_match(Pattern::STABILITY_FLAG, $value)) {
             throw InvalidCommitReferenceVersionConstraint::notRecognizedByComposer($value);
         }
 
@@ -50,6 +53,7 @@ final class CommitReferenceVersionConstraint implements SingleVersionConstraint
         }
 
         return new self(
+            $value,
             $constraint,
             $matches['commitReference'],
         );
@@ -57,7 +61,7 @@ final class CommitReferenceVersionConstraint implements SingleVersionConstraint
 
     public function toString(): string
     {
-        return $this->constraint->toString() . '#' . $this->commitReference;
+        return $this->value;
     }
 
     public function constraint(): SingleVersionConstraint

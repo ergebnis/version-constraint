@@ -36,19 +36,15 @@ final class VersionConstraint
     {
         $trimmed = \trim($value);
 
-        if ('' === $trimmed) {
-            throw InvalidVersionConstraint::notRecognizedByComposer($value);
-        }
-
-        $leadingWhitespace = \mb_substr(
+        $leadingWhitespace = \substr(
             $value,
             0,
-            \mb_strlen($value) - \mb_strlen(\ltrim($value)),
+            \strlen($value) - \strlen(\ltrim($value)),
         );
 
-        $trailingWhitespace = \mb_substr(
+        $trailingWhitespace = \substr(
             $value,
-            \mb_strlen(\rtrim($value)),
+            \strlen(\rtrim($value)),
         );
 
         try {

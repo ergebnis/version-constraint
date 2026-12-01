@@ -41,9 +41,15 @@ final class ComparisonTest extends Framework\TestCase
     public static function provideValueThatIsNotAComparison(): iterable
     {
         $values = [
+            'branch-with-dev-suffix-and-inline-alias-after-whitespace' => '>= foo-dev as 1.0',
+            'branch-with-dev-suffix-and-inline-alias-with-dev-suffix-after-whitespace' => '>= foo-dev as bar-dev',
+            'branch-with-dev-suffix-and-trailing-tab' => "foo-dev\t",
+            'commit-reference' => 'dev-main#abc123',
             'empty' => '',
+            'inline-alias' => '1.0 as 1.0',
             'operator-only' => '>=',
             'operator-with-whitespace-only' => '>= ',
+            'stability-flag' => '1.0@dev',
         ];
 
         foreach ($values as $key => $value) {
@@ -74,6 +80,16 @@ final class ComparisonTest extends Framework\TestCase
     public static function provideValueOperatorAndVersion(): iterable
     {
         $values = [
+            'branch-with-dev-prefix-named-dev-and-trailing-tab' => [
+                ">=dev-dev\t",
+                '>=',
+                'dev-dev',
+            ],
+            'branch-with-dev-suffix' => [
+                'foo-dev',
+                '',
+                'foo-dev',
+            ],
             'equal' => [
                 '=1.0',
                 '=',
@@ -114,6 +130,26 @@ final class ComparisonTest extends Framework\TestCase
                 '!=',
                 '1.0',
             ],
+            'with-inline-alias-after-whitespace' => [
+                '>= 1.0 as 2.0',
+                '>=',
+                '1.0',
+            ],
+            'with-stability-flag-after-whitespace' => [
+                '>= 1.0@dev',
+                '>=',
+                '1.0',
+            ],
+            'with-trailing-new-line-and-text' => [
+                ">=1.0\nfoo",
+                '>=',
+                '1.0',
+            ],
+            'with-trailing-tab' => [
+                ">=1.0\t",
+                '>=',
+                '1.0',
+            ],
             'without-operator' => [
                 '1.0',
                 '',
@@ -127,11 +163,6 @@ final class ComparisonTest extends Framework\TestCase
             'without-operator-with-leading-whitespace' => [
                 ' 1.0',
                 '',
-                '1.0',
-            ],
-            'with-trailing-new-line-and-text' => [
-                ">=1.0\nfoo",
-                '>=',
                 '1.0',
             ],
         ];

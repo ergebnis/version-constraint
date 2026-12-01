@@ -58,7 +58,7 @@ final class ExactVersionConstraintTest extends Framework\TestCase
         self::assertSame($value, $versionConstraint->toString());
 
         $expectedVersion = Composer\Version::fromString((string) \preg_replace(
-            '{^(<>|!=|>=?|<=?|==?)?\s*}',
+            '{^(<>|!=|>=?|<=?|==?)?\s*| +as +\S+$|@\w+$}',
             '',
             $value,
         ));

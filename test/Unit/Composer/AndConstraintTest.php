@@ -60,6 +60,7 @@ final class AndConstraintTest extends Framework\TestCase
     public static function provideValueThatIsNotAnAndConstraint(): iterable
     {
         $values = [
+            'invalid-single-version-constraint' => '>=1.0 foo',
             'leading-whitespace' => ' >=1.0 <2.0',
             'or-constraint' => '^1.0 || ^2.0',
             'trailing-whitespace' => '>=1.0 <2.0 ',
