@@ -45,4 +45,37 @@ final class Intervals
     {
         return $this->branches;
     }
+
+    /**
+     * @see https://github.com/composer/semver/blob/3.6.0/src/Intervals.php#L53-L100
+     */
+    public function isSubsetOf(self $other): bool
+    {
+        $intersection = IntervalsFactory::intersection(
+            $this,
+            $other,
+        );
+
+        if (\count($intersection->numericIntervals->values()) !== \count($this->numericIntervals->values())) {
+            return false;
+        }
+
+        foreach ($intersection->numericIntervals->values() as $index => $interval) {
+            $candidate = $this->numericIntervals->values()[$index];
+
+            if (!$candidate->start()->equals($interval->start())) {
+                return false;
+            }
+
+            if (!$candidate->end()->equals($interval->end())) {
+                return false;
+            }
+        }
+
+        if (!$intersection->branches->equals($this->branches)) {
+            return false;
+        }
+
+        return true;
+    }
 }

@@ -72,6 +72,16 @@ final class IntervalsFactory
         return self::disjunction(...$groups);
     }
 
+    public static function intersection(
+        Intervals $one,
+        Intervals $two
+    ): Intervals {
+        return self::conjunction(
+            $one,
+            $two,
+        );
+    }
+
     /**
      * @return non-empty-list<Intervals>
      */
