@@ -16,15 +16,18 @@ namespace Ergebnis\VersionConstraint\Composer;
 final class InlineAliasVersionConstraint implements SingleVersionConstraint
 {
     private const INLINE_ALIAS_VERSION_CONSTRAINT = '{^(?P<aliased>' . Pattern::OPERAND . '++)(?P<separator> ++as ++)(?P<alias>[^,\s]++)$}';
+    private string $value;
     private SingleVersionConstraint $aliased;
     private InlineAliasSeparator $separator;
     private InlineAlias $alias;
 
     private function __construct(
+        string $value,
         SingleVersionConstraint $aliased,
         InlineAliasSeparator $separator,
         InlineAlias $alias
     ) {
+        $this->value = $value;
         $this->aliased = $aliased;
         $this->separator = $separator;
         $this->alias = $alias;
@@ -46,6 +49,7 @@ final class InlineAliasVersionConstraint implements SingleVersionConstraint
         }
 
         return new self(
+            $value,
             $aliased,
             InlineAliasSeparator::fromString($matches['separator']),
             InlineAlias::fromString($matches['alias']),
@@ -54,12 +58,7 @@ final class InlineAliasVersionConstraint implements SingleVersionConstraint
 
     public function toString(): string
     {
-        return \sprintf(
-            '%s%s%s',
-            $this->aliased->toString(),
-            $this->separator->toString(),
-            $this->alias->toString(),
-        );
+        return $this->value;
     }
 
     public function aliased(): SingleVersionConstraint
