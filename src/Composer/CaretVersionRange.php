@@ -35,6 +35,13 @@ final class CaretVersionRange implements SingleVersionConstraint
             throw InvalidCaretVersionRange::notRecognizedByComposer($value);
         }
 
+        if (
+            "\n" === \substr($value, -1)
+            && !self::hasStability($matches)
+        ) {
+            throw InvalidCaretVersionRange::notRecognizedByComposer($value);
+        }
+
         try {
             $version = Version::fromString($matches['version']);
         } catch (InvalidVersion $invalidVersion) {
@@ -55,5 +62,28 @@ final class CaretVersionRange implements SingleVersionConstraint
     public function version(): Version
     {
         return $this->version;
+    }
+
+    /**
+     * @param array<int|string, string> $matches
+     */
+    private static function hasStability(array $matches): bool
+    {
+        $indexes = [
+            6,
+            8,
+            9,
+        ];
+
+        foreach ($indexes as $index) {
+            if (
+                \array_key_exists($index, $matches)
+                && '' !== $matches[$index]
+            ) {
+                return true;
+            }
+        }
+
+        return false;
     }
 }

@@ -47,6 +47,13 @@ final class TildeVersionRangeTest extends Framework\TestCase
         Composer\TildeVersionRange::fromString($value);
     }
 
+    public function testFromStringThrowsInvalidTildeVersionRangeWhenValueEndsWithNewLineAndHasNoStability(): void
+    {
+        $this->expectException(Composer\InvalidTildeVersionRange::class);
+
+        Composer\TildeVersionRange::fromString("~1\n");
+    }
+
     /**
      * @dataProvider \Ergebnis\VersionConstraint\Test\DataProvider\Composer\TildeVersionRangeProvider::valid
      */
@@ -63,5 +70,33 @@ final class TildeVersionRangeTest extends Framework\TestCase
         ));
 
         self::assertEquals($expectedVersion, $versionConstraint->version());
+    }
+
+    /**
+     * @dataProvider provideValueEndingWithNewLineAndHavingStability
+     */
+    public function testFromStringReturnsTildeVersionRangeWhenValueEndsWithNewLineAndHasStability(string $value): void
+    {
+        $versionConstraint = Composer\TildeVersionRange::fromString($value);
+
+        self::assertSame($value, $versionConstraint->toString());
+    }
+
+    /**
+     * @return \Generator<string, array{0: string}>
+     */
+    public static function provideValueEndingWithNewLineAndHavingStability(): iterable
+    {
+        $values = [
+            'branch' => "~1.x-dev\n",
+            'dev' => "~1-dev\n",
+            'stability' => "~1-beta\n",
+        ];
+
+        foreach ($values as $key => $value) {
+            yield $key => [
+                $value,
+            ];
+        }
     }
 }
