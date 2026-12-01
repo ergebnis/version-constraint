@@ -49,7 +49,7 @@ final class AndConstraint
         }
 
         \preg_match_all(
-            '{(?<!^|as|[=>< ,]) *(?<!-)[, ](?!-) *(?!,|as|$)}',
+            Pattern::AND_SEPARATOR,
             $value,
             $matches,
             \PREG_OFFSET_CAPTURE,
