@@ -72,6 +72,7 @@ echo $one->compare($two); // -1
 
 ### Version constraints
 
+- [`Ergebnis\VersionConstraint\Composer\AndConstraint`](#composerversionconstraint)
 - [`Ergebnis\VersionConstraint\Composer\AnyVersionConstraint`](#single-version-constraints)
 - [`Ergebnis\VersionConstraint\Composer\CaretVersionRange`](#single-version-constraints)
 - [`Ergebnis\VersionConstraint\Composer\CommitReferenceVersionConstraint`](#single-version-constraints)
@@ -83,9 +84,35 @@ echo $one->compare($two); // -1
 - [`Ergebnis\VersionConstraint\Composer\LessThanOrEqualVersionRange`](#single-version-constraints)
 - [`Ergebnis\VersionConstraint\Composer\LessThanVersionRange`](#single-version-constraints)
 - [`Ergebnis\VersionConstraint\Composer\NotEqualVersionConstraint`](#single-version-constraints)
+- [`Ergebnis\VersionConstraint\Composer\OrConstraint`](#composerversionconstraint)
 - [`Ergebnis\VersionConstraint\Composer\StabilityFlagVersionConstraint`](#single-version-constraints)
 - [`Ergebnis\VersionConstraint\Composer\TildeVersionRange`](#single-version-constraints)
+- [`Ergebnis\VersionConstraint\Composer\VersionConstraint`](#composerversionconstraint)
 - [`Ergebnis\VersionConstraint\Composer\WildcardVersionRange`](#single-version-constraints)
+
+#### `Composer\VersionConstraint`
+
+##### Create a `Composer\VersionConstraint` from a string
+
+```php
+<?php
+
+declare(strict_types=1);
+
+use Ergebnis\VersionConstraint;
+
+$versionConstraint = VersionConstraint\Composer\VersionConstraint::fromString(' >=1.0 <1.5 || ^2.0 ');
+
+echo $versionConstraint->toString(); // ' >=1.0 <1.5 || ^2.0 '
+
+foreach ($versionConstraint->orConstraint()->andConstraints() as $andConstraint) {
+    foreach ($andConstraint->singleVersionConstraints() as $singleVersionConstraint) {
+        echo $singleVersionConstraint->toString(); // '>=1.0', then '<1.5', then '^2.0'
+    }
+}
+```
+
+`Composer\VersionConstraint::fromString()` accepts every version constraint that [`composer/semver`](https://github.com/composer/semver) accepts, keeps the leading and trailing whitespace, and returns the value as written from `toString()`. A `Composer\OrConstraint` holds the `Composer\AndConstraint`s separated by `||` or `|`, and a `Composer\AndConstraint` holds the single version constraints separated by spaces or commas, each with its separators as written.
 
 #### Single version constraints
 

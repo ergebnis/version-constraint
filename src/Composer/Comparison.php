@@ -37,21 +37,14 @@ final class Comparison
      */
     public static function fromString(string $value): self
     {
-        if (1 !== \preg_match('{^(?P<operator><>|!=|>=?|<=?|==?)?(?P<whitespace>\s*)(?P<version>\S.*)$}s', $value, $matches)) {
-            throw InvalidVersion::notRecognizedByComposer($value);
-        }
-
-        if (
-            '' === $matches['operator']
-            && '' !== $matches['whitespace']
-        ) {
+        if (1 !== \preg_match('{^(?P<operator><>|!=|>=?|<=?|==?)?\s*(?P<version>\S[^\n]*)}', $value, $matches)) {
             throw InvalidVersion::notRecognizedByComposer($value);
         }
 
         return new self(
             $value,
             $matches['operator'],
-            Version::fromString($matches['version']),
+            Version::fromString(\trim($matches['version'])),
         );
     }
 

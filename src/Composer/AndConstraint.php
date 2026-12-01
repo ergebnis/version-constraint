@@ -1,0 +1,115 @@
+<?php
+
+declare(strict_types=1);
+
+/**
+ * Copyright (c) 2023-2026 Andreas Möller
+ *
+ * For the full copyright and license information, please view
+ * the LICENSE.md file that was distributed with this source code.
+ *
+ * @see https://github.com/ergebnis/version-constraint
+ */
+
+namespace Ergebnis\VersionConstraint\Composer;
+
+final class AndConstraint
+{
+    /**
+     * @var list<SingleVersionConstraint>
+     */
+    private array $singleVersionConstraints;
+
+    /**
+     * @var list<string>
+     */
+    private array $separators;
+
+    /**
+     * @param list<SingleVersionConstraint> $singleVersionConstraints
+     * @param list<string>                  $separators
+     */
+    private function __construct(
+        array $singleVersionConstraints,
+        array $separators
+    ) {
+        $this->singleVersionConstraints = $singleVersionConstraints;
+        $this->separators = $separators;
+    }
+
+    /**
+     * @see https://github.com/composer/semver/blob/3.6.0/src/VersionParser.php#L264
+     *
+     * @throws InvalidAndConstraint
+     */
+    public static function fromString(string $value): self
+    {
+        if (\trim($value) !== $value) {
+            throw InvalidAndConstraint::notRecognizedByComposer($value);
+        }
+
+        $parts = \preg_split(
+            '{((?<!^|as|[=>< ,]) *(?<!-)[, ](?!-) *(?!,|as|$))}',
+            $value,
+            -1,
+            \PREG_SPLIT_DELIM_CAPTURE,
+        );
+
+        if (!\is_array($parts)) {
+            throw InvalidAndConstraint::notRecognizedByComposer($value);
+        }
+
+        $singleVersionConstraints = [];
+        $separators = [];
+
+        foreach ($parts as $index => $part) {
+            if (1 === $index % 2) {
+                $separators[] = $part;
+
+                continue;
+            }
+
+            try {
+                $singleVersionConstraints[] = SingleVersionConstraintParser::parse($part);
+            } catch (InvalidSingleVersionConstraint $exception) {
+                throw InvalidAndConstraint::notRecognizedByComposer($value);
+            }
+        }
+
+        return new self(
+            $singleVersionConstraints,
+            $separators,
+        );
+    }
+
+    public function toString(): string
+    {
+        $value = '';
+
+        foreach ($this->singleVersionConstraints as $index => $singleVersionConstraint) {
+            if (0 < $index) {
+                $value .= $this->separators[$index - 1];
+            }
+
+            $value .= $singleVersionConstraint->toString();
+        }
+
+        return $value;
+    }
+
+    /**
+     * @return list<SingleVersionConstraint>
+     */
+    public function singleVersionConstraints(): array
+    {
+        return $this->singleVersionConstraints;
+    }
+
+    /**
+     * @return list<string>
+     */
+    public function separators(): array
+    {
+        return $this->separators;
+    }
+}
