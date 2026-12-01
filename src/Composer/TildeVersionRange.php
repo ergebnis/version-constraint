@@ -15,6 +15,7 @@ namespace Ergebnis\VersionConstraint\Composer;
 
 final class TildeVersionRange implements SingleVersionConstraint
 {
+    private ?Intervals $intervals = null;
     private string $value;
     private Version $version;
 
@@ -62,6 +63,15 @@ final class TildeVersionRange implements SingleVersionConstraint
     public function version(): Version
     {
         return $this->version;
+    }
+
+    public function intervals(): Intervals
+    {
+        if (!$this->intervals instanceof Intervals) {
+            $this->intervals = IntervalsFactory::fromSingleVersionConstraint($this);
+        }
+
+        return $this->intervals;
     }
 
     /**

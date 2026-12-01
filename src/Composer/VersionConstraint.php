@@ -84,4 +84,9 @@ final class VersionConstraint
     {
         return $this->trailingWhitespace;
     }
+
+    public function intervals(): Intervals
+    {
+        return $this->orConstraint->intervals();
+    }
 }

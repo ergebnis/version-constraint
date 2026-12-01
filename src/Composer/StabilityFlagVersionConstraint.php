@@ -15,6 +15,7 @@ namespace Ergebnis\VersionConstraint\Composer;
 
 final class StabilityFlagVersionConstraint implements SingleVersionConstraint
 {
+    private ?Intervals $intervals = null;
     private string $value;
     private SingleVersionConstraint $constraint;
     private StabilityFlag $stabilityFlag;
@@ -72,5 +73,14 @@ final class StabilityFlagVersionConstraint implements SingleVersionConstraint
     public function stabilityFlag(): StabilityFlag
     {
         return $this->stabilityFlag;
+    }
+
+    public function intervals(): Intervals
+    {
+        if (!$this->intervals instanceof Intervals) {
+            $this->intervals = IntervalsFactory::fromSingleVersionConstraint($this);
+        }
+
+        return $this->intervals;
     }
 }

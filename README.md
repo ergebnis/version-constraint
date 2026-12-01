@@ -114,6 +114,32 @@ foreach ($versionConstraint->orConstraint()->andConstraints() as $andConstraint)
 
 `Composer\VersionConstraint::fromString()` accepts every version constraint that [`composer/semver`](https://github.com/composer/semver) accepts, keeps the leading and trailing whitespace, and returns the value as written from `toString()`. A `Composer\OrConstraint` holds the `Composer\AndConstraint`s separated by `||` or `|`, and a `Composer\AndConstraint` holds the single version constraints separated by spaces or commas, each with its separators as written.
 
+#### Intervals
+
+Every version constraint, and every and-constraint, or-constraint, and single version constraint inside it, returns the versions it covers from `intervals()`, computed as [`composer/semver`](https://github.com/composer/semver) computes them in `Composer\Semver\Intervals::get()`:
+
+```php
+<?php
+
+declare(strict_types=1);
+
+use Ergebnis\VersionConstraint;
+
+$intervals = VersionConstraint\Composer\VersionConstraint::fromString('^1.2 || ^2.0')->intervals();
+
+foreach ($intervals->numericIntervals()->values() as $interval) {
+    echo $interval->start()->operator()->toString() . ' ' . $interval->start()->version()->toString(); // >= 1.2.0.0-dev
+    echo $interval->end()->operator()->toString() . ' ' . $interval->end()->version()->toString(); // < 3.0.0.0-dev
+}
+
+$branches = $intervals->branches();
+
+var_dump($branches->values()); // []
+var_dump($branches->isExclusive()); // false
+```
+
+`Composer\Branches` lists the branches a version constraint covers, or, when `isExclusive()` returns `true`, the branches it does not cover.
+
 #### Single version constraints
 
 Each class represents one kind of single version constraint that [`composer/semver`](https://github.com/composer/semver) supports:

@@ -15,6 +15,8 @@ namespace Ergebnis\VersionConstraint\Composer;
 
 final class OrConstraint
 {
+    private ?Intervals $intervals = null;
+
     /**
      * @var list<AndConstraint>
      */
@@ -121,5 +123,14 @@ final class OrConstraint
     public function separators(): array
     {
         return $this->separators;
+    }
+
+    public function intervals(): Intervals
+    {
+        if (!$this->intervals instanceof Intervals) {
+            $this->intervals = IntervalsFactory::fromOrConstraint($this);
+        }
+
+        return $this->intervals;
     }
 }
