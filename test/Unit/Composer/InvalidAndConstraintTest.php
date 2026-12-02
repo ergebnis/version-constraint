@@ -37,4 +37,18 @@ final class InvalidAndConstraintTest extends Framework\TestCase
 
         self::assertSame($message, $exception->getMessage());
     }
+
+    public function testChangesStructureWhenPrintedReturnsInvalidAndConstraint(): void
+    {
+        $value = self::faker()->word();
+
+        $exception = Composer\InvalidAndConstraint::changesStructureWhenPrinted($value);
+
+        $message = \sprintf(
+            'Value "%s" does not parse into the same constraints it was printed from.',
+            $value,
+        );
+
+        self::assertSame($message, $exception->getMessage());
+    }
 }

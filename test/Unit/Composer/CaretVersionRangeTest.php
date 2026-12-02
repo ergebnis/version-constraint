@@ -99,4 +99,18 @@ final class CaretVersionRangeTest extends Framework\TestCase
             ];
         }
     }
+
+    public function testWithVersionReturnsCaretVersionRangeWithVersion(): void
+    {
+        $versionConstraint = Composer\CaretVersionRange::fromString('^v4.0')->withVersion(Composer\Version::fromString('4.0'));
+
+        self::assertSame('^4.0', $versionConstraint->toString());
+    }
+
+    public function testWithVersionReturnsCaretVersionRangeWithVersionAndTrailingNewLine(): void
+    {
+        $versionConstraint = Composer\CaretVersionRange::fromString("^v1-beta\n")->withVersion(Composer\Version::fromString('1-beta'));
+
+        self::assertSame("^1-beta\n", $versionConstraint->toString());
+    }
 }

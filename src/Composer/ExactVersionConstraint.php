@@ -13,7 +13,7 @@ declare(strict_types=1);
 
 namespace Ergebnis\VersionConstraint\Composer;
 
-final class ExactVersionConstraint implements SingleVersionConstraint
+final class ExactVersionConstraint implements SingleVersionConstraintWithVersion
 {
     private const OPERATORS = [
         '',
@@ -63,5 +63,13 @@ final class ExactVersionConstraint implements SingleVersionConstraint
     public function intervals(): Intervals
     {
         return IntervalsFactory::fromSingleVersionConstraint($this);
+    }
+
+    /**
+     * @throws InvalidExactVersionConstraint
+     */
+    public function withVersion(Version $version): self
+    {
+        return self::fromString($this->comparison->withVersion($version));
     }
 }

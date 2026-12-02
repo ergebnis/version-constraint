@@ -13,7 +13,7 @@ declare(strict_types=1);
 
 namespace Ergebnis\VersionConstraint\Composer;
 
-final class WildcardVersionRange implements SingleVersionConstraint
+final class WildcardVersionRange implements SingleVersionConstraintWithVersion
 {
     private string $value;
     private Version $version;
@@ -54,5 +54,46 @@ final class WildcardVersionRange implements SingleVersionConstraint
     public function intervals(): Intervals
     {
         return IntervalsFactory::fromSingleVersionConstraint($this);
+    }
+
+    /**
+     * @throws InvalidWildcardVersionRange
+     */
+    public function withVersion(Version $version): self
+    {
+        $wildcard = \substr(
+            $this->value,
+            \strlen($this->version->toString()),
+        );
+
+        return self::fromString($version->toString() . $wildcard);
+    }
+
+    /**
+     * @throws InvalidWildcardVersionRange
+     */
+    public function withAsterisks(): self
+    {
+        $wildcard = \str_replace(
+            [
+                'x',
+                'X',
+            ],
+            '*',
+            \substr(
+                $this->value,
+                \strlen($this->version->toString()),
+            ),
+        );
+
+        return self::fromString($this->version->toString() . $wildcard);
+    }
+
+    /**
+     * @throws InvalidTildeVersionRange
+     */
+    public function toTildeVersionRange(): TildeVersionRange
+    {
+        return TildeVersionRange::fromString('~' . $this->version->toString() . '.0');
     }
 }

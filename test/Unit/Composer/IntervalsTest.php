@@ -264,6 +264,100 @@ final class IntervalsTest extends Framework\TestCase
     }
 
     /**
+     * @dataProvider provideDifferentOneAndTwo
+     */
+    public function testEqualsReturnsFalseWhenIntervalsAreDifferent(
+        string $one,
+        string $two
+    ): void {
+        $intervalsOne = Composer\VersionConstraint::fromString($one)->intervals();
+        $intervalsTwo = Composer\VersionConstraint::fromString($two)->intervals();
+
+        self::assertFalse($intervalsOne->equals($intervalsTwo));
+    }
+
+    /**
+     * @return \Generator<string, array{0: string, 1: string}>
+     */
+    public static function provideDifferentOneAndTwo(): iterable
+    {
+        $values = [
+            'branches-exclusive-and-not-exclusive' => [
+                '*',
+                'v*',
+            ],
+            'different-branch-names' => [
+                'dev-a',
+                'dev-b',
+            ],
+            'different-end' => [
+                '~4.1.0',
+                '^4.1.0',
+            ],
+            'different-number-of-intervals' => [
+                '^1.0',
+                '!=1.0',
+            ],
+            'different-start' => [
+                '^1.0',
+                '>=1.1 <2.0',
+            ],
+        ];
+
+        foreach ($values as $key => [$one, $two]) {
+            yield $key => [
+                $one,
+                $two,
+            ];
+        }
+    }
+
+    public function testEqualsReturnsTrueWhenIntervalsAreEqual(): void
+    {
+        $one = Composer\VersionConstraint::fromString('~4.1')->intervals();
+        $two = Composer\VersionConstraint::fromString('^4.1')->intervals();
+
+        self::assertTrue($one->equals($two));
+    }
+
+    /**
+     * @dataProvider provideOneAndTwoWithBranchNamesInDifferentOrder
+     */
+    public function testEqualsReturnsTrueWhenBranchNamesAreInDifferentOrder(
+        string $one,
+        string $two
+    ): void {
+        $intervalsOne = Composer\VersionConstraint::fromString($one)->intervals();
+        $intervalsTwo = Composer\VersionConstraint::fromString($two)->intervals();
+
+        self::assertTrue($intervalsOne->equals($intervalsTwo));
+    }
+
+    /**
+     * @return \Generator<string, array{0: string, 1: string}>
+     */
+    public static function provideOneAndTwoWithBranchNamesInDifferentOrder(): iterable
+    {
+        $values = [
+            'ascending-and-descending' => [
+                'dev-a || dev-b',
+                'dev-b || dev-a',
+            ],
+            'descending-and-ascending' => [
+                'dev-b || dev-a',
+                'dev-a || dev-b',
+            ],
+        ];
+
+        foreach ($values as $key => [$one, $two]) {
+            yield $key => [
+                $one,
+                $two,
+            ];
+        }
+    }
+
+    /**
      * @return array{numeric: list<array{0: string, 1: string, 2: string, 3: string}>, branches: array{names: list<string>, exclude: bool}}
      */
     private static function composerIntervals(string $value): array

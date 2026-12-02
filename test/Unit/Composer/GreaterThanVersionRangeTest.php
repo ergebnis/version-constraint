@@ -72,4 +72,11 @@ final class GreaterThanVersionRangeTest extends Framework\TestCase
 
         self::assertSame($expectedOperator, $versionConstraint->operator());
     }
+
+    public function testWithVersionReturnsGreaterThanVersionRangeWithVersion(): void
+    {
+        $versionConstraint = Composer\GreaterThanVersionRange::fromString('>v4.0')->withVersion(Composer\Version::fromString('4.0'));
+
+        self::assertSame('>4.0', $versionConstraint->toString());
+    }
 }

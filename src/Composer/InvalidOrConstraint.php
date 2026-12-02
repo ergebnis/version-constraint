@@ -22,4 +22,12 @@ final class InvalidOrConstraint extends \InvalidArgumentException
             $value,
         ));
     }
+
+    public static function changesStructureWhenPrinted(string $value): self
+    {
+        return new self(\sprintf(
+            'Value "%s" does not parse into the same constraints it was printed from.',
+            $value,
+        ));
+    }
 }

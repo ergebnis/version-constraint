@@ -72,4 +72,11 @@ final class NotEqualVersionConstraintTest extends Framework\TestCase
 
         self::assertSame($expectedOperator, $versionConstraint->operator());
     }
+
+    public function testWithVersionReturnsNotEqualVersionConstraintWithVersion(): void
+    {
+        $versionConstraint = Composer\NotEqualVersionConstraint::fromString('<>v4.0')->withVersion(Composer\Version::fromString('4.0'));
+
+        self::assertSame('<>4.0', $versionConstraint->toString());
+    }
 }

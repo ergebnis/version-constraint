@@ -28,6 +28,7 @@ For a full diff see [`dc5f5d1...main`][dc5f5d1...main].
 - Added `Composer\AndConstraint`, `Composer\OrConstraint`, and `Composer\VersionConstraint` ([#535]), by [@localheinz]
 - Added `Composer\Bound`, `Composer\Branches`, `Composer\Interval`, and `Composer\Intervals`, and added `intervals()` to every version constraint ([#536]), by [@localheinz]
 - Added `Composer\Intervals::isSubsetOf()` and `Composer\VersionConstraintComparator` ([#537]), by [@localheinz]
+- Added methods that change version constraints, `Composer\Intervals::equals()`, and `Composer\SingleVersionConstraintWithVersion` ([#538]), by [@localheinz]
 - Added `Composer\TildeVersionRange::version()` ([#544]), by [@localheinz]
 
 ### Changed
@@ -57,6 +58,7 @@ For a full diff see [`dc5f5d1...main`][dc5f5d1...main].
 [#535]: https://github.com/ergebnis/version-constraint/pull/535
 [#536]: https://github.com/ergebnis/version-constraint/pull/536
 [#537]: https://github.com/ergebnis/version-constraint/pull/537
+[#538]: https://github.com/ergebnis/version-constraint/pull/538
 [#544]: https://github.com/ergebnis/version-constraint/pull/544
 
 [@localheinz]: https://github.com/localheinz

@@ -13,7 +13,7 @@ declare(strict_types=1);
 
 namespace Ergebnis\VersionConstraint\Composer;
 
-final class GreaterThanVersionRange implements SingleVersionConstraint
+final class GreaterThanVersionRange implements SingleVersionConstraintWithVersion
 {
     private const OPERATORS = [
         '>',
@@ -61,5 +61,13 @@ final class GreaterThanVersionRange implements SingleVersionConstraint
     public function intervals(): Intervals
     {
         return IntervalsFactory::fromSingleVersionConstraint($this);
+    }
+
+    /**
+     * @throws InvalidGreaterThanVersionRange
+     */
+    public function withVersion(Version $version): self
+    {
+        return self::fromString($this->comparison->withVersion($version));
     }
 }

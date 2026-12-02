@@ -13,7 +13,7 @@ declare(strict_types=1);
 
 namespace Ergebnis\VersionConstraint\Composer;
 
-final class NotEqualVersionConstraint implements SingleVersionConstraint
+final class NotEqualVersionConstraint implements SingleVersionConstraintWithVersion
 {
     private const OPERATORS = [
         '!=',
@@ -62,5 +62,13 @@ final class NotEqualVersionConstraint implements SingleVersionConstraint
     public function intervals(): Intervals
     {
         return IntervalsFactory::fromSingleVersionConstraint($this);
+    }
+
+    /**
+     * @throws InvalidNotEqualVersionConstraint
+     */
+    public function withVersion(Version $version): self
+    {
+        return self::fromString($this->comparison->withVersion($version));
     }
 }

@@ -82,6 +82,28 @@ final class Comparison
         );
     }
 
+    public function withVersion(Version $version): string
+    {
+        $whitespace = \strspn(
+            $this->value,
+            " \t\n\r\x0B\f",
+            \strlen($this->operator),
+        );
+
+        $prefix = \substr(
+            $this->value,
+            0,
+            \strlen($this->operator) + $whitespace,
+        );
+
+        $rest = \substr(
+            $this->value,
+            \strlen($prefix) + \strlen($this->version->toString()),
+        );
+
+        return $prefix . $version->toString() . $rest;
+    }
+
     public function toString(): string
     {
         return $this->value;
