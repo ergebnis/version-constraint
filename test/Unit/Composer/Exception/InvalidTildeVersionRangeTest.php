@@ -24,14 +24,14 @@ final class InvalidTildeVersionRangeTest extends Framework\TestCase
 {
     use Test\Util\Helper;
 
-    public function testFromStringReturnsException(): void
+    public function testNotRecognizedByComposerReturnsInvalidTildeVersionRange(): void
     {
         $value = self::faker()->word();
 
-        $exception = Composer\Exception\InvalidTildeVersionRange::fromString($value);
+        $exception = Composer\Exception\InvalidTildeVersionRange::notRecognizedByComposer($value);
 
         $message = \sprintf(
-            'Value "%s" does not appear to be a valid value.',
+            'Value "%s" is not a tilde version range that Composer recognizes.',
             $value,
         );
 
