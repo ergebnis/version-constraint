@@ -15,10 +15,10 @@ namespace Ergebnis\VersionConstraint\Composer\Exception;
 
 final class InvalidTildeVersionRange extends \InvalidArgumentException
 {
-    public static function fromString(string $value): self
+    public static function notRecognizedByComposer(string $value): self
     {
         return new self(\sprintf(
-            'Value "%s" does not appear to be a valid value.',
+            'Value "%s" is not a tilde version range that Composer recognizes.',
             $value,
         ));
     }
