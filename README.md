@@ -73,6 +73,7 @@ echo $one->compare($two); // -1
 ### Version constraints
 
 - [`Ergebnis\VersionConstraint\Composer\AnyVersionConstraint`](#single-version-constraints)
+- [`Ergebnis\VersionConstraint\Composer\CaretVersionRange`](#single-version-constraints)
 - [`Ergebnis\VersionConstraint\Composer\TildeVersionRange`](#single-version-constraints)
 
 #### Single version constraints
@@ -82,6 +83,7 @@ Each class represents one kind of single version constraint that [`composer/semv
 | Class | Example |
 | --- | --- |
 | `Composer\AnyVersionConstraint` | `*` |
+| `Composer\CaretVersionRange` | `^1.2` |
 | `Composer\TildeVersionRange` | `~1.2` |
 
 ##### Create a single version constraint from a string

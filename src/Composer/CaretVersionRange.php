@@ -1,0 +1,59 @@
+<?php
+
+declare(strict_types=1);
+
+/**
+ * Copyright (c) 2023-2026 Andreas Möller
+ *
+ * For the full copyright and license information, please view
+ * the LICENSE.md file that was distributed with this source code.
+ *
+ * @see https://github.com/ergebnis/version-constraint
+ */
+
+namespace Ergebnis\VersionConstraint\Composer;
+
+final class CaretVersionRange implements SingleVersionConstraint
+{
+    private string $value;
+    private Version $version;
+
+    private function __construct(
+        string $value,
+        Version $version
+    ) {
+        $this->value = $value;
+        $this->version = $version;
+    }
+
+    /**
+     * @throws InvalidCaretVersionRange
+     */
+    public static function fromString(string $value): self
+    {
+        if (1 !== \preg_match('{^\^(?P<version>' . Pattern::VERSION . ')$}i', $value, $matches)) {
+            throw InvalidCaretVersionRange::notRecognizedByComposer($value);
+        }
+
+        try {
+            $version = Version::fromString($matches['version']);
+        } catch (InvalidVersion $invalidVersion) {
+            throw InvalidCaretVersionRange::notRecognizedByComposer($value);
+        }
+
+        return new self(
+            $value,
+            $version,
+        );
+    }
+
+    public function toString(): string
+    {
+        return $this->value;
+    }
+
+    public function version(): Version
+    {
+        return $this->version;
+    }
+}
