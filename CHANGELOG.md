@@ -13,6 +13,7 @@ For a full diff see [`dc5f5d1...main`][dc5f5d1...main].
 - Added `Composer\TildeVersionRange` as a value object ([#2]), by [@localheinz]
 - Added `Composer\Version` ([#336]), by [@localheinz]
 - Added support for PHP 8.6 ([#488]), by [@localheinz]
+- Added `Composer\AnyVersionConstraint` and `Composer\SingleVersionConstraint` ([#509]), by [@localheinz]
 - Added `Composer\NormalizedVersion` ([#526]), by [@localheinz]
 - Added `Composer\TildeVersionRange::version()` ([#544]), by [@localheinz]
 
@@ -28,6 +29,7 @@ For a full diff see [`dc5f5d1...main`][dc5f5d1...main].
 [#435]: https://github.com/ergebnis/version-constraint/pull/435
 [#488]: https://github.com/ergebnis/version-constraint/pull/488
 [#493]: https://github.com/ergebnis/version-constraint/pull/493
+[#509]: https://github.com/ergebnis/version-constraint/pull/509
 [#526]: https://github.com/ergebnis/version-constraint/pull/526
 [#544]: https://github.com/ergebnis/version-constraint/pull/544
 

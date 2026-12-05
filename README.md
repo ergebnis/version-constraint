@@ -72,11 +72,19 @@ echo $one->compare($two); // -1
 
 ### Version constraints
 
-- [`Ergebnis\VersionConstraint\Composer\TildeVersionRange`](#composertildeversionrange)
+- [`Ergebnis\VersionConstraint\Composer\AnyVersionConstraint`](#single-version-constraints)
+- [`Ergebnis\VersionConstraint\Composer\TildeVersionRange`](#single-version-constraints)
 
-#### `Composer\TildeVersionRange`
+#### Single version constraints
 
-##### Create a `Composer\TildeVersionRange` from a string
+Each class represents one kind of single version constraint that [`composer/semver`](https://github.com/composer/semver) supports:
+
+| Class | Example |
+| --- | --- |
+| `Composer\AnyVersionConstraint` | `*` |
+| `Composer\TildeVersionRange` | `~1.2` |
+
+##### Create a single version constraint from a string
 
 ```php
 <?php
@@ -90,6 +98,8 @@ $versionConstraint = VersionConstraint\Composer\TildeVersionRange::fromString('~
 echo $versionConstraint->toString(); // ~v1.2
 echo $versionConstraint->version()->toString(); // v1.2
 ```
+
+`fromString()` returns the value as written from `toString()`, and throws an `Invalid*` exception from `Composer\` for a value that is not a single version constraint of that kind.
 
 ## Changelog
 
