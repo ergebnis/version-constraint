@@ -30,6 +30,7 @@ final class LessThanVersionRangeProvider extends AbstractDataProvider
             'less-than-major-zero' => '<0',
             'less-than-v-major-one' => '<v1',
             'less-than-v-major-one-minor-patch' => '<v1.2.3',
+            'less-than-whitespace-whitespace-major-minor-zero' => '<  2.0',
         ]);
     }
 }
