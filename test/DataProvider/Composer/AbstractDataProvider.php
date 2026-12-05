@@ -30,10 +30,14 @@ abstract class AbstractDataProvider
             try {
                 $versionParser->parseConstraints($value);
             } catch (\UnexpectedValueException $exception) {
-                throw new \RuntimeException(\sprintf(
-                    'Value "%s" does not appear to be valid according to composer/semver.',
-                    $value,
-                ), 0, $exception);
+                throw new \RuntimeException(
+                    \sprintf(
+                        'Value "%s" does not appear to be valid according to composer/semver.',
+                        $value,
+                    ),
+                    0,
+                    $exception,
+                );
             }
 
             yield $key => [
