@@ -68,7 +68,6 @@ final class Version
             $
         }ix
         EOD;
-    private const INLINE_ALIAS = '{^([^,\s]++) ++as ++([^,\s]++)$}';
     private const NUMERIC_BRANCH = <<<'EOD'
         {
             ^
@@ -81,8 +80,7 @@ final class Version
         }ix
         EOD;
     private const OR_SEPARATOR = '{\s*\|\|?\s*}';
-    private const STABILITIES = 'stable|RC|beta|alpha|dev';
-    private const STABILITY_FLAG_SUFFIX = '{@(?:' . self::STABILITIES . ')$}i';
+    private const STABILITY_FLAG_SUFFIX = '{@(?:' . Pattern::STABILITIES . ')$}i';
     private string $value;
     private NormalizedVersion $normalizedVersion;
 
@@ -103,7 +101,7 @@ final class Version
             throw InvalidVersion::notRecognizedByComposer($value);
         }
 
-        if (1 === \preg_match(self::INLINE_ALIAS, $value)) {
+        if (1 === \preg_match(Pattern::INLINE_ALIAS, $value)) {
             throw InvalidVersion::notRecognizedByComposer($value);
         }
 

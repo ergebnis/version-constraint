@@ -20,6 +20,7 @@ use PHPUnit\Framework;
  * @covers \Ergebnis\VersionConstraint\Composer\Comparison
  *
  * @uses \Ergebnis\VersionConstraint\Composer\InvalidVersion
+ * @uses \Ergebnis\VersionConstraint\Composer\Pattern
  * @uses \Ergebnis\VersionConstraint\Composer\Version
  */
 final class ComparisonTest extends Framework\TestCase
