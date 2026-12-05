@@ -1,0 +1,118 @@
+<?php
+
+declare(strict_types=1);
+
+/**
+ * Copyright (c) 2023-2026 Andreas Möller
+ *
+ * For the full copyright and license information, please view
+ * the LICENSE.md file that was distributed with this source code.
+ *
+ * @see https://github.com/ergebnis/version-constraint
+ */
+
+namespace Ergebnis\VersionConstraint\Test\Unit\Composer;
+
+use Ergebnis\VersionConstraint\Composer;
+use PHPUnit\Framework;
+
+/**
+ * @covers \Ergebnis\VersionConstraint\Composer\GreaterThanVersionRange
+ *
+ * @uses \Ergebnis\VersionConstraint\Composer\Comparison
+ * @uses \Ergebnis\VersionConstraint\Composer\ComparisonOperator
+ * @uses \Ergebnis\VersionConstraint\Composer\InvalidGreaterThanVersionRange
+ * @uses \Ergebnis\VersionConstraint\Composer\Version
+ */
+final class GreaterThanVersionRangeTest extends Framework\TestCase
+{
+    /**
+     * @dataProvider \Ergebnis\VersionConstraint\Test\DataProvider\Composer\AnyVersionConstraintProvider::valid
+     * @dataProvider \Ergebnis\VersionConstraint\Test\DataProvider\Composer\CaretVersionRangeProvider::valid
+     * @dataProvider \Ergebnis\VersionConstraint\Test\DataProvider\Composer\ExactVersionConstraintProvider::valid
+     * @dataProvider \Ergebnis\VersionConstraint\Test\DataProvider\Composer\GreaterThanOrEqualVersionRangeProvider::valid
+     * @dataProvider \Ergebnis\VersionConstraint\Test\DataProvider\Composer\HyphenatedVersionRangeProvider::valid
+     * @dataProvider \Ergebnis\VersionConstraint\Test\DataProvider\Composer\LessThanOrEqualVersionRangeProvider::valid
+     * @dataProvider \Ergebnis\VersionConstraint\Test\DataProvider\Composer\LessThanVersionRangeProvider::valid
+     * @dataProvider \Ergebnis\VersionConstraint\Test\DataProvider\Composer\TildeVersionRangeProvider::valid
+     * @dataProvider \Ergebnis\VersionConstraint\Test\DataProvider\Composer\WildcardVersionRangeProvider::valid
+     */
+    public function testFromStringThrowsInvalidGreaterThanVersionRangeWhenValueIsNotRecognizedByComposer(string $value): void
+    {
+        $this->expectException(Composer\InvalidGreaterThanVersionRange::class);
+
+        Composer\GreaterThanVersionRange::fromString($value);
+    }
+
+    /**
+     * @dataProvider provideValueOperatorAndVersion
+     */
+    public function testFromStringReturnsGreaterThanVersionRangeWhenValueIsRecognizedByComposer(
+        string $value,
+        Composer\ComparisonOperator $operator,
+        Composer\Version $version
+    ): void {
+        $versionConstraint = Composer\GreaterThanVersionRange::fromString($value);
+
+        self::assertSame($value, $versionConstraint->toString());
+        self::assertEquals($operator, $versionConstraint->operator());
+        self::assertEquals($version, $versionConstraint->version());
+    }
+
+    /**
+     * @return \Generator<string, array{0: string, 1: Composer\ComparisonOperator, 2: Composer\Version}>
+     */
+    public static function provideValueOperatorAndVersion(): iterable
+    {
+        $values = [
+            'greater-than-major-one' => [
+                '>1',
+                Composer\ComparisonOperator::fromString('>'),
+                Composer\Version::fromString('1'),
+            ],
+            'greater-than-major-one-minor' => [
+                '>1.2',
+                Composer\ComparisonOperator::fromString('>'),
+                Composer\Version::fromString('1.2'),
+            ],
+            'greater-than-major-one-minor-patch' => [
+                '>1.2.3',
+                Composer\ComparisonOperator::fromString('>'),
+                Composer\Version::fromString('1.2.3'),
+            ],
+            'greater-than-major-one-minor-patch-extra' => [
+                '>1.2.3.4',
+                Composer\ComparisonOperator::fromString('>'),
+                Composer\Version::fromString('1.2.3.4'),
+            ],
+            'greater-than-major-zero' => [
+                '>0',
+                Composer\ComparisonOperator::fromString('>'),
+                Composer\Version::fromString('0'),
+            ],
+            'greater-than-v-major-one' => [
+                '>v1',
+                Composer\ComparisonOperator::fromString('>'),
+                Composer\Version::fromString('v1'),
+            ],
+            'greater-than-v-major-one-minor-patch' => [
+                '>v1.2.3',
+                Composer\ComparisonOperator::fromString('>'),
+                Composer\Version::fromString('v1.2.3'),
+            ],
+            'greater-than-whitespace-major-one-minor-zero' => [
+                '> 1.0',
+                Composer\ComparisonOperator::fromString('>'),
+                Composer\Version::fromString('1.0'),
+            ],
+        ];
+
+        foreach ($values as $key => [$value, $operator, $version]) {
+            yield $key => [
+                $value,
+                $operator,
+                $version,
+            ];
+        }
+    }
+}
