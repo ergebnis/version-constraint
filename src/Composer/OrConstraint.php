@@ -13,7 +13,7 @@ declare(strict_types=1);
 
 namespace Ergebnis\VersionConstraint\Composer;
 
-final class OrConstraint
+final class OrConstraint implements Constraint
 {
     /**
      * @var list<AndConstraint>

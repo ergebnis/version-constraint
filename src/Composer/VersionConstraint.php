@@ -13,7 +13,7 @@ declare(strict_types=1);
 
 namespace Ergebnis\VersionConstraint\Composer;
 
-final class VersionConstraint
+final class VersionConstraint implements Constraint
 {
     private string $leadingWhitespace;
     private OrConstraint $orConstraint;
