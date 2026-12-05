@@ -1,0 +1,60 @@
+<?php
+
+declare(strict_types=1);
+
+/**
+ * Copyright (c) 2023-2026 Andreas Möller
+ *
+ * For the full copyright and license information, please view
+ * the LICENSE.md file that was distributed with this source code.
+ *
+ * @see https://github.com/ergebnis/version-constraint
+ */
+
+namespace Ergebnis\VersionConstraint\Test\Unit\Composer;
+
+use Composer\Semver;
+use Ergebnis\VersionConstraint\Composer;
+use PHPUnit\Framework;
+
+/**
+ * @covers \Ergebnis\VersionConstraint\Composer\Version
+ *
+ * @uses \Ergebnis\VersionConstraint\Composer\InvalidVersion
+ * @uses \Ergebnis\VersionConstraint\Composer\NormalizedVersion
+ */
+final class VersionTest extends Framework\TestCase
+{
+    /**
+     * @dataProvider \Ergebnis\VersionConstraint\Test\DataProvider\Composer\VersionProvider::invalid
+     * @dataProvider \Ergebnis\VersionConstraint\Test\DataProvider\Composer\VersionProvider::validForComposerButNotVersions
+     */
+    public function testFromStringThrowsInvalidVersionWhenValueIsNotRecognizedByComposer(string $value): void
+    {
+        $this->expectException(Composer\InvalidVersion::class);
+
+        Composer\Version::fromString($value);
+    }
+
+    /**
+     * @dataProvider \Ergebnis\VersionConstraint\Test\DataProvider\Composer\VersionProvider::valid
+     */
+    public function testFromStringReturnsVersionWhenValueIsRecognizedByComposer(string $value): void
+    {
+        $version = Composer\Version::fromString($value);
+
+        self::assertSame($value, $version->toString());
+    }
+
+    /**
+     * @dataProvider \Ergebnis\VersionConstraint\Test\DataProvider\Composer\VersionProvider::valid
+     */
+    public function testToNormalizedVersionReturnsVersionNormalizedByComposer(string $value): void
+    {
+        $version = Composer\Version::fromString($value);
+
+        $versionParser = new Semver\VersionParser();
+
+        self::assertSame($versionParser->normalize($value), $version->toNormalizedVersion()->toString());
+    }
+}

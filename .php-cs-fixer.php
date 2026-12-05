@@ -31,6 +31,7 @@ $ruleSet = PhpCsFixer\Config\RuleSet\Php74::create()
     ->withHeader($license->header())
     ->withRules(PhpCsFixer\Config\Rules::fromArray([
         'fully_qualified_strict_types' => false,
+        'mb_str_functions' => false,
     ]));
 
 $finder = Finder::create()
