@@ -22,6 +22,7 @@ For a full diff see [`dc5f5d1...main`][dc5f5d1...main].
 - Added `Composer\NormalizedVersion` ([#526]), by [@localheinz]
 - Added `Composer\GreaterThanOrEqualVersionRange` ([#529]), by [@localheinz]
 - Added `Composer\LessThanVersionRange` ([#531]), by [@localheinz]
+- Added `Composer\LessThanOrEqualVersionRange` ([#532]), by [@localheinz]
 - Added `Composer\TildeVersionRange::version()` ([#544]), by [@localheinz]
 
 ### Changed
@@ -45,6 +46,7 @@ For a full diff see [`dc5f5d1...main`][dc5f5d1...main].
 [#526]: https://github.com/ergebnis/version-constraint/pull/526
 [#529]: https://github.com/ergebnis/version-constraint/pull/529
 [#531]: https://github.com/ergebnis/version-constraint/pull/531
+[#532]: https://github.com/ergebnis/version-constraint/pull/532
 [#544]: https://github.com/ergebnis/version-constraint/pull/544
 
 [@localheinz]: https://github.com/localheinz
