@@ -40,4 +40,15 @@ final class WildcardVersionRangeProvider extends AbstractDataProvider
             'wildcard-v-major-minor-asterisk' => 'v2.*',
         ]);
     }
+
+    /**
+     * @return \Generator<string, array{0: string}>
+     */
+    public static function invalid(): \Generator
+    {
+        yield from self::provideInvalidValues([
+            'wildcard-major-one-minor-patch-extra-one-asterisk' => '1.2.3.4.*',
+            'wildcard-uppercase-v-major-one-minor-x' => 'V1.x',
+        ]);
+    }
 }
