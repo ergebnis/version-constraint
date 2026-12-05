@@ -72,4 +72,11 @@ final class LessThanOrEqualVersionRangeTest extends Framework\TestCase
 
         self::assertSame($expectedOperator, $versionConstraint->operator());
     }
+
+    public function testWithVersionReturnsLessThanOrEqualVersionRangeWithVersion(): void
+    {
+        $versionConstraint = Composer\LessThanOrEqualVersionRange::fromString('<=v4.0')->withVersion(Composer\Version::fromString('4.0'));
+
+        self::assertSame('<=4.0', $versionConstraint->toString());
+    }
 }

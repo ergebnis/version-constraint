@@ -94,17 +94,10 @@ final class OrConstraint implements Constraint
 
     public function toString(): string
     {
-        $value = '';
-
-        foreach ($this->andConstraints as $index => $andConstraint) {
-            if (0 < $index) {
-                $value .= $this->separators[$index - 1];
-            }
-
-            $value .= $andConstraint->toString();
-        }
-
-        return $value;
+        return self::join(
+            $this->andConstraints,
+            $this->separators,
+        );
     }
 
     /**
@@ -126,5 +119,91 @@ final class OrConstraint implements Constraint
     public function intervals(): Intervals
     {
         return IntervalsFactory::fromOrConstraint($this);
+    }
+
+    /**
+     * @throws InvalidOrConstraint
+     * @throws InvalidSeparator
+     * @throws InvalidSeparatorCount
+     */
+    public function withSeparators(string ...$separators): self
+    {
+        $list = [];
+
+        foreach ($separators as $separator) {
+            if (1 !== \preg_match('{^\s*\|\|?\s*$}', $separator)) {
+                throw InvalidSeparator::notAnOrSeparator($separator);
+            }
+
+            $list[] = $separator;
+        }
+
+        if (\count($list) !== \count($this->andConstraints) - 1) {
+            throw InvalidSeparatorCount::notOneLessThanOperands(
+                \count($list),
+                \count($this->andConstraints),
+            );
+        }
+
+        return self::fromString(self::join(
+            $this->andConstraints,
+            $list,
+        ));
+    }
+
+    /**
+     * @throws InvalidOrConstraint
+     */
+    public function withAndConstraints(
+        AndConstraint $andConstraint,
+        AndConstraint ...$andConstraints
+    ): self {
+        $list = [
+            $andConstraint,
+        ];
+
+        foreach ($andConstraints as $item) {
+            $list[] = $item;
+        }
+
+        $value = self::join(
+            $list,
+            $this->separators,
+        );
+
+        $changed = self::fromString($value);
+
+        if (\count($changed->andConstraints) !== \count($list)) {
+            throw InvalidOrConstraint::changesStructureWhenPrinted($value);
+        }
+
+        return $changed;
+    }
+
+    /**
+     * @param list<AndConstraint> $andConstraints
+     * @param array<int, string>  $separators
+     */
+    private static function join(
+        array $andConstraints,
+        array $separators
+    ): string {
+        $value = '';
+
+        foreach ($andConstraints as $index => $andConstraint) {
+            if (0 < $index) {
+                $separator = ' || ';
+
+                if (\array_key_exists($index - 1, $separators)) {
+                    $separator = $separators[$index - 1];
+                }
+
+                $value .= $separator;
+            }
+
+            $value .= $andConstraint->toString();
+        }
+
+        return $value;
     }
 }

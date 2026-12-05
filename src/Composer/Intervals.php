@@ -95,6 +95,41 @@ final class Intervals
         return true;
     }
 
+    public function equals(self $other): bool
+    {
+        if (\count($this->numeric) !== \count($other->numeric)) {
+            return false;
+        }
+
+        foreach ($this->numeric as $index => $interval) {
+            $otherInterval = $other->numeric[$index];
+
+            if (!self::boundsAreEqual($interval->start(), $otherInterval->start())) {
+                return false;
+            }
+
+            if (!self::boundsAreEqual($interval->end(), $otherInterval->end())) {
+                return false;
+            }
+        }
+
+        if ($this->branches->isExclusive() !== $other->branches->isExclusive()) {
+            return false;
+        }
+
+        $names = $this->branches->names();
+        $otherNames = $other->branches->names();
+
+        \sort($names);
+        \sort($otherNames);
+
+        if ($names !== $otherNames) {
+            return false;
+        }
+
+        return true;
+    }
+
     private static function boundsAreEqual(
         Bound $one,
         Bound $two

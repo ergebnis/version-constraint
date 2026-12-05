@@ -31,6 +31,8 @@ use PHPUnit\Framework;
  * @uses \Ergebnis\VersionConstraint\Composer\InlineAliasVersionConstraint
  * @uses \Ergebnis\VersionConstraint\Composer\InvalidAndConstraint
  * @uses \Ergebnis\VersionConstraint\Composer\InvalidOrConstraint
+ * @uses \Ergebnis\VersionConstraint\Composer\InvalidSeparator
+ * @uses \Ergebnis\VersionConstraint\Composer\InvalidSeparatorCount
  * @uses \Ergebnis\VersionConstraint\Composer\InvalidVersionConstraint
  * @uses \Ergebnis\VersionConstraint\Composer\LessThanOrEqualVersionRange
  * @uses \Ergebnis\VersionConstraint\Composer\LessThanVersionRange
@@ -97,5 +99,91 @@ final class AndConstraintTest extends Framework\TestCase
         self::assertSame('>= 1.0, <1.5 !=1.2 1.0 - 2.0', $andConstraint->toString());
         self::assertSame($expectedSingleVersionConstraints, $singleVersionConstraints);
         self::assertSame($expectedSeparators, $andConstraint->separators());
+    }
+
+    /**
+     * @dataProvider provideSeparatorThatIsNotAnAndSeparator
+     */
+    public function testWithSeparatorsThrowsInvalidSeparatorWhenSeparatorIsNotAnAndSeparator(string $separator): void
+    {
+        $andConstraint = Composer\AndConstraint::fromString('>=1 <2');
+
+        $this->expectException(Composer\InvalidSeparator::class);
+
+        $andConstraint->withSeparators($separator);
+    }
+
+    /**
+     * @return \Generator<string, array{0: string}>
+     */
+    public static function provideSeparatorThatIsNotAnAndSeparator(): iterable
+    {
+        $values = [
+            'separator-0' => ' || ',
+            'separator-1' => ' x ',
+            'separator-2' => ' ^3 ',
+        ];
+
+        foreach ($values as $key => $value) {
+            yield $key => [
+                $value,
+            ];
+        }
+    }
+
+    public function testWithSeparatorsThrowsInvalidSeparatorCountWhenNumberOfSeparatorsDoesNotMatchNumberOfOperands(): void
+    {
+        $andConstraint = Composer\AndConstraint::fromString('>=1 <2');
+
+        $this->expectException(Composer\InvalidSeparatorCount::class);
+
+        $andConstraint->withSeparators(
+            ',',
+            ',',
+        );
+    }
+
+    public function testWithSeparatorsReturnsAndConstraintWithSeparators(): void
+    {
+        $andConstraint = Composer\AndConstraint::fromString('>=4.0 <4.5 !=4.2')->withSeparators(
+            ',',
+            ', ',
+        );
+
+        self::assertSame('>=4.0,<4.5, !=4.2', $andConstraint->toString());
+    }
+
+    public function testWithSingleVersionConstraintsThrowsInvalidAndConstraintWhenPrintedValueHasDifferentStructure(): void
+    {
+        $andConstraint = Composer\AndConstraint::fromString('^2.0');
+
+        $this->expectException(Composer\InvalidAndConstraint::class);
+
+        $andConstraint->withSingleVersionConstraints(
+            Composer\CaretVersionRange::fromString('^2.0'),
+            Composer\CommitReferenceVersionConstraint::fromString('dev-main#abc ^1.0'),
+            Composer\TildeVersionRange::fromString('~1.0'),
+        );
+    }
+
+    public function testWithSingleVersionConstraintsReturnsAndConstraintWithDefaultSeparatorWhenSingleVersionConstraintsAreAdded(): void
+    {
+        $andConstraint = Composer\AndConstraint::fromString('>=4.0')->withSingleVersionConstraints(
+            Composer\GreaterThanOrEqualVersionRange::fromString('>=4.0'),
+            Composer\LessThanVersionRange::fromString('<5.0'),
+        );
+
+        self::assertSame('>=4.0 <5.0', $andConstraint->toString());
+    }
+
+    public function testWithSingleVersionConstraintsReturnsAndConstraintWithSeparatorsByPositionAndDefaultSeparatorWhenSingleVersionConstraintsAreAdded(): void
+    {
+        $andConstraint = Composer\AndConstraint::fromString('>=1.0,<2.0')->withSingleVersionConstraints(
+            Composer\GreaterThanOrEqualVersionRange::fromString('>=1.0'),
+            Composer\LessThanVersionRange::fromString('<2.0'),
+            Composer\NotEqualVersionConstraint::fromString('!=1.5'),
+        );
+
+        self::assertSame('>=1.0,<2.0 !=1.5', $andConstraint->toString());
     }
 }

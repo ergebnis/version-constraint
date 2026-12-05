@@ -81,4 +81,27 @@ final class HyphenatedVersionRangeTest extends Framework\TestCase
         self::assertSame($matches['separator'], $versionConstraint->separator());
         self::assertSame($matches['to'], $versionConstraint->to()->toString());
     }
+
+    public function testWithFromAndWithToReturnHyphenatedVersionRangeWithVersions(): void
+    {
+        $versionConstraint = Composer\HyphenatedVersionRange::fromString('v1.0 - v2.0')
+            ->withFrom(Composer\Version::fromString('1.0'))
+            ->withTo(Composer\Version::fromString('2.0'));
+
+        self::assertSame('1.0 - 2.0', $versionConstraint->toString());
+    }
+
+    public function testWithFromReturnsHyphenatedVersionRangeWithTrailingNewLine(): void
+    {
+        $versionConstraint = Composer\HyphenatedVersionRange::fromString("v1.0 - 2.0\n")->withFrom(Composer\Version::fromString('1.0'));
+
+        self::assertSame("1.0 - 2.0\n", $versionConstraint->toString());
+    }
+
+    public function testWithToReturnsHyphenatedVersionRangeWithTrailingNewLine(): void
+    {
+        $versionConstraint = Composer\HyphenatedVersionRange::fromString("1.0 - v2.0.0\n")->withTo(Composer\Version::fromString('2.0'));
+
+        self::assertSame("1.0 - 2.0\n", $versionConstraint->toString());
+    }
 }

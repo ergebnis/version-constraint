@@ -80,4 +80,28 @@ final class HyphenatedVersionRange implements SingleVersionConstraint
     {
         return IntervalsFactory::fromSingleVersionConstraint($this);
     }
+
+    /**
+     * @throws InvalidHyphenatedVersionRange
+     */
+    public function withFrom(Version $from): self
+    {
+        return self::fromString($from->toString() . $this->separator . $this->to->toString() . $this->tail());
+    }
+
+    /**
+     * @throws InvalidHyphenatedVersionRange
+     */
+    public function withTo(Version $to): self
+    {
+        return self::fromString($this->from->toString() . $this->separator . $to->toString() . $this->tail());
+    }
+
+    private function tail(): string
+    {
+        return \substr(
+            $this->value,
+            \strlen($this->from->toString()) + \strlen($this->separator) + \strlen($this->to->toString()),
+        );
+    }
 }

@@ -95,4 +95,20 @@ final class VersionConstraintTest extends Framework\TestCase
         self::assertSame('  ', $versionConstraint->trailingWhitespace());
         self::assertSame('>=1.0 <1.5 || ^2.0', $versionConstraint->orConstraint()->toString());
     }
+
+    public function testWithoutSurroundingWhitespaceReturnsVersionConstraintWithoutLeadingAndTrailingWhitespace(): void
+    {
+        $versionConstraint = Composer\VersionConstraint::fromString(' ^4.0 ')->withoutSurroundingWhitespace();
+
+        self::assertSame('^4.0', $versionConstraint->toString());
+    }
+
+    public function testWithOrConstraintReturnsVersionConstraintWithOrConstraintAndSurroundingWhitespace(): void
+    {
+        $versionConstraint = Composer\VersionConstraint::fromString(' ^5.0 || ^4.0 ');
+
+        $changed = $versionConstraint->withOrConstraint(Composer\OrConstraint::fromString('^4.0 || ^5.0'));
+
+        self::assertSame(' ^4.0 || ^5.0 ', $changed->toString());
+    }
 }

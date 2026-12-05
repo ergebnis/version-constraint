@@ -119,6 +119,26 @@ foreach ($versionConstraint->orConstraint()->andConstraints() as $andConstraint)
 
 `Composer\VersionConstraint::fromString()` accepts every version constraint that [`composer/semver`](https://github.com/composer/semver) accepts, keeps the leading and trailing whitespace, and returns the value as written from `toString()`. A `Composer\OrConstraint` holds the `Composer\AndConstraint`s separated by `||` or `|`, and a `Composer\AndConstraint` holds the single version constraints separated by spaces or commas, each with its separators as written.
 
+#### Changing version constraints
+
+Every object is immutable. The following methods return a new object, and everything they do not change prints as written:
+
+| Method | Example |
+| --- | --- |
+| `Composer\VersionConstraint::withoutSurroundingWhitespace()` | `' ^4.0 '` becomes `'^4.0'` |
+| `Composer\VersionConstraint::withOrConstraint()` | replaces the or-constraint, keeps the surrounding whitespace |
+| `Composer\OrConstraint::withAndConstraints()`, `Composer\AndConstraint::withSingleVersionConstraints()` | keep the separators by position, and use `' \|\| '` or `' '` for new positions |
+| `Composer\OrConstraint::withSeparators()`, `Composer\AndConstraint::withSeparators()` | `'>=4.0,<4.5\|^5.0'` becomes `'>=4.0 <4.5 \|\| ^5.0'` |
+| `Composer\Version::withoutPrefix()` | `'v4.0'` becomes `'4.0'` |
+| `withVersion()` on every `Composer\SingleVersionConstraintWithVersion` | `'^v4.0'` becomes `'^4.0'` |
+| `Composer\HyphenatedVersionRange::withFrom()`, `withTo()` | `'v1.0 - v2.0'` becomes `'1.0 - 2.0'` |
+| `Composer\WildcardVersionRange::withAsterisks()` | `'4.x'` becomes `'4.*'` |
+| `Composer\WildcardVersionRange::toTildeVersionRange()` | `'4.1.*'` becomes `'~4.1.0'` |
+
+`Composer\Intervals::equals()` returns whether two version constraints cover the same versions, for example `~4.1` and `^4.1`.
+
+`withSeparators()` throws a `Composer\InvalidSeparator` for a value that is not a separator of its kind, and a `Composer\InvalidSeparatorCount` unless it receives one separator fewer than there are operands. `Composer\OrConstraint::withAndConstraints()` and `Composer\AndConstraint::withSingleVersionConstraints()` throw when the printed result would parse into a different number of operands.
+
 #### Subset check and ordering
 
 `Composer\Intervals::isSubsetOf()` returns whether one version constraint covers only versions that another one covers, with the same result as `Composer\Semver\Intervals::isSubsetOf()`:

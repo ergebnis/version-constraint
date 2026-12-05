@@ -28,6 +28,7 @@ final class GreaterThanOrEqualVersionRangeProvider extends AbstractDataProvider
             'greater-than-or-equal-major-one-minor' => '>=1.2',
             'greater-than-or-equal-major-one-minor-patch' => '>=1.2.3',
             'greater-than-or-equal-major-one-minor-patch-extra' => '>=1.2.3.4',
+            'greater-than-or-equal-major-one-whitespace-dev' => '>=1 -dev',
             'greater-than-or-equal-major-zero' => '>=0',
             'greater-than-or-equal-v-major-one' => '>=v1',
             'greater-than-or-equal-v-major-one-minor-patch' => '>=v1.2.3',

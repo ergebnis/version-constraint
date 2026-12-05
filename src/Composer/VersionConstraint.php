@@ -84,4 +84,22 @@ final class VersionConstraint implements Constraint
     {
         return $this->orConstraint->intervals();
     }
+
+    public function withoutSurroundingWhitespace(): self
+    {
+        return new self(
+            '',
+            $this->orConstraint,
+            '',
+        );
+    }
+
+    public function withOrConstraint(OrConstraint $orConstraint): self
+    {
+        return new self(
+            $this->leadingWhitespace,
+            $orConstraint,
+            $this->trailingWhitespace,
+        );
+    }
 }
