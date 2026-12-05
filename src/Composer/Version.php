@@ -18,7 +18,6 @@ namespace Ergebnis\VersionConstraint\Composer;
  */
 final class Version
 {
-    private const AND_SEPARATOR = '{(?<!^|as|[=>< ,]) *(?<!-)[, ](?!-) *(?!,|as|$)}';
     private const BUILD_METADATA = <<<'EOD'
         {
             ^
@@ -79,7 +78,6 @@ final class Version
             $
         }ix
         EOD;
-    private const OR_SEPARATOR = '{\s*\|\|?\s*}';
     private const STABILITIES = 'stable|RC|beta|alpha|dev';
     private const STABILITY_FLAG_SUFFIX = '{@(?:' . self::STABILITIES . ')$}i';
     private string $value;
@@ -110,11 +108,11 @@ final class Version
             throw InvalidVersion::notRecognizedByComposer($value);
         }
 
-        if (1 === \preg_match(self::OR_SEPARATOR, $value)) {
+        if (1 === \preg_match('{\s*\|\|?\s*}', $value)) {
             throw InvalidVersion::notRecognizedByComposer($value);
         }
 
-        if (1 === \preg_match(self::AND_SEPARATOR, $value)) {
+        if (1 === \preg_match('{(?<!^|as|[=>< ,]) *(?<!-)[, ](?!-) *(?!,|as|$)}', $value)) {
             throw InvalidVersion::notRecognizedByComposer($value);
         }
 
