@@ -50,5 +50,13 @@ final class TildeVersionRangeTest extends Framework\TestCase
         $versionConstraint = Composer\TildeVersionRange::fromString($value);
 
         self::assertSame($value, $versionConstraint->toString());
+
+        $expectedVersion = Composer\Version::fromString((string) \preg_replace(
+            '{^~}',
+            '',
+            $value,
+        ));
+
+        self::assertEquals($expectedVersion, $versionConstraint->version());
     }
 }

@@ -85,9 +85,10 @@ declare(strict_types=1);
 
 use Ergebnis\VersionConstraint;
 
-$versionConstraint = VersionConstraint\Composer\TildeVersionRange::fromString('~1.0.0');
+$versionConstraint = VersionConstraint\Composer\TildeVersionRange::fromString('~v1.2');
 
-echo $versionConstraint->toString(); // ~1.0.0
+echo $versionConstraint->toString(); // ~v1.2
+echo $versionConstraint->version()->toString(); // v1.2
 ```
 
 ## Changelog
