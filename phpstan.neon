@@ -6,6 +6,7 @@ parameters:
 		noExtends:
 			classesAllowedToBeExtended:
 				- Ergebnis\VersionConstraint\Test\DataProvider\Composer\AbstractDataProvider
+				- InvalidArgumentException
 
 	inferPrivatePropertyTypeFromConstructor: true
 
