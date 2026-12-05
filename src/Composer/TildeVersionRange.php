@@ -13,7 +13,7 @@ declare(strict_types=1);
 
 namespace Ergebnis\VersionConstraint\Composer;
 
-final class TildeVersionRange
+final class TildeVersionRange implements SingleVersionConstraint
 {
     private const VERSION = 'v?(\d++)(?:\.(\d++))?(?:\.(\d++))?(?:\.(\d++))?(?:[._-]?(?:(stable|beta|b|RC|alpha|a|patch|pl|p)((?:[.-]?\d+)*+)?)?([.-]?dev)?|\.([xX*][.-]?dev))(?:\+[^\s]+)?';
     private string $value;
