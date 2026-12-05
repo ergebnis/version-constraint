@@ -121,6 +121,17 @@ final class VersionProvider extends AbstractDataProvider
     /**
      * @return \Generator<string, array{0: string}>
      */
+    public static function validBranchesWithDevSuffix(): \Generator
+    {
+        yield from self::provideValues([
+            'version-branch-with-dev-suffix' => 'main-dev',
+            'version-branch-with-slash-and-dev-suffix' => 'feature/foo-dev',
+        ]);
+    }
+
+    /**
+     * @return \Generator<string, array{0: string}>
+     */
     public static function validForComposerButNotVersions(): \Generator
     {
         yield from self::provideValues([
