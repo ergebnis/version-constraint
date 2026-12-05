@@ -76,6 +76,7 @@ echo $one->compare($two); // -1
 - [`Ergebnis\VersionConstraint\Composer\CaretVersionRange`](#single-version-constraints)
 - [`Ergebnis\VersionConstraint\Composer\ComparisonOperator`](#single-version-constraints)
 - [`Ergebnis\VersionConstraint\Composer\ExactVersionConstraint`](#single-version-constraints)
+- [`Ergebnis\VersionConstraint\Composer\GreaterThanOrEqualVersionRange`](#single-version-constraints)
 - [`Ergebnis\VersionConstraint\Composer\GreaterThanVersionRange`](#single-version-constraints)
 - [`Ergebnis\VersionConstraint\Composer\TildeVersionRange`](#single-version-constraints)
 - [`Ergebnis\VersionConstraint\Composer\WildcardVersionRange`](#single-version-constraints)
@@ -89,6 +90,7 @@ Each class represents one kind of single version constraint that [`composer/semv
 | `Composer\AnyVersionConstraint` | `*` |
 | `Composer\CaretVersionRange` | `^1.2` |
 | `Composer\ExactVersionConstraint` | `1.2.3` |
+| `Composer\GreaterThanOrEqualVersionRange` | `>=1.2` |
 | `Composer\GreaterThanVersionRange` | `>1.2` |
 | `Composer\TildeVersionRange` | `~1.2` |
 | `Composer\WildcardVersionRange` | `1.2.*` |
@@ -102,9 +104,10 @@ declare(strict_types=1);
 
 use Ergebnis\VersionConstraint;
 
-$versionConstraint = VersionConstraint\Composer\TildeVersionRange::fromString('~v1.2');
+$versionConstraint = VersionConstraint\Composer\GreaterThanOrEqualVersionRange::fromString('>= v1.2');
 
-echo $versionConstraint->toString(); // ~v1.2
+echo $versionConstraint->toString(); // >= v1.2
+echo $versionConstraint->operator()->toString(); // >=
 echo $versionConstraint->version()->toString(); // v1.2
 ```
 
