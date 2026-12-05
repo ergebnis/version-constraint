@@ -17,10 +17,14 @@ final class TildeVersionRange
 {
     private const VERSION = 'v?(\d++)(?:\.(\d++))?(?:\.(\d++))?(?:\.(\d++))?(?:[._-]?(?:(stable|beta|b|RC|alpha|a|patch|pl|p)((?:[.-]?\d+)*+)?)?([.-]?dev)?|\.([xX*][.-]?dev))(?:\+[^\s]+)?';
     private string $value;
+    private Version $version;
 
-    private function __construct(string $value)
-    {
+    private function __construct(
+        string $value,
+        Version $version
+    ) {
         $this->value = $value;
+        $this->version = $version;
     }
 
     /**
@@ -33,16 +37,24 @@ final class TildeVersionRange
         }
 
         try {
-            Version::fromString($matches['version']);
+            $version = Version::fromString($matches['version']);
         } catch (InvalidVersion $invalidVersion) {
             throw InvalidTildeVersionRange::notRecognizedByComposer($value);
         }
 
-        return new self($value);
+        return new self(
+            $value,
+            $version,
+        );
     }
 
     public function toString(): string
     {
         return $this->value;
+    }
+
+    public function version(): Version
+    {
+        return $this->version;
     }
 }
