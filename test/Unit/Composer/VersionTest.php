@@ -57,4 +57,26 @@ final class VersionTest extends Framework\TestCase
 
         self::assertSame($versionParser->normalize($value), $version->toNormalizedVersion()->toString());
     }
+
+    /**
+     * @dataProvider \Ergebnis\VersionConstraint\Test\DataProvider\Composer\VersionProvider::validBranchesWithDevSuffix
+     */
+    public function testToNormalizedVersionReturnsBranchWithDevPrefixWhenValueIsBranchWithDevSuffix(string $value): void
+    {
+        $version = Composer\Version::fromString($value);
+
+        $versionParser = new Semver\VersionParser();
+
+        $expected = $versionParser->normalize(\sprintf(
+            'dev-%s',
+            \substr(
+                $value,
+                0,
+                -4,
+            ),
+        ));
+
+        self::assertSame($value, $version->toString());
+        self::assertSame($expected, $version->toNormalizedVersion()->toString());
+    }
 }

@@ -19,6 +19,7 @@ namespace Ergebnis\VersionConstraint\Composer;
 final class Version
 {
     private const AND_SEPARATOR = '{(?<!^|as|[=>< ,]) *(?<!-)[, ](?!-) *(?!,|as|$)}';
+    private const BRANCH_WITH_DEV_SUFFIX = '{^[0-9a-zA-Z-./]+$}';
     private const BUILD_METADATA = <<<'EOD'
         {
             ^
@@ -205,6 +206,19 @@ final class Version
             && 1 === \preg_match(self::NUMERIC_BRANCH, \trim($matches['branch']), $numericBranchMatches)
         ) {
             return self::normalizeNumericBranch($numericBranchMatches);
+        }
+
+        if (
+            '-dev' === \substr($value, -4)
+            && 1 === \preg_match(self::BRANCH_WITH_DEV_SUFFIX, $value)
+        ) {
+            $branch = \substr(
+                $value,
+                0,
+                -4,
+            );
+
+            return NormalizedVersion::fromString('dev-' . $branch);
         }
 
         throw InvalidVersion::notRecognizedByComposer($value);
