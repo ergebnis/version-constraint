@@ -11,14 +11,14 @@ declare(strict_types=1);
  * @see https://github.com/ergebnis/version-constraint
  */
 
-namespace Ergebnis\VersionConstraint\Test\Unit\Composer\Exception;
+namespace Ergebnis\VersionConstraint\Test\Unit\Composer;
 
 use Ergebnis\VersionConstraint\Composer;
 use Ergebnis\VersionConstraint\Test;
 use PHPUnit\Framework;
 
 /**
- * @covers \Ergebnis\VersionConstraint\Composer\Exception\InvalidTildeVersionRange
+ * @covers \Ergebnis\VersionConstraint\Composer\InvalidTildeVersionRange
  */
 final class InvalidTildeVersionRangeTest extends Framework\TestCase
 {
@@ -28,7 +28,7 @@ final class InvalidTildeVersionRangeTest extends Framework\TestCase
     {
         $value = self::faker()->word();
 
-        $exception = Composer\Exception\InvalidTildeVersionRange::notRecognizedByComposer($value);
+        $exception = Composer\InvalidTildeVersionRange::notRecognizedByComposer($value);
 
         $message = \sprintf(
             'Value "%s" is not a tilde version range that Composer recognizes.',

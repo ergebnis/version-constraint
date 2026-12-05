@@ -52,12 +52,12 @@ final class TildeVersionRange
     }
 
     /**
-     * @throws Exception\InvalidTildeVersionRange
+     * @throws InvalidTildeVersionRange
      */
     public static function fromString(string $value): self
     {
         if (1 !== \preg_match(self::REGEX, $value)) {
-            throw Exception\InvalidTildeVersionRange::notRecognizedByComposer($value);
+            throw InvalidTildeVersionRange::notRecognizedByComposer($value);
         }
 
         return new self($value);

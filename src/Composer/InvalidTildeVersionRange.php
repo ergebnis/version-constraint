@@ -11,7 +11,7 @@ declare(strict_types=1);
  * @see https://github.com/ergebnis/version-constraint
  */
 
-namespace Ergebnis\VersionConstraint\Composer\Exception;
+namespace Ergebnis\VersionConstraint\Composer;
 
 final class InvalidTildeVersionRange extends \InvalidArgumentException
 {
