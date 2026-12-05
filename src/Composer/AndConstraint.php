@@ -126,4 +126,9 @@ final class AndConstraint
     {
         return $this->separators;
     }
+
+    public function intervals(): Intervals
+    {
+        return IntervalsFactory::fromAndConstraint($this);
+    }
 }

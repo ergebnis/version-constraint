@@ -73,4 +73,9 @@ final class CommitReferenceVersionConstraint implements SingleVersionConstraint
     {
         return $this->commitReference;
     }
+
+    public function intervals(): Intervals
+    {
+        return IntervalsFactory::fromSingleVersionConstraint($this);
+    }
 }

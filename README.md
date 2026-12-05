@@ -46,7 +46,7 @@ echo $version->toString(); // v1.2-beta1
 echo $version->toNormalizedVersion()->toString(); // 1.2.0.0-beta1
 ```
 
-`Composer\Version::toNormalizedVersion()` returns a `Composer\NormalizedVersion`, which `compare()` orders the way `version_compare()` does.
+`Composer\Version::toNormalizedVersion()` returns a `Composer\NormalizedVersion`, which `compare()` orders the way `version_compare()` does, and which `Composer\Bound::version()` returns as well.
 
 `Composer\Version::fromString()` accepts every version that [`composer/semver`](https://github.com/composer/semver) normalizes and that can appear in a version constraint, as well as branch names with a `-dev` suffix such as `main-dev`, which [`composer/semver`](https://github.com/composer/semver) reads as `dev-main` in version constraints, and throws a `Composer\InvalidVersion` for every other value. Surrounding whitespace, inline aliases (`1.0 as 1.0`), stability flags (`1.0@beta`), and `|`, `,` or whitespace where Composer splits a version constraint (`dev-a ^1.0`) are not part of a version.
 
@@ -74,6 +74,8 @@ echo $one->compare($two); // -1
 
 - [`Ergebnis\VersionConstraint\Composer\AndConstraint`](#composerversionconstraint)
 - [`Ergebnis\VersionConstraint\Composer\AnyVersionConstraint`](#single-version-constraints)
+- [`Ergebnis\VersionConstraint\Composer\Bound`](#intervals)
+- [`Ergebnis\VersionConstraint\Composer\Branches`](#intervals)
 - [`Ergebnis\VersionConstraint\Composer\CaretVersionRange`](#single-version-constraints)
 - [`Ergebnis\VersionConstraint\Composer\CommitReferenceVersionConstraint`](#single-version-constraints)
 - [`Ergebnis\VersionConstraint\Composer\ExactVersionConstraint`](#single-version-constraints)
@@ -81,6 +83,8 @@ echo $one->compare($two); // -1
 - [`Ergebnis\VersionConstraint\Composer\GreaterThanVersionRange`](#single-version-constraints)
 - [`Ergebnis\VersionConstraint\Composer\HyphenatedVersionRange`](#single-version-constraints)
 - [`Ergebnis\VersionConstraint\Composer\InlineAliasVersionConstraint`](#single-version-constraints)
+- [`Ergebnis\VersionConstraint\Composer\Interval`](#intervals)
+- [`Ergebnis\VersionConstraint\Composer\Intervals`](#intervals)
 - [`Ergebnis\VersionConstraint\Composer\LessThanOrEqualVersionRange`](#single-version-constraints)
 - [`Ergebnis\VersionConstraint\Composer\LessThanVersionRange`](#single-version-constraints)
 - [`Ergebnis\VersionConstraint\Composer\NotEqualVersionConstraint`](#single-version-constraints)
@@ -113,6 +117,32 @@ foreach ($versionConstraint->orConstraint()->andConstraints() as $andConstraint)
 ```
 
 `Composer\VersionConstraint::fromString()` accepts every version constraint that [`composer/semver`](https://github.com/composer/semver) accepts, keeps the leading and trailing whitespace, and returns the value as written from `toString()`. A `Composer\OrConstraint` holds the `Composer\AndConstraint`s separated by `||` or `|`, and a `Composer\AndConstraint` holds the single version constraints separated by spaces or commas, each with its separators as written.
+
+#### Intervals
+
+Every version constraint, and every and-constraint, or-constraint, and single version constraint inside it, returns the versions it covers from `intervals()`, computed as [`composer/semver`](https://github.com/composer/semver) computes them in `Composer\Semver\Intervals::get()`:
+
+```php
+<?php
+
+declare(strict_types=1);
+
+use Ergebnis\VersionConstraint;
+
+$intervals = VersionConstraint\Composer\VersionConstraint::fromString('^1.2 || ^2.0')->intervals();
+
+foreach ($intervals->numeric() as $interval) {
+    echo $interval->start()->operator() . ' ' . $interval->start()->version()->toString(); // >= 1.2.0.0-dev
+    echo $interval->end()->operator() . ' ' . $interval->end()->version()->toString(); // < 3.0.0.0-dev
+}
+
+$branches = $intervals->branches();
+
+var_dump($branches->names()); // []
+var_dump($branches->isExclusive()); // false
+```
+
+`Composer\Branches` lists the branch names a version constraint covers, or, when `isExclusive()` returns `true`, the branch names it does not cover.
 
 #### Single version constraints
 

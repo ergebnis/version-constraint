@@ -4,6 +4,7 @@
     "bool",
     "false",
     "int",
+    "null",
     "self",
     "string",
     "true"

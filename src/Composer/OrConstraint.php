@@ -122,4 +122,9 @@ final class OrConstraint
     {
         return $this->separators;
     }
+
+    public function intervals(): Intervals
+    {
+        return IntervalsFactory::fromOrConstraint($this);
+    }
 }

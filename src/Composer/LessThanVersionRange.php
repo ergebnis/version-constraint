@@ -57,4 +57,9 @@ final class LessThanVersionRange implements SingleVersionConstraint
     {
         return $this->comparison->version();
     }
+
+    public function intervals(): Intervals
+    {
+        return IntervalsFactory::fromSingleVersionConstraint($this);
+    }
 }

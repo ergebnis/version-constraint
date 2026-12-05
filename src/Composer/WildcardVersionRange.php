@@ -50,4 +50,9 @@ final class WildcardVersionRange implements SingleVersionConstraint
     {
         return $this->version;
     }
+
+    public function intervals(): Intervals
+    {
+        return IntervalsFactory::fromSingleVersionConstraint($this);
+    }
 }

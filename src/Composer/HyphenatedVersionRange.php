@@ -75,4 +75,9 @@ final class HyphenatedVersionRange implements SingleVersionConstraint
     {
         return $this->to;
     }
+
+    public function intervals(): Intervals
+    {
+        return IntervalsFactory::fromSingleVersionConstraint($this);
+    }
 }
