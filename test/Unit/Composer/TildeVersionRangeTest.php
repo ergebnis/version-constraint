@@ -20,6 +20,7 @@ use PHPUnit\Framework;
  * @covers \Ergebnis\VersionConstraint\Composer\TildeVersionRange
  *
  * @uses \Ergebnis\VersionConstraint\Composer\InvalidTildeVersionRange
+ * @uses \Ergebnis\VersionConstraint\Composer\Version
  */
 final class TildeVersionRangeTest extends Framework\TestCase
 {

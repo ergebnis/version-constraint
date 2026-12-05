@@ -15,35 +15,7 @@ namespace Ergebnis\VersionConstraint\Composer;
 
 final class TildeVersionRange
 {
-    private const REGEX = <<<'PCRE'
-        /^
-        ~
-
-        v?
-
-        (
-            # classic version with up to four parts
-            (
-                \d+(\.\d+){0,3}
-            ) |
-
-            # classic version with up to four parts, optional separator, and stability flag
-            (
-                \d+(\.\d+){0,3}[-._]?(a|alpha|b|beta|dev|p|patch|pl|rc|RC|stable)
-            ) |
-
-            # classic version with up to four parts, optional separator, stability flag (except "dev"), optional separator, and build number
-            (
-                \d+(\.\d+){0,3}[-._]?(a|alpha|b|beta|p|patch|pl|rc|RC|stable)[.-]?\d+
-            ) |
-
-            # version-like branch
-            (
-                \d+(\.\d+){0,2}\.[xX][-.]?dev
-            )
-        )
-        $/xJ
-        PCRE;
+    private const VERSION = 'v?(\d++)(?:\.(\d++))?(?:\.(\d++))?(?:\.(\d++))?(?:[._-]?(?:(stable|beta|b|RC|alpha|a|patch|pl|p)((?:[.-]?\d+)*+)?)?([.-]?dev)?|\.([xX*][.-]?dev))(?:\+[^\s]+)?';
     private string $value;
 
     private function __construct(string $value)
@@ -56,7 +28,13 @@ final class TildeVersionRange
      */
     public static function fromString(string $value): self
     {
-        if (1 !== \preg_match(self::REGEX, $value)) {
+        if (1 !== \preg_match('{^~(?P<version>' . self::VERSION . ')$}i', $value, $matches)) {
+            throw InvalidTildeVersionRange::notRecognizedByComposer($value);
+        }
+
+        try {
+            Version::fromString($matches['version']);
+        } catch (InvalidVersion $invalidVersion) {
             throw InvalidTildeVersionRange::notRecognizedByComposer($value);
         }
 
