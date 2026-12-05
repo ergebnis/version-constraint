@@ -20,7 +20,7 @@ use PHPUnit\Framework;
 /**
  * @covers \Ergebnis\VersionConstraint\Composer\TildeVersionRange
  *
- * @uses \Ergebnis\VersionConstraint\Composer\Exception\InvalidTildeVersionRange
+ * @uses \Ergebnis\VersionConstraint\Composer\InvalidTildeVersionRange
  */
 final class TildeVersionRangeTest extends Framework\TestCase
 {
@@ -39,7 +39,7 @@ final class TildeVersionRangeTest extends Framework\TestCase
      */
     public function testFromStringRejectsInvalidValue(string $value): void
     {
-        $this->expectException(Composer\Exception\InvalidTildeVersionRange::class);
+        $this->expectException(Composer\InvalidTildeVersionRange::class);
 
         Composer\TildeVersionRange::fromString($value);
     }
