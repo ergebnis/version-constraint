@@ -1,7 +1,11 @@
 {
   "symbol-whitelist": [
+    "array",
+    "bool",
+    "false",
     "int",
     "self",
-    "string"
+    "string",
+    "true"
   ]
 }

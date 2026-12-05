@@ -24,13 +24,59 @@ composer require ergebnis/version-constraint
 
 ## Usage
 
-This project comes with the following components:
+### Versions
+
+- [`Ergebnis\VersionConstraint\Composer\NormalizedVersion`](#composernormalizedversion)
+- [`Ergebnis\VersionConstraint\Composer\Version`](#composerversion)
+
+#### `Composer\Version`
+
+##### Create a `Composer\Version` from a string
+
+```php
+<?php
+
+declare(strict_types=1);
+
+use Ergebnis\VersionConstraint;
+
+$version = VersionConstraint\Composer\Version::fromString('v1.2-beta1');
+
+echo $version->toString(); // v1.2-beta1
+echo $version->toNormalizedVersion()->toString(); // 1.2.0.0-beta1
+```
+
+`Composer\Version::toNormalizedVersion()` returns a `Composer\NormalizedVersion`, which `compare()` orders the way `version_compare()` does.
+
+`Composer\Version::fromString()` accepts every version that [`composer/semver`](https://github.com/composer/semver) normalizes and that can appear in a version constraint, and throws a `Composer\InvalidVersion` for every other value. Surrounding whitespace, inline aliases (`1.0 as 1.0`), stability flags (`1.0@beta`), and `|`, `,` or whitespace where Composer splits a version constraint (`dev-a ^1.0`) are not part of a version.
+
+#### `Composer\NormalizedVersion`
+
+##### Compare two `Composer\NormalizedVersion`s
+
+```php
+<?php
+
+declare(strict_types=1);
+
+use Ergebnis\VersionConstraint;
+
+$one = VersionConstraint\Composer\Version::fromString('v1.2-beta1')->toNormalizedVersion();
+$two = VersionConstraint\Composer\Version::fromString('1.2')->toNormalizedVersion();
+
+echo $one->toString(); // 1.2.0.0-beta1
+echo $one->compare($two); // -1
+```
+
+`Composer\NormalizedVersion::compare()` orders two normalized versions the way [`version_compare()`](https://www.php.net/manual/en/function.version-compare.php) does.
+
+### Version constraints
 
 - [`Ergebnis\VersionConstraint\Composer\TildeVersionRange`](#composertildeversionrange)
 
-### `Composer\TildeVersionRange`
+#### `Composer\TildeVersionRange`
 
-#### Create a `Composer\TildeVersionRange` from a string
+##### Create a `Composer\TildeVersionRange` from a string
 
 ```php
 <?php
