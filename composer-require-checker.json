@@ -1,5 +1,6 @@
 {
   "symbol-whitelist": [
+    "int",
     "self",
     "string"
   ]

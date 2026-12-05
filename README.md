@@ -27,6 +27,7 @@ composer require ergebnis/version-constraint
 This project comes with the following components:
 
 - [`Ergebnis\VersionConstraint\Composer\TildeVersionRange`](#composertildeversionrange)
+- [`Ergebnis\VersionConstraint\Composer\NormalizedVersion`](#composernormalizedversion)
 
 ### `Composer\TildeVersionRange`
 
@@ -43,6 +44,41 @@ $versionConstraint = VersionConstraint\Composer\TildeVersionRange::fromString('~
 
 echo $versionConstraint->toString(); // ~1.0.0
 ```
+
+### `Composer\NormalizedVersion`
+
+#### Create a `Composer\NormalizedVersion` from a string
+
+```php
+<?php
+
+declare(strict_types=1);
+
+use Ergebnis\VersionConstraint;
+
+$normalizedVersion = VersionConstraint\Composer\NormalizedVersion::fromString('1.2.0.0-beta1');
+
+echo $normalizedVersion->toString(); // 1.2.0.0-beta1
+```
+
+`Composer\NormalizedVersion::fromString()` accepts every value that is not empty and does not contain whitespace, and throws a `Composer\InvalidNormalizedVersion` for every other value.
+
+#### Compare two `Composer\NormalizedVersion`s
+
+```php
+<?php
+
+declare(strict_types=1);
+
+use Ergebnis\VersionConstraint;
+
+$one = VersionConstraint\Composer\NormalizedVersion::fromString('1.2.0.0-beta1');
+$two = VersionConstraint\Composer\NormalizedVersion::fromString('1.2.0.0');
+
+echo $one->compare($two); // -1
+```
+
+`Composer\NormalizedVersion::compare()` orders two normalized versions the way [`version_compare()`](https://www.php.net/manual/en/function.version-compare.php) does.
 
 ## Changelog
 
