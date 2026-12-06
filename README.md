@@ -79,6 +79,7 @@ echo $one->compare($two); // -1
 - [`Ergebnis\VersionConstraint\Composer\GreaterThanOrEqualVersionRange`](#single-version-constraints)
 - [`Ergebnis\VersionConstraint\Composer\GreaterThanVersionRange`](#single-version-constraints)
 - [`Ergebnis\VersionConstraint\Composer\HyphenatedVersionRange`](#single-version-constraints)
+- [`Ergebnis\VersionConstraint\Composer\InlineAliasVersionConstraint`](#single-version-constraints)
 - [`Ergebnis\VersionConstraint\Composer\LessThanOrEqualVersionRange`](#single-version-constraints)
 - [`Ergebnis\VersionConstraint\Composer\LessThanVersionRange`](#single-version-constraints)
 - [`Ergebnis\VersionConstraint\Composer\NotEqualVersionConstraint`](#single-version-constraints)
@@ -99,6 +100,7 @@ Each class represents one kind of single version constraint that [`composer/semv
 | `Composer\GreaterThanOrEqualVersionRange` | `>=1.2` |
 | `Composer\GreaterThanVersionRange` | `>1.2` |
 | `Composer\HyphenatedVersionRange` | `1.0 - 2.0` |
+| `Composer\InlineAliasVersionConstraint` | `dev-main as 1.0.x-dev` |
 | `Composer\LessThanOrEqualVersionRange` | `<=1.2` |
 | `Composer\LessThanVersionRange` | `<1.2` |
 | `Composer\NotEqualVersionConstraint` | `!=1.2` |
@@ -122,7 +124,7 @@ echo $versionConstraint->operator()->toString(); // >=
 echo $versionConstraint->version()->toString(); // v1.2
 ```
 
-`Composer\CommitReferenceVersionConstraint` and `Composer\StabilityFlagVersionConstraint` wrap another single version constraint, which `constraint()` returns.
+`Composer\CommitReferenceVersionConstraint`, `Composer\InlineAliasVersionConstraint`, and `Composer\StabilityFlagVersionConstraint` wrap another single version constraint, which `constraint()` or `aliased()` returns.
 
 `fromString()` returns the value as written from `toString()`, and throws an `Invalid*` exception from `Composer\` for a value that is not a single version constraint of that kind.
 

@@ -24,6 +24,19 @@ final class SingleVersionConstraintParser
     public static function parse(string $value): SingleVersionConstraint
     {
         try {
+            return InlineAliasVersionConstraint::fromString($value);
+        } catch (InvalidInlineAliasVersionConstraint $invalidInlineAliasVersionConstraint) {
+        }
+
+        return self::parseWithoutInlineAlias($value);
+    }
+
+    /**
+     * @throws InvalidSingleVersionConstraint
+     */
+    public static function parseWithoutInlineAlias(string $value): SingleVersionConstraint
+    {
+        try {
             return StabilityFlagVersionConstraint::fromString($value);
         } catch (InvalidStabilityFlagVersionConstraint $invalidStabilityFlagVersionConstraint) {
         }
