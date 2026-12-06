@@ -22,4 +22,17 @@ final class InvalidOrConstraint extends \InvalidArgumentException
             $value,
         ));
     }
+
+    public static function withoutAndConstraints(): self
+    {
+        return new self('An or-constraint requires at least one and-constraint.');
+    }
+
+    public static function changesStructureWhenPrinted(string $value): self
+    {
+        return new self(\sprintf(
+            'Value "%s" does not parse into the same constraints it was printed from.',
+            $value,
+        ));
+    }
 }

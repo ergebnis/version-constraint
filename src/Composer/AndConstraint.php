@@ -100,17 +100,10 @@ final class AndConstraint implements VersionConstraint
 
     public function toString(): string
     {
-        $value = '';
-
-        foreach ($this->singleVersionConstraints as $index => $singleVersionConstraint) {
-            if (0 < $index) {
-                $value .= $this->separators[$index - 1]->toString();
-            }
-
-            $value .= $singleVersionConstraint->toString();
-        }
-
-        return $value;
+        return self::join(
+            $this->singleVersionConstraints,
+            $this->separators,
+        );
     }
 
     /**
@@ -136,5 +129,75 @@ final class AndConstraint implements VersionConstraint
         }
 
         return $this->intervals;
+    }
+
+    public function withSeparator(AndSeparator $separator): self
+    {
+        $separators = \array_fill(
+            0,
+            \count($this->separators),
+            $separator,
+        );
+
+        return new self(
+            $this->singleVersionConstraints,
+            $separators,
+        );
+    }
+
+    /**
+     * @throws InvalidAndConstraint
+     */
+    public function withSingleVersionConstraints(SingleVersionConstraint ...$singleVersionConstraints): self
+    {
+        if ([] === $singleVersionConstraints) {
+            throw InvalidAndConstraint::withoutSingleVersionConstraints();
+        }
+
+        $list = [];
+
+        foreach ($singleVersionConstraints as $item) {
+            $list[] = $item;
+        }
+
+        $value = self::join(
+            $list,
+            $this->separators,
+        );
+
+        $changed = self::fromString($value);
+
+        if (\count($changed->singleVersionConstraints) !== \count($list)) {
+            throw InvalidAndConstraint::changesStructureWhenPrinted($value);
+        }
+
+        return $changed;
+    }
+
+    /**
+     * @param list<SingleVersionConstraint> $singleVersionConstraints
+     * @param array<int, AndSeparator>      $separators
+     */
+    private static function join(
+        array $singleVersionConstraints,
+        array $separators
+    ): string {
+        $value = '';
+
+        foreach ($singleVersionConstraints as $index => $singleVersionConstraint) {
+            if (0 < $index) {
+                $separator = ' ';
+
+                if (\array_key_exists($index - 1, $separators)) {
+                    $separator = $separators[$index - 1]->toString();
+                }
+
+                $value .= $separator;
+            }
+
+            $value .= $singleVersionConstraint->toString();
+        }
+
+        return $value;
     }
 }
