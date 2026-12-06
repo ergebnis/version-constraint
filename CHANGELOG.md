@@ -40,6 +40,7 @@ For a full diff see [`dc5f5d1...main`][dc5f5d1...main].
 - Added `Composer\Constraint` and `Composer\VersionConstraintComparator` ([#568]), by [@localheinz]
 - Added `Composer\Intervals::equals()` and `equals()` methods to `Composer\NumericInterval` and `Composer\NumericIntervals` ([#572]), by [@localheinz]
 - Added `Composer\Version::withoutPrefix()` ([#573]), by [@localheinz]
+- Added `Composer\HyphenatedVersionRange::withFrom()` and `Composer\HyphenatedVersionRange::withTo()` ([#574]), by [@localheinz]
 - Added `withVersion()` to `Composer\ExactVersionConstraint`, `Composer\GreaterThanOrEqualVersionRange`, `Composer\GreaterThanVersionRange`, `Composer\LessThanOrEqualVersionRange`, `Composer\LessThanVersionRange`, and `Composer\NotEqualVersionConstraint` ([#583]), by [@localheinz]
 - Added `Composer\CaretVersionRange::withVersion()` and `Composer\TildeVersionRange::withVersion()` ([#584]), by [@localheinz]
 - Added `Composer\WildcardVersionRange::withVersion()` ([#585]), by [@localheinz]
@@ -84,6 +85,7 @@ For a full diff see [`dc5f5d1...main`][dc5f5d1...main].
 [#568]: https://github.com/ergebnis/version-constraint/pull/568
 [#572]: https://github.com/ergebnis/version-constraint/pull/572
 [#573]: https://github.com/ergebnis/version-constraint/pull/573
+[#574]: https://github.com/ergebnis/version-constraint/pull/574
 [#583]: https://github.com/ergebnis/version-constraint/pull/583
 [#584]: https://github.com/ergebnis/version-constraint/pull/584
 [#585]: https://github.com/ergebnis/version-constraint/pull/585

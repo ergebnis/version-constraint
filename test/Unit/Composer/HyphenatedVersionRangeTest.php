@@ -86,4 +86,52 @@ final class HyphenatedVersionRangeTest extends Framework\TestCase
         self::assertEquals(Composer\HyphenatedVersionRangeSeparator::fromString($matches['separator']), $versionConstraint->separator());
         self::assertSame($matches['to'], $versionConstraint->to()->toString());
     }
+
+    public function testWithFromReturnsHyphenatedVersionRangeWithFrom(): void
+    {
+        $versionConstraint = Composer\HyphenatedVersionRange::fromString('v1.0 - v2.0');
+
+        $numericVersion = Composer\NumericVersion::fromString('1.0');
+
+        $mutated = $versionConstraint->withFrom($numericVersion);
+
+        self::assertNotSame($versionConstraint, $mutated);
+        self::assertEquals(Composer\HyphenatedVersionRange::fromString('1.0 - v2.0'), $mutated);
+    }
+
+    public function testWithToReturnsHyphenatedVersionRangeWithTo(): void
+    {
+        $versionConstraint = Composer\HyphenatedVersionRange::fromString('v1.0 - v2.0');
+
+        $numericVersion = Composer\NumericVersion::fromString('2.0');
+
+        $mutated = $versionConstraint->withTo($numericVersion);
+
+        self::assertNotSame($versionConstraint, $mutated);
+        self::assertEquals(Composer\HyphenatedVersionRange::fromString('v1.0 - 2.0'), $mutated);
+    }
+
+    public function testWithFromReturnsHyphenatedVersionRangeWithTrailingNewLine(): void
+    {
+        $versionConstraint = Composer\HyphenatedVersionRange::fromString("v1.0 - 2.0\n");
+
+        $numericVersion = Composer\NumericVersion::fromString('1.0');
+
+        $mutated = $versionConstraint->withFrom($numericVersion);
+
+        self::assertNotSame($versionConstraint, $mutated);
+        self::assertEquals(Composer\HyphenatedVersionRange::fromString("1.0 - 2.0\n"), $mutated);
+    }
+
+    public function testWithToReturnsHyphenatedVersionRangeWithTrailingNewLine(): void
+    {
+        $versionConstraint = Composer\HyphenatedVersionRange::fromString("1.0 - v2.0.0\n");
+
+        $numericVersion = Composer\NumericVersion::fromString('2.0');
+
+        $mutated = $versionConstraint->withTo($numericVersion);
+
+        self::assertNotSame($versionConstraint, $mutated);
+        self::assertEquals(Composer\HyphenatedVersionRange::fromString("1.0 - 2.0\n"), $mutated);
+    }
 }
