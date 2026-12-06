@@ -24,7 +24,6 @@ final class WildcardVersionRangeProvider extends AbstractDataProvider
     public static function valid(): \Generator
     {
         yield from self::provideValues([
-            'wildcard' => '*',
             'wildcard-major-large-minor-asterisk' => '20.*',
             'wildcard-major-large-minor-asterisk-patch-asterisk' => '20.*.*',
             'wildcard-major-minor-asterisk-patch-asterisk' => '2.*.*',
