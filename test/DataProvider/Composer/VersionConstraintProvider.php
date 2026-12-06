@@ -48,6 +48,7 @@ final class VersionConstraintProvider extends AbstractDataProvider
     public static function invalid(): \Generator
     {
         yield from self::provideInvalidValues([
+            'and-comma-caret-with-trailing-new-line' => "^1\n,0.0.x-dev",
             'and-comma-comma' => '>=1.0,,<2.0',
             'empty' => '',
             'hyphenated-without-to' => '1.0 -',
