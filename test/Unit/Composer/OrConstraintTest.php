@@ -37,6 +37,7 @@ use PHPUnit\Framework;
  * @uses \Ergebnis\VersionConstraint\Composer\InlineAliasVersionConstraint
  * @uses \Ergebnis\VersionConstraint\Composer\InvalidAndConstraint
  * @uses \Ergebnis\VersionConstraint\Composer\InvalidOrConstraint
+ * @uses \Ergebnis\VersionConstraint\Composer\InvalidVersionConstraint
  * @uses \Ergebnis\VersionConstraint\Composer\LessThanOrEqualVersionRange
  * @uses \Ergebnis\VersionConstraint\Composer\LessThanVersionRange
  * @uses \Ergebnis\VersionConstraint\Composer\NotEqualVersionConstraint
