@@ -74,7 +74,6 @@ echo $one->compare($two); // -1
 
 - [`Ergebnis\VersionConstraint\Composer\AnyVersionConstraint`](#single-version-constraints)
 - [`Ergebnis\VersionConstraint\Composer\CaretVersionRange`](#single-version-constraints)
-- [`Ergebnis\VersionConstraint\Composer\ComparisonOperator`](#single-version-constraints)
 - [`Ergebnis\VersionConstraint\Composer\ExactVersionConstraint`](#single-version-constraints)
 - [`Ergebnis\VersionConstraint\Composer\GreaterThanOrEqualVersionRange`](#single-version-constraints)
 - [`Ergebnis\VersionConstraint\Composer\GreaterThanVersionRange`](#single-version-constraints)
