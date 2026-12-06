@@ -23,6 +23,7 @@ final class GreaterThanOrEqualVersionRangeProvider extends AbstractDataProvider
     public static function valid(): \Generator
     {
         yield from self::provideValues([
+            'greater-than-or-equal-branch-dev-main' => '>=dev-main',
             'greater-than-or-equal-major-one' => '>=1',
             'greater-than-or-equal-major-one-minor' => '>=1.2',
             'greater-than-or-equal-major-one-minor-patch' => '>=1.2.3',
@@ -30,6 +31,7 @@ final class GreaterThanOrEqualVersionRangeProvider extends AbstractDataProvider
             'greater-than-or-equal-major-zero' => '>=0',
             'greater-than-or-equal-v-major-one' => '>=v1',
             'greater-than-or-equal-v-major-one-minor-patch' => '>=v1.2.3',
+            'greater-than-or-equal-whitespace-major-one-minor-zero' => '>= 1.0',
         ]);
     }
 }
