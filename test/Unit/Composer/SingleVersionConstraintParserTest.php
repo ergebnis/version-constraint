@@ -30,6 +30,9 @@ use PHPUnit\Framework;
  * @uses \Ergebnis\VersionConstraint\Composer\GreaterThanVersionRange
  * @uses \Ergebnis\VersionConstraint\Composer\HyphenatedVersionRange
  * @uses \Ergebnis\VersionConstraint\Composer\HyphenatedVersionRangeSeparator
+ * @uses \Ergebnis\VersionConstraint\Composer\InlineAlias
+ * @uses \Ergebnis\VersionConstraint\Composer\InlineAliasSeparator
+ * @uses \Ergebnis\VersionConstraint\Composer\InlineAliasVersionConstraint
  * @uses \Ergebnis\VersionConstraint\Composer\InvalidSingleVersionConstraint
  * @uses \Ergebnis\VersionConstraint\Composer\LessThanOrEqualVersionRange
  * @uses \Ergebnis\VersionConstraint\Composer\LessThanVersionRange
@@ -49,6 +52,7 @@ final class SingleVersionConstraintParserTest extends Framework\TestCase
      * @dataProvider \Ergebnis\VersionConstraint\Test\DataProvider\Composer\CommitReferenceVersionConstraintProvider::invalid
      * @dataProvider \Ergebnis\VersionConstraint\Test\DataProvider\Composer\ExactVersionConstraintProvider::invalid
      * @dataProvider \Ergebnis\VersionConstraint\Test\DataProvider\Composer\HyphenatedVersionRangeProvider::invalid
+     * @dataProvider \Ergebnis\VersionConstraint\Test\DataProvider\Composer\InlineAliasVersionConstraintProvider::invalid
      * @dataProvider \Ergebnis\VersionConstraint\Test\DataProvider\Composer\StabilityFlagVersionConstraintProvider::invalid
      * @dataProvider \Ergebnis\VersionConstraint\Test\DataProvider\Composer\TildeVersionRangeProvider::invalid
      * @dataProvider \Ergebnis\VersionConstraint\Test\DataProvider\Composer\WildcardVersionRangeProvider::invalid
@@ -134,6 +138,17 @@ final class SingleVersionConstraintParserTest extends Framework\TestCase
         $singleVersionConstraint = Composer\SingleVersionConstraintParser::parse($value);
 
         self::assertInstanceOf(Composer\HyphenatedVersionRange::class, $singleVersionConstraint);
+        self::assertSame($value, $singleVersionConstraint->toString());
+    }
+
+    /**
+     * @dataProvider \Ergebnis\VersionConstraint\Test\DataProvider\Composer\InlineAliasVersionConstraintProvider::valid
+     */
+    public function testParseReturnsInlineAliasVersionConstraintWhenValueIsInlineAliasVersionConstraint(string $value): void
+    {
+        $singleVersionConstraint = Composer\SingleVersionConstraintParser::parse($value);
+
+        self::assertInstanceOf(Composer\InlineAliasVersionConstraint::class, $singleVersionConstraint);
         self::assertSame($value, $singleVersionConstraint->toString());
     }
 
