@@ -78,6 +78,7 @@ echo $one->compare($two); // -1
 - [`Ergebnis\VersionConstraint\Composer\ExactVersionConstraint`](#single-version-constraints)
 - [`Ergebnis\VersionConstraint\Composer\GreaterThanOrEqualVersionRange`](#single-version-constraints)
 - [`Ergebnis\VersionConstraint\Composer\GreaterThanVersionRange`](#single-version-constraints)
+- [`Ergebnis\VersionConstraint\Composer\LessThanOrEqualVersionRange`](#single-version-constraints)
 - [`Ergebnis\VersionConstraint\Composer\LessThanVersionRange`](#single-version-constraints)
 - [`Ergebnis\VersionConstraint\Composer\TildeVersionRange`](#single-version-constraints)
 - [`Ergebnis\VersionConstraint\Composer\WildcardVersionRange`](#single-version-constraints)
@@ -93,6 +94,7 @@ Each class represents one kind of single version constraint that [`composer/semv
 | `Composer\ExactVersionConstraint` | `1.2.3` |
 | `Composer\GreaterThanOrEqualVersionRange` | `>=1.2` |
 | `Composer\GreaterThanVersionRange` | `>1.2` |
+| `Composer\LessThanOrEqualVersionRange` | `<=1.2` |
 | `Composer\LessThanVersionRange` | `<1.2` |
 | `Composer\TildeVersionRange` | `~1.2` |
 | `Composer\WildcardVersionRange` | `1.2.*` |
