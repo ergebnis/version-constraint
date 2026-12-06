@@ -42,6 +42,7 @@ final class ComparisonTest extends Framework\TestCase
     public static function provideValueThatIsNotAComparison(): iterable
     {
         $values = [
+            'branch-with-dev-suffix-and-trailing-tab' => "foo-dev\t",
             'empty' => '',
             'operator-only' => '>=',
             'operator-with-whitespace-only' => '>= ',
@@ -75,6 +76,16 @@ final class ComparisonTest extends Framework\TestCase
     public static function provideValueOperatorAndVersion(): iterable
     {
         $values = [
+            'branch-with-dev-prefix-named-dev-and-trailing-tab' => [
+                ">=dev-dev\t",
+                Composer\ComparisonOperator::fromString('>='),
+                Composer\Version::fromString('dev-dev'),
+            ],
+            'branch-with-dev-suffix' => [
+                'foo-dev',
+                Composer\ComparisonOperator::fromString(''),
+                Composer\Version::fromString('foo-dev'),
+            ],
             'equal' => [
                 '=1.0',
                 Composer\ComparisonOperator::fromString('='),

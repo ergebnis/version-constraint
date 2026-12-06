@@ -48,8 +48,10 @@ final class VersionConstraintProvider extends AbstractDataProvider
     public static function invalid(): \Generator
     {
         yield from self::provideInvalidValues([
+            'and-comma-branch-with-dev-suffix-and-trailing-tab' => "foo-dev\t,<2",
             'and-comma-caret-with-trailing-new-line' => "^1\n,0.0.x-dev",
             'and-comma-comma' => '>=1.0,,<2.0',
+            'and-comma-greater-than-or-equal-branch-with-dev-suffix-and-trailing-tab' => ">=foo-dev\t,<2",
             'empty' => '',
             'hyphenated-without-to' => '1.0 -',
             'or-pipe-pipe-only' => '||',
