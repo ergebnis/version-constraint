@@ -87,4 +87,14 @@ final class WildcardVersionRangeTest extends Framework\TestCase
         self::assertNotSame($versionConstraint, $mutated);
         self::assertEquals(Composer\WildcardVersionRange::fromString('4.1.*'), $mutated);
     }
+
+    public function testWithAsterisksReturnsWildcardVersionRangeWithAsterisks(): void
+    {
+        $versionConstraint = Composer\WildcardVersionRange::fromString('4.x.X');
+
+        $mutated = $versionConstraint->withAsterisks();
+
+        self::assertNotSame($versionConstraint, $mutated);
+        self::assertEquals(Composer\WildcardVersionRange::fromString('4.*.*'), $mutated);
+    }
 }
