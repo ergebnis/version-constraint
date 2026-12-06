@@ -43,11 +43,8 @@ final class ComparisonTest extends Framework\TestCase
     {
         $values = [
             'empty' => '',
-            'leading-whitespace-without-operator' => ' 1.0',
             'operator-only' => '>=',
             'operator-with-whitespace-only' => '>= ',
-            'tab-without-operator' => "\t1.0",
-            'trailing-new-line' => ">=1.0\n",
         ];
 
         foreach ($values as $key => $value) {
@@ -118,8 +115,28 @@ final class ComparisonTest extends Framework\TestCase
                 Composer\ComparisonOperator::fromString('!='),
                 Composer\Version::fromString('1.0'),
             ],
+            'with-trailing-new-line-and-text' => [
+                ">=1.0\nfoo",
+                Composer\ComparisonOperator::fromString('>='),
+                Composer\Version::fromString('1.0'),
+            ],
+            'with-trailing-tab' => [
+                ">=1.0\t",
+                Composer\ComparisonOperator::fromString('>='),
+                Composer\Version::fromString('1.0'),
+            ],
             'without-operator' => [
                 '1.0',
+                Composer\ComparisonOperator::fromString(''),
+                Composer\Version::fromString('1.0'),
+            ],
+            'without-operator-with-leading-tab' => [
+                "\t1.0",
+                Composer\ComparisonOperator::fromString(''),
+                Composer\Version::fromString('1.0'),
+            ],
+            'without-operator-with-leading-whitespace' => [
+                ' 1.0',
                 Composer\ComparisonOperator::fromString(''),
                 Composer\Version::fromString('1.0'),
             ],
