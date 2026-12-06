@@ -24,6 +24,7 @@ For a full diff see [`dc5f5d1...main`][dc5f5d1...main].
 - Added `Composer\LessThanOrEqualVersionRange` ([#531]), by [@localheinz]
 - Added `Composer\NotEqualVersionConstraint` ([#532]), by [@localheinz]
 - Added `Composer\HyphenatedVersionRange` and `Composer\HyphenatedVersionRangeSeparator` ([#533]), by [@localheinz]
+- Added `Composer\CommitReferenceVersionConstraint` and `Composer\CommitReference` ([#546]), by [@localheinz]
 - Added `Composer\TildeVersionRange::version()` ([#544]), by [@localheinz]
 
 ### Changed
@@ -49,6 +50,7 @@ For a full diff see [`dc5f5d1...main`][dc5f5d1...main].
 [#531]: https://github.com/ergebnis/version-constraint/pull/531
 [#532]: https://github.com/ergebnis/version-constraint/pull/532
 [#533]: https://github.com/ergebnis/version-constraint/pull/533
+[#546]: https://github.com/ergebnis/version-constraint/pull/546
 [#544]: https://github.com/ergebnis/version-constraint/pull/544
 
 [@localheinz]: https://github.com/localheinz

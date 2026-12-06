@@ -21,6 +21,8 @@ use PHPUnit\Framework;
  *
  * @uses \Ergebnis\VersionConstraint\Composer\AnyVersionConstraint
  * @uses \Ergebnis\VersionConstraint\Composer\CaretVersionRange
+ * @uses \Ergebnis\VersionConstraint\Composer\CommitReference
+ * @uses \Ergebnis\VersionConstraint\Composer\CommitReferenceVersionConstraint
  * @uses \Ergebnis\VersionConstraint\Composer\Comparison
  * @uses \Ergebnis\VersionConstraint\Composer\ComparisonOperator
  * @uses \Ergebnis\VersionConstraint\Composer\ExactVersionConstraint
@@ -32,6 +34,7 @@ use PHPUnit\Framework;
  * @uses \Ergebnis\VersionConstraint\Composer\LessThanOrEqualVersionRange
  * @uses \Ergebnis\VersionConstraint\Composer\LessThanVersionRange
  * @uses \Ergebnis\VersionConstraint\Composer\NotEqualVersionConstraint
+ * @uses \Ergebnis\VersionConstraint\Composer\SingleVersionConstraintParser
  * @uses \Ergebnis\VersionConstraint\Composer\TildeVersionRange
  * @uses \Ergebnis\VersionConstraint\Composer\Version
  * @uses \Ergebnis\VersionConstraint\Composer\WildcardVersionRange
@@ -41,6 +44,7 @@ final class HyphenatedVersionRangeTest extends Framework\TestCase
     /**
      * @dataProvider \Ergebnis\VersionConstraint\Test\DataProvider\Composer\AnyVersionConstraintProvider::valid
      * @dataProvider \Ergebnis\VersionConstraint\Test\DataProvider\Composer\CaretVersionRangeProvider::valid
+     * @dataProvider \Ergebnis\VersionConstraint\Test\DataProvider\Composer\CommitReferenceVersionConstraintProvider::valid
      * @dataProvider \Ergebnis\VersionConstraint\Test\DataProvider\Composer\ExactVersionConstraintProvider::valid
      * @dataProvider \Ergebnis\VersionConstraint\Test\DataProvider\Composer\GreaterThanOrEqualVersionRangeProvider::valid
      * @dataProvider \Ergebnis\VersionConstraint\Test\DataProvider\Composer\GreaterThanVersionRangeProvider::valid
