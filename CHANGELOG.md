@@ -32,8 +32,9 @@ For a full diff see [`dc5f5d1...main`][dc5f5d1...main].
 - Added `Composer\OrConstraint` and `Composer\OrSeparator` ([#552]), by [@localheinz]
 - Added `Composer\VersionConstraint` and `Composer\Whitespace` ([#553]), by [@localheinz]
 - Added `Composer\Bound` and `Composer\BoundOperator` ([#561]), by [@localheinz]
-- Added `Composer\Interval` ([#562]), by [@localheinz]
+- Added `Composer\NumericInterval` ([#562]), by [@localheinz]
 - Added `Composer\Branch` and `Composer\Branches` ([#563]), by [@localheinz]
+- Added `Composer\Intervals` and `Composer\NumericIntervals` ([#564]), by [@localheinz]
 
 ### Changed
 
@@ -68,5 +69,6 @@ For a full diff see [`dc5f5d1...main`][dc5f5d1...main].
 [#561]: https://github.com/ergebnis/version-constraint/pull/561
 [#562]: https://github.com/ergebnis/version-constraint/pull/562
 [#563]: https://github.com/ergebnis/version-constraint/pull/563
+[#564]: https://github.com/ergebnis/version-constraint/pull/564
 
 [@localheinz]: https://github.com/localheinz

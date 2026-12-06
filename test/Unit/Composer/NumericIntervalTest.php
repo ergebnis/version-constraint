@@ -18,17 +18,17 @@ use Ergebnis\VersionConstraint\Test;
 use PHPUnit\Framework;
 
 /**
- * @covers \Ergebnis\VersionConstraint\Composer\Interval
+ * @covers \Ergebnis\VersionConstraint\Composer\NumericInterval
  *
  * @uses \Ergebnis\VersionConstraint\Composer\Bound
  * @uses \Ergebnis\VersionConstraint\Composer\BoundOperator
  * @uses \Ergebnis\VersionConstraint\Composer\NormalizedVersion
  */
-final class IntervalTest extends Framework\TestCase
+final class NumericIntervalTest extends Framework\TestCase
 {
     use Test\Util\Helper;
 
-    public function testCreateReturnsInterval(): void
+    public function testCreateReturnsNumericInterval(): void
     {
         $faker = self::faker();
 
@@ -42,7 +42,7 @@ final class IntervalTest extends Framework\TestCase
             Composer\NormalizedVersion::fromString($faker->numerify('2.#.#.#')),
         );
 
-        $interval = Composer\Interval::create(
+        $interval = Composer\NumericInterval::create(
             $start,
             $end,
         );
@@ -51,9 +51,9 @@ final class IntervalTest extends Framework\TestCase
         self::assertSame($end, $interval->end());
     }
 
-    public function testAnyReturnsInterval(): void
+    public function testAnyReturnsNumericInterval(): void
     {
-        $interval = Composer\Interval::any();
+        $interval = Composer\NumericInterval::any();
 
         self::assertEquals(Composer\Bound::zero(), $interval->start());
         self::assertEquals(Composer\Bound::positiveInfinity(), $interval->end());
