@@ -18,19 +18,19 @@ For a full diff see [`dc5f5d1...main`][dc5f5d1...main].
 - Added `Composer\WildcardVersionRange` ([#512]), by [@localheinz]
 - Added `Composer\ExactVersionConstraint` and `Composer\ComparisonOperator` ([#513]), by [@localheinz]
 - Added `Composer\GreaterThanVersionRange` ([#514]), by [@localheinz]
-- Added `Composer\NormalizedVersion` ([#526]), by [@localheinz]
 - Added `Composer\GreaterThanOrEqualVersionRange` ([#515]), by [@localheinz]
+- Added `Composer\NormalizedVersion` ([#526]), by [@localheinz]
 - Added `Composer\LessThanVersionRange` ([#529]), by [@localheinz]
 - Added `Composer\LessThanOrEqualVersionRange` ([#531]), by [@localheinz]
 - Added `Composer\NotEqualVersionConstraint` ([#532]), by [@localheinz]
 - Added `Composer\HyphenatedVersionRange` and `Composer\HyphenatedVersionRangeSeparator` ([#533]), by [@localheinz]
+- Added `Composer\AndConstraint` and `Composer\AndSeparator` ([#534]), by [@localheinz]
+- Added `Composer\TildeVersionRange::version()` ([#544]), by [@localheinz]
 - Added `Composer\CommitReferenceVersionConstraint` and `Composer\CommitReference` ([#546]), by [@localheinz]
 - Added `Composer\StabilityFlagVersionConstraint` and `Composer\StabilityFlag` ([#547]), by [@localheinz]
 - Added `Composer\InlineAliasVersionConstraint`, `Composer\InlineAlias`, and `Composer\InlineAliasSeparator` ([#548]), by [@localheinz]
-- Added `Composer\AndConstraint` and `Composer\AndSeparator` ([#534]), by [@localheinz]
 - Added `Composer\OrConstraint` and `Composer\OrSeparator` ([#552]), by [@localheinz]
 - Added `Composer\VersionConstraint` and `Composer\Whitespace` ([#553]), by [@localheinz]
-- Added `Composer\TildeVersionRange::version()` ([#544]), by [@localheinz]
 
 ### Changed
 
@@ -49,18 +49,18 @@ For a full diff see [`dc5f5d1...main`][dc5f5d1...main].
 [#512]: https://github.com/ergebnis/version-constraint/pull/512
 [#513]: https://github.com/ergebnis/version-constraint/pull/513
 [#514]: https://github.com/ergebnis/version-constraint/pull/514
-[#526]: https://github.com/ergebnis/version-constraint/pull/526
 [#515]: https://github.com/ergebnis/version-constraint/pull/515
+[#526]: https://github.com/ergebnis/version-constraint/pull/526
 [#529]: https://github.com/ergebnis/version-constraint/pull/529
 [#531]: https://github.com/ergebnis/version-constraint/pull/531
 [#532]: https://github.com/ergebnis/version-constraint/pull/532
 [#533]: https://github.com/ergebnis/version-constraint/pull/533
+[#534]: https://github.com/ergebnis/version-constraint/pull/534
+[#544]: https://github.com/ergebnis/version-constraint/pull/544
 [#546]: https://github.com/ergebnis/version-constraint/pull/546
 [#547]: https://github.com/ergebnis/version-constraint/pull/547
 [#548]: https://github.com/ergebnis/version-constraint/pull/548
-[#534]: https://github.com/ergebnis/version-constraint/pull/534
 [#552]: https://github.com/ergebnis/version-constraint/pull/552
 [#553]: https://github.com/ergebnis/version-constraint/pull/553
-[#544]: https://github.com/ergebnis/version-constraint/pull/544
 
 [@localheinz]: https://github.com/localheinz
