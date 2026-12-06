@@ -56,23 +56,16 @@ final class Intervals
             $other,
         );
 
-        if (\count($intersection->numericIntervals->values()) !== \count($this->numericIntervals->values())) {
+        return $intersection->equals($this);
+    }
+
+    public function equals(self $other): bool
+    {
+        if (!$this->numericIntervals->equals($other->numericIntervals)) {
             return false;
         }
 
-        foreach ($intersection->numericIntervals->values() as $index => $interval) {
-            $candidate = $this->numericIntervals->values()[$index];
-
-            if (!$candidate->start()->equals($interval->start())) {
-                return false;
-            }
-
-            if (!$candidate->end()->equals($interval->end())) {
-                return false;
-            }
-        }
-
-        if (!$intersection->branches->equals($this->branches)) {
+        if (!$this->branches->equals($other->branches)) {
             return false;
         }
 

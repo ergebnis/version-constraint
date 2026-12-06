@@ -67,4 +67,58 @@ final class NumericIntervalsTest extends Framework\TestCase
 
         self::assertSame([], $numericIntervals->values());
     }
+
+    public function testEqualsReturnsFalseWhenOtherHasMoreValues(): void
+    {
+        $one = Composer\NumericIntervals::create(Composer\NumericInterval::any());
+
+        $two = Composer\NumericIntervals::create(
+            Composer\NumericInterval::any(),
+            Composer\NumericInterval::any(),
+        );
+
+        self::assertFalse($one->equals($two));
+    }
+
+    public function testEqualsReturnsFalseWhenValuesAreDifferent(): void
+    {
+        $one = Composer\NumericIntervals::create(Composer\NumericInterval::any());
+
+        $two = Composer\NumericIntervals::create(Composer\NumericInterval::create(
+            Composer\Bound::zero(),
+            Composer\Bound::create(
+                Composer\BoundOperator::fromString('<'),
+                Composer\NormalizedVersion::fromString('1.0.0.0'),
+            ),
+        ));
+
+        self::assertFalse($one->equals($two));
+    }
+
+    public function testEqualsReturnsTrueWhenValuesAreSame(): void
+    {
+        $one = Composer\NumericIntervals::create(
+            Composer\NumericInterval::create(
+                Composer\Bound::zero(),
+                Composer\Bound::create(
+                    Composer\BoundOperator::fromString('<'),
+                    Composer\NormalizedVersion::fromString('1.0.0.0'),
+                ),
+            ),
+            Composer\NumericInterval::any(),
+        );
+
+        $two = Composer\NumericIntervals::create(
+            Composer\NumericInterval::create(
+                Composer\Bound::zero(),
+                Composer\Bound::create(
+                    Composer\BoundOperator::fromString('<'),
+                    Composer\NormalizedVersion::fromString('1.0.0.0'),
+                ),
+            ),
+            Composer\NumericInterval::any(),
+        );
+
+        self::assertTrue($one->equals($two));
+    }
 }

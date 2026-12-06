@@ -58,4 +58,92 @@ final class NumericIntervalTest extends Framework\TestCase
         self::assertEquals(Composer\Bound::zero(), $interval->start());
         self::assertEquals(Composer\Bound::positiveInfinity(), $interval->end());
     }
+
+    public function testEqualsReturnsFalseWhenStartIsDifferent(): void
+    {
+        $faker = self::faker();
+
+        $end = Composer\Bound::create(
+            Composer\BoundOperator::fromString('<'),
+            Composer\NormalizedVersion::fromString($faker->numerify('2.#.#.#')),
+        );
+
+        $one = Composer\NumericInterval::create(
+            Composer\Bound::create(
+                Composer\BoundOperator::fromString('>='),
+                Composer\NormalizedVersion::fromString($faker->unique()->numerify('1.#.#.#')),
+            ),
+            $end,
+        );
+
+        $two = Composer\NumericInterval::create(
+            Composer\Bound::create(
+                Composer\BoundOperator::fromString('>='),
+                Composer\NormalizedVersion::fromString($faker->unique()->numerify('1.#.#.#')),
+            ),
+            $end,
+        );
+
+        self::assertFalse($one->equals($two));
+    }
+
+    public function testEqualsReturnsFalseWhenEndIsDifferent(): void
+    {
+        $faker = self::faker();
+
+        $start = Composer\Bound::create(
+            Composer\BoundOperator::fromString('>='),
+            Composer\NormalizedVersion::fromString($faker->numerify('1.#.#.#')),
+        );
+
+        $one = Composer\NumericInterval::create(
+            $start,
+            Composer\Bound::create(
+                Composer\BoundOperator::fromString('<'),
+                Composer\NormalizedVersion::fromString($faker->unique()->numerify('2.#.#.#')),
+            ),
+        );
+
+        $two = Composer\NumericInterval::create(
+            $start,
+            Composer\Bound::create(
+                Composer\BoundOperator::fromString('<'),
+                Composer\NormalizedVersion::fromString($faker->unique()->numerify('2.#.#.#')),
+            ),
+        );
+
+        self::assertFalse($one->equals($two));
+    }
+
+    public function testEqualsReturnsTrueWhenStartAndEndAreSame(): void
+    {
+        $faker = self::faker();
+
+        $start = $faker->numerify('1.#.#.#');
+        $end = $faker->numerify('2.#.#.#');
+
+        $one = Composer\NumericInterval::create(
+            Composer\Bound::create(
+                Composer\BoundOperator::fromString('>='),
+                Composer\NormalizedVersion::fromString($start),
+            ),
+            Composer\Bound::create(
+                Composer\BoundOperator::fromString('<'),
+                Composer\NormalizedVersion::fromString($end),
+            ),
+        );
+
+        $two = Composer\NumericInterval::create(
+            Composer\Bound::create(
+                Composer\BoundOperator::fromString('>='),
+                Composer\NormalizedVersion::fromString($start),
+            ),
+            Composer\Bound::create(
+                Composer\BoundOperator::fromString('<'),
+                Composer\NormalizedVersion::fromString($end),
+            ),
+        );
+
+        self::assertTrue($one->equals($two));
+    }
 }

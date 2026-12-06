@@ -333,6 +333,90 @@ final class IntervalsTest extends Framework\TestCase
     }
 
     /**
+     * @dataProvider provideVersionConstraintOneAndTwoWithDifferentIntervals
+     */
+    public function testEqualsReturnsFalseWhenIntervalsAreDifferent(
+        Composer\VersionConstraint $versionConstraintOne,
+        Composer\VersionConstraint $versionConstraintTwo
+    ): void {
+        self::assertFalse($versionConstraintOne->intervals()->equals($versionConstraintTwo->intervals()));
+    }
+
+    /**
+     * @return \Generator<string, array{0: Composer\VersionConstraint, 1: Composer\VersionConstraint}>
+     */
+    public static function provideVersionConstraintOneAndTwoWithDifferentIntervals(): iterable
+    {
+        $values = [
+            'branches-exclusive-and-not-exclusive' => [
+                Composer\VersionConstraint::fromString('*'),
+                Composer\VersionConstraint::fromString('v*'),
+            ],
+            'different-branch-names' => [
+                Composer\VersionConstraint::fromString('dev-a'),
+                Composer\VersionConstraint::fromString('dev-b'),
+            ],
+            'different-end' => [
+                Composer\VersionConstraint::fromString('~4.1.0'),
+                Composer\VersionConstraint::fromString('^4.1.0'),
+            ],
+            'different-number-of-intervals' => [
+                Composer\VersionConstraint::fromString('^1.0'),
+                Composer\VersionConstraint::fromString('!=1.0'),
+            ],
+            'different-start' => [
+                Composer\VersionConstraint::fromString('^1.0'),
+                Composer\VersionConstraint::fromString('>=1.1 <2.0'),
+            ],
+        ];
+
+        foreach ($values as $key => [$versionConstraintOne, $versionConstraintTwo]) {
+            yield $key => [
+                $versionConstraintOne,
+                $versionConstraintTwo,
+            ];
+        }
+    }
+
+    /**
+     * @dataProvider provideVersionConstraintOneAndTwoWithEqualIntervals
+     */
+    public function testEqualsReturnsTrueWhenIntervalsAreEqual(
+        Composer\VersionConstraint $versionConstraintOne,
+        Composer\VersionConstraint $versionConstraintTwo
+    ): void {
+        self::assertTrue($versionConstraintOne->intervals()->equals($versionConstraintTwo->intervals()));
+    }
+
+    /**
+     * @return \Generator<string, array{0: Composer\VersionConstraint, 1: Composer\VersionConstraint}>
+     */
+    public static function provideVersionConstraintOneAndTwoWithEqualIntervals(): iterable
+    {
+        $values = [
+            'branch-names-ascending-and-descending' => [
+                Composer\VersionConstraint::fromString('dev-a || dev-b'),
+                Composer\VersionConstraint::fromString('dev-b || dev-a'),
+            ],
+            'branch-names-descending-and-ascending' => [
+                Composer\VersionConstraint::fromString('dev-b || dev-a'),
+                Composer\VersionConstraint::fromString('dev-a || dev-b'),
+            ],
+            'tilde-and-caret' => [
+                Composer\VersionConstraint::fromString('~4.1'),
+                Composer\VersionConstraint::fromString('^4.1'),
+            ],
+        ];
+
+        foreach ($values as $key => [$versionConstraintOne, $versionConstraintTwo]) {
+            yield $key => [
+                $versionConstraintOne,
+                $versionConstraintTwo,
+            ];
+        }
+    }
+
+    /**
      * @return array{numeric: list<array{0: string, 1: string, 2: string, 3: string}>, branches: array{names: list<string>, exclude: bool}}
      */
     private static function composerIntervals(string $value): array

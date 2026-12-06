@@ -53,4 +53,17 @@ final class NumericInterval
     {
         return $this->end;
     }
+
+    public function equals(self $other): bool
+    {
+        if (!$this->start->equals($other->start)) {
+            return false;
+        }
+
+        if (!$this->end->equals($other->end)) {
+            return false;
+        }
+
+        return true;
+    }
 }
