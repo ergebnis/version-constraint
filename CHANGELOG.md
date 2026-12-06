@@ -35,6 +35,7 @@ For a full diff see [`dc5f5d1...main`][dc5f5d1...main].
 - Added `Composer\NumericInterval` ([#562]), by [@localheinz]
 - Added `Composer\Branch` and `Composer\Branches` ([#563]), by [@localheinz]
 - Added `Composer\Intervals` and `Composer\NumericIntervals` ([#564]), by [@localheinz]
+- Added `intervals()` to every version constraint ([#565]), by [@localheinz]
 
 ### Changed
 
@@ -70,5 +71,6 @@ For a full diff see [`dc5f5d1...main`][dc5f5d1...main].
 [#562]: https://github.com/ergebnis/version-constraint/pull/562
 [#563]: https://github.com/ergebnis/version-constraint/pull/563
 [#564]: https://github.com/ergebnis/version-constraint/pull/564
+[#565]: https://github.com/ergebnis/version-constraint/pull/565
 
 [@localheinz]: https://github.com/localheinz

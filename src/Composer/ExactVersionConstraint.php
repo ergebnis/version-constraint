@@ -20,6 +20,7 @@ final class ExactVersionConstraint implements SingleVersionConstraint
         '=',
         '==',
     ];
+    private ?Intervals $intervals = null;
     private Comparison $comparison;
 
     private function __construct(Comparison $comparison)
@@ -58,5 +59,14 @@ final class ExactVersionConstraint implements SingleVersionConstraint
     public function version(): Version
     {
         return $this->comparison->version();
+    }
+
+    public function intervals(): Intervals
+    {
+        if (!$this->intervals instanceof Intervals) {
+            $this->intervals = IntervalsFactory::fromSingleVersionConstraint($this);
+        }
+
+        return $this->intervals;
     }
 }

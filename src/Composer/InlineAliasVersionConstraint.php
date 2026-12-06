@@ -15,6 +15,7 @@ namespace Ergebnis\VersionConstraint\Composer;
 
 final class InlineAliasVersionConstraint implements SingleVersionConstraint
 {
+    private ?Intervals $intervals = null;
     private string $value;
     private SingleVersionConstraint $aliased;
     private InlineAliasSeparator $separator;
@@ -73,5 +74,14 @@ final class InlineAliasVersionConstraint implements SingleVersionConstraint
     public function alias(): InlineAlias
     {
         return $this->alias;
+    }
+
+    public function intervals(): Intervals
+    {
+        if (!$this->intervals instanceof Intervals) {
+            $this->intervals = IntervalsFactory::fromSingleVersionConstraint($this);
+        }
+
+        return $this->intervals;
     }
 }

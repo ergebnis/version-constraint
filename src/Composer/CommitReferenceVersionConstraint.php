@@ -15,6 +15,7 @@ namespace Ergebnis\VersionConstraint\Composer;
 
 final class CommitReferenceVersionConstraint implements SingleVersionConstraint
 {
+    private ?Intervals $intervals = null;
     private string $value;
     private SingleVersionConstraint $constraint;
     private CommitReference $commitReference;
@@ -74,5 +75,14 @@ final class CommitReferenceVersionConstraint implements SingleVersionConstraint
     public function commitReference(): CommitReference
     {
         return $this->commitReference;
+    }
+
+    public function intervals(): Intervals
+    {
+        if (!$this->intervals instanceof Intervals) {
+            $this->intervals = IntervalsFactory::fromSingleVersionConstraint($this);
+        }
+
+        return $this->intervals;
     }
 }

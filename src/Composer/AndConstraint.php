@@ -15,6 +15,8 @@ namespace Ergebnis\VersionConstraint\Composer;
 
 final class AndConstraint
 {
+    private ?Intervals $intervals = null;
+
     /**
      * @var list<SingleVersionConstraint>
      */
@@ -125,5 +127,14 @@ final class AndConstraint
     public function separators(): array
     {
         return $this->separators;
+    }
+
+    public function intervals(): Intervals
+    {
+        if (!$this->intervals instanceof Intervals) {
+            $this->intervals = IntervalsFactory::fromAndConstraint($this);
+        }
+
+        return $this->intervals;
     }
 }

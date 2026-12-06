@@ -15,6 +15,7 @@ namespace Ergebnis\VersionConstraint\Composer;
 
 final class AnyVersionConstraint implements SingleVersionConstraint
 {
+    private ?Intervals $intervals = null;
     private string $value;
 
     private function __construct(string $value)
@@ -45,5 +46,14 @@ final class AnyVersionConstraint implements SingleVersionConstraint
     public function toString(): string
     {
         return $this->value;
+    }
+
+    public function intervals(): Intervals
+    {
+        if (!$this->intervals instanceof Intervals) {
+            $this->intervals = IntervalsFactory::fromSingleVersionConstraint($this);
+        }
+
+        return $this->intervals;
     }
 }

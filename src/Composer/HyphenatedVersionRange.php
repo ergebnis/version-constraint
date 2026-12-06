@@ -15,6 +15,7 @@ namespace Ergebnis\VersionConstraint\Composer;
 
 final class HyphenatedVersionRange implements SingleVersionConstraint
 {
+    private ?Intervals $intervals = null;
     private string $value;
     private Version $from;
     private HyphenatedVersionRangeSeparator $separator;
@@ -74,5 +75,14 @@ final class HyphenatedVersionRange implements SingleVersionConstraint
     public function to(): Version
     {
         return $this->to;
+    }
+
+    public function intervals(): Intervals
+    {
+        if (!$this->intervals instanceof Intervals) {
+            $this->intervals = IntervalsFactory::fromSingleVersionConstraint($this);
+        }
+
+        return $this->intervals;
     }
 }
