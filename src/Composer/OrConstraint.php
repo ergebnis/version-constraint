@@ -45,7 +45,7 @@ final class OrConstraint
     public static function fromString(string $value): self
     {
         \preg_match_all(
-            '{\s*\|\|?\s*}',
+            Pattern::OR_SEPARATOR,
             $value,
             $matches,
             \PREG_OFFSET_CAPTURE,
