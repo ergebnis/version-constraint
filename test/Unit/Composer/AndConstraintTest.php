@@ -36,9 +36,12 @@ use PHPUnit\Framework;
  * @uses \Ergebnis\VersionConstraint\Composer\InlineAliasSeparator
  * @uses \Ergebnis\VersionConstraint\Composer\InlineAliasVersionConstraint
  * @uses \Ergebnis\VersionConstraint\Composer\InvalidAndConstraint
+ * @uses \Ergebnis\VersionConstraint\Composer\InvalidOrConstraint
  * @uses \Ergebnis\VersionConstraint\Composer\LessThanOrEqualVersionRange
  * @uses \Ergebnis\VersionConstraint\Composer\LessThanVersionRange
  * @uses \Ergebnis\VersionConstraint\Composer\NotEqualVersionConstraint
+ * @uses \Ergebnis\VersionConstraint\Composer\OrConstraint
+ * @uses \Ergebnis\VersionConstraint\Composer\OrSeparator
  * @uses \Ergebnis\VersionConstraint\Composer\SingleVersionConstraintParser
  * @uses \Ergebnis\VersionConstraint\Composer\StabilityFlag
  * @uses \Ergebnis\VersionConstraint\Composer\StabilityFlagVersionConstraint

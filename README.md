@@ -84,6 +84,7 @@ echo $one->compare($two); // -1
 - [`Ergebnis\VersionConstraint\Composer\LessThanOrEqualVersionRange`](#single-version-constraints)
 - [`Ergebnis\VersionConstraint\Composer\LessThanVersionRange`](#single-version-constraints)
 - [`Ergebnis\VersionConstraint\Composer\NotEqualVersionConstraint`](#single-version-constraints)
+- [`Ergebnis\VersionConstraint\Composer\OrConstraint`](#composerorconstraint)
 - [`Ergebnis\VersionConstraint\Composer\StabilityFlagVersionConstraint`](#single-version-constraints)
 - [`Ergebnis\VersionConstraint\Composer\TildeVersionRange`](#single-version-constraints)
 - [`Ergebnis\VersionConstraint\Composer\WildcardVersionRange`](#single-version-constraints)
@@ -109,6 +110,28 @@ foreach ($andConstraint->singleVersionConstraints() as $singleVersionConstraint)
 ```
 
 A `Composer\AndConstraint` holds the single version constraints separated by spaces or commas, each with its separators as written.
+
+#### `Composer\OrConstraint`
+
+##### Create a `Composer\OrConstraint` from a string
+
+```php
+<?php
+
+declare(strict_types=1);
+
+use Ergebnis\VersionConstraint;
+
+$orConstraint = VersionConstraint\Composer\OrConstraint::fromString('>=1.0 <1.5 || ^2.0');
+
+echo $orConstraint->toString(); // '>=1.0 <1.5 || ^2.0'
+
+foreach ($orConstraint->andConstraints() as $andConstraint) {
+    echo $andConstraint->toString(); // '>=1.0 <1.5', then '^2.0'
+}
+```
+
+A `Composer\OrConstraint` holds the `Composer\AndConstraint`s separated by `||` or `|`, each with its separators as written.
 
 #### Single version constraints
 
