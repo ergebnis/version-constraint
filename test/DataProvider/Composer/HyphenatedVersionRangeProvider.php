@@ -37,7 +37,20 @@ final class HyphenatedVersionRangeProvider extends AbstractDataProvider
             'hyphenated-major-one-to-major-minor-one' => '1 - 2.1',
             'hyphenated-major-one-to-major-minor-zero' => '1 - 2.0',
             'hyphenated-major-zero-minor-x-dev-to-major-one-minor-x-dev' => '0.x-dev - 1.x-dev',
+            'hyphenated-v-major-one-minor-zero-to-uppercase-v-major-minor-zero' => 'v1.0 - V2.0',
             'hyphenated-v-major-one-to-v-major' => 'v1 - v2',
+        ]);
+    }
+
+    /**
+     * @return \Generator<string, array{0: string}>
+     */
+    public static function invalid(): \Generator
+    {
+        yield from self::provideInvalidValues([
+            'hyphenated-major-large-minor-large-patch-large-extra-large-stability-a-to-major-minor-zero' => '201903.201903.201903.201903a - 2.0',
+            'hyphenated-three-versions' => '1.0 - 2.0 - 3.0',
+            'hyphenated-without-whitespace' => '1.0-2.0',
         ]);
     }
 }
