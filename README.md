@@ -125,6 +125,7 @@ Every object is immutable. The following methods return a new object, and everyt
 | `withVersion()` on `Composer\ExactVersionConstraint`, `Composer\GreaterThanOrEqualVersionRange`, `Composer\GreaterThanVersionRange`, `Composer\LessThanOrEqualVersionRange`, `Composer\LessThanVersionRange`, `Composer\NotEqualVersionConstraint`, and `Composer\WildcardVersionRange` | `'>=v4.0'` becomes `'>=4.0'` |
 | `Composer\HyphenatedVersionRange::withFrom()`, `withTo()` | `'v1.0 - v2.0'` becomes `'1.0 - 2.0'` |
 | `Composer\WildcardVersionRange::withAsterisks()` | `'4.x'` becomes `'4.*'` |
+| `Composer\WildcardVersionRange::toTildeVersionRange()` | `'4.1.*'` becomes `'~4.1.0'` |
 
 #### Subset check and ordering
 

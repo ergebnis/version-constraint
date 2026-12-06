@@ -110,6 +110,17 @@ final class WildcardVersionRange implements SingleVersionConstraint
     }
 
     /**
+     * @throws InvalidTildeVersionRange
+     */
+    public function toTildeVersionRange(): TildeVersionRange
+    {
+        return TildeVersionRange::fromString(\sprintf(
+            '~%s.0',
+            $this->version->toString(),
+        ));
+    }
+
+    /**
      * @throws InvalidVersion
      */
     private static function versionOf(string $value): Version
