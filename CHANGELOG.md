@@ -27,6 +27,7 @@ For a full diff see [`dc5f5d1...main`][dc5f5d1...main].
 - Added `Composer\CommitReferenceVersionConstraint` and `Composer\CommitReference` ([#546]), by [@localheinz]
 - Added `Composer\StabilityFlagVersionConstraint` and `Composer\StabilityFlag` ([#547]), by [@localheinz]
 - Added `Composer\InlineAliasVersionConstraint`, `Composer\InlineAlias`, and `Composer\InlineAliasSeparator` ([#548]), by [@localheinz]
+- Added `Composer\AndConstraint` and `Composer\AndSeparator` ([#534]), by [@localheinz]
 - Added `Composer\TildeVersionRange::version()` ([#544]), by [@localheinz]
 
 ### Changed
@@ -55,6 +56,7 @@ For a full diff see [`dc5f5d1...main`][dc5f5d1...main].
 [#546]: https://github.com/ergebnis/version-constraint/pull/546
 [#547]: https://github.com/ergebnis/version-constraint/pull/547
 [#548]: https://github.com/ergebnis/version-constraint/pull/548
+[#534]: https://github.com/ergebnis/version-constraint/pull/534
 [#544]: https://github.com/ergebnis/version-constraint/pull/544
 
 [@localheinz]: https://github.com/localheinz

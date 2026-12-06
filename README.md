@@ -72,6 +72,7 @@ echo $one->compare($two); // -1
 
 ### Version constraints
 
+- [`Ergebnis\VersionConstraint\Composer\AndConstraint`](#composerandconstraint)
 - [`Ergebnis\VersionConstraint\Composer\AnyVersionConstraint`](#single-version-constraints)
 - [`Ergebnis\VersionConstraint\Composer\CaretVersionRange`](#single-version-constraints)
 - [`Ergebnis\VersionConstraint\Composer\CommitReferenceVersionConstraint`](#single-version-constraints)
@@ -86,6 +87,28 @@ echo $one->compare($two); // -1
 - [`Ergebnis\VersionConstraint\Composer\StabilityFlagVersionConstraint`](#single-version-constraints)
 - [`Ergebnis\VersionConstraint\Composer\TildeVersionRange`](#single-version-constraints)
 - [`Ergebnis\VersionConstraint\Composer\WildcardVersionRange`](#single-version-constraints)
+
+#### `Composer\AndConstraint`
+
+##### Create a `Composer\AndConstraint` from a string
+
+```php
+<?php
+
+declare(strict_types=1);
+
+use Ergebnis\VersionConstraint;
+
+$andConstraint = VersionConstraint\Composer\AndConstraint::fromString('>=1.0, <1.5');
+
+echo $andConstraint->toString(); // '>=1.0, <1.5'
+
+foreach ($andConstraint->singleVersionConstraints() as $singleVersionConstraint) {
+    echo $singleVersionConstraint->toString(); // '>=1.0', then '<1.5'
+}
+```
+
+A `Composer\AndConstraint` holds the single version constraints separated by spaces or commas, each with its separators as written.
 
 #### Single version constraints
 
