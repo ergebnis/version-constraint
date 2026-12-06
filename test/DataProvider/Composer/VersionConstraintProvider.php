@@ -22,7 +22,11 @@ final class VersionConstraintProvider extends AbstractDataProvider
     {
         yield from self::provideValues([
             'and-comma' => '>=1.0,<2.0',
+            'and-comma-commit-reference-with-trailing-new-line' => "dev-main#abc\n,<2",
+            'and-comma-hyphenated-with-trailing-new-line' => "1.0 - 2.0\n,<2",
+            'and-comma-inline-alias-with-trailing-new-line' => "dev-main as 1.0\n,<2",
             'and-comma-or-pipe' => '>=4.0,<4.5|^5.0',
+            'and-comma-stability-flag-with-trailing-new-line' => "^1.0@dev\n,<2",
             'and-comma-whitespace' => '>=1.0, <2.0',
             'and-whitespace' => '>=1.0 <2.0',
             'and-whitespace-or-pipe-pipe' => '>=1.0 <1.5 || ^2.0',

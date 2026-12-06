@@ -15,13 +15,16 @@ namespace Ergebnis\VersionConstraint\Composer;
 
 final class CommitReferenceVersionConstraint implements SingleVersionConstraint
 {
+    private string $value;
     private SingleVersionConstraint $constraint;
     private CommitReference $commitReference;
 
     private function __construct(
+        string $value,
         SingleVersionConstraint $constraint,
         CommitReference $commitReference
     ) {
+        $this->value = $value;
         $this->constraint = $constraint;
         $this->commitReference = $commitReference;
     }
@@ -52,6 +55,7 @@ final class CommitReferenceVersionConstraint implements SingleVersionConstraint
         }
 
         return new self(
+            $value,
             $constraint,
             $commitReference,
         );
@@ -59,11 +63,7 @@ final class CommitReferenceVersionConstraint implements SingleVersionConstraint
 
     public function toString(): string
     {
-        return \sprintf(
-            '%s#%s',
-            $this->constraint->toString(),
-            $this->commitReference->toString(),
-        );
+        return $this->value;
     }
 
     public function constraint(): SingleVersionConstraint

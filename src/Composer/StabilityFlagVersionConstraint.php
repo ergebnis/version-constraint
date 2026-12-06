@@ -16,13 +16,16 @@ namespace Ergebnis\VersionConstraint\Composer;
 final class StabilityFlagVersionConstraint implements SingleVersionConstraint
 {
     private const STABILITY_FLAG_VERSION_CONSTRAINT = '{^(?P<constraint>' . Pattern::OPERAND . '*?)@(?P<stabilityFlag>' . Pattern::STABILITIES . ')$}i';
+    private string $value;
     private SingleVersionConstraint $constraint;
     private StabilityFlag $stabilityFlag;
 
     private function __construct(
+        string $value,
         SingleVersionConstraint $constraint,
         StabilityFlag $stabilityFlag
     ) {
+        $this->value = $value;
         $this->constraint = $constraint;
         $this->stabilityFlag = $stabilityFlag;
     }
@@ -38,6 +41,7 @@ final class StabilityFlagVersionConstraint implements SingleVersionConstraint
 
         if ('' === $matches['constraint']) {
             return new self(
+                $value,
                 AnyVersionConstraint::implied(),
                 StabilityFlag::fromString($matches['stabilityFlag']),
             );
@@ -50,6 +54,7 @@ final class StabilityFlagVersionConstraint implements SingleVersionConstraint
         }
 
         return new self(
+            $value,
             $constraint,
             StabilityFlag::fromString($matches['stabilityFlag']),
         );
@@ -57,11 +62,7 @@ final class StabilityFlagVersionConstraint implements SingleVersionConstraint
 
     public function toString(): string
     {
-        return \sprintf(
-            '%s@%s',
-            $this->constraint->toString(),
-            $this->stabilityFlag->toString(),
-        );
+        return $this->value;
     }
 
     public function constraint(): SingleVersionConstraint
