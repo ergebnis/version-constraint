@@ -21,6 +21,7 @@ use PHPUnit\Framework;
  *
  * @uses \Ergebnis\VersionConstraint\Composer\ComparisonOperator
  * @uses \Ergebnis\VersionConstraint\Composer\InvalidVersion
+ * @uses \Ergebnis\VersionConstraint\Composer\Pattern
  * @uses \Ergebnis\VersionConstraint\Composer\Version
  */
 final class ComparisonTest extends Framework\TestCase

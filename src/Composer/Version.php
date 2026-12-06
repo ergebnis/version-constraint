@@ -81,8 +81,7 @@ final class Version
         }ix
         EOD;
     private const OR_SEPARATOR = '{\s*\|\|?\s*}';
-    private const STABILITIES = 'stable|RC|beta|alpha|dev';
-    private const STABILITY_FLAG_SUFFIX = '{@(?:' . self::STABILITIES . ')$}i';
+    private const STABILITY_FLAG_SUFFIX = '{@(?:' . Pattern::STABILITIES . ')$}i';
     private string $value;
     private NormalizedVersion $normalizedVersion;
 

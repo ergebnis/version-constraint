@@ -35,6 +35,8 @@ use PHPUnit\Framework;
  * @uses \Ergebnis\VersionConstraint\Composer\LessThanVersionRange
  * @uses \Ergebnis\VersionConstraint\Composer\NotEqualVersionConstraint
  * @uses \Ergebnis\VersionConstraint\Composer\Pattern
+ * @uses \Ergebnis\VersionConstraint\Composer\StabilityFlag
+ * @uses \Ergebnis\VersionConstraint\Composer\StabilityFlagVersionConstraint
  * @uses \Ergebnis\VersionConstraint\Composer\TildeVersionRange
  * @uses \Ergebnis\VersionConstraint\Composer\Version
  * @uses \Ergebnis\VersionConstraint\Composer\WildcardVersionRange
@@ -47,6 +49,7 @@ final class SingleVersionConstraintParserTest extends Framework\TestCase
      * @dataProvider \Ergebnis\VersionConstraint\Test\DataProvider\Composer\CommitReferenceVersionConstraintProvider::invalid
      * @dataProvider \Ergebnis\VersionConstraint\Test\DataProvider\Composer\ExactVersionConstraintProvider::invalid
      * @dataProvider \Ergebnis\VersionConstraint\Test\DataProvider\Composer\HyphenatedVersionRangeProvider::invalid
+     * @dataProvider \Ergebnis\VersionConstraint\Test\DataProvider\Composer\StabilityFlagVersionConstraintProvider::invalid
      * @dataProvider \Ergebnis\VersionConstraint\Test\DataProvider\Composer\TildeVersionRangeProvider::invalid
      * @dataProvider \Ergebnis\VersionConstraint\Test\DataProvider\Composer\WildcardVersionRangeProvider::invalid
      */
@@ -164,6 +167,17 @@ final class SingleVersionConstraintParserTest extends Framework\TestCase
         $singleVersionConstraint = Composer\SingleVersionConstraintParser::parse($value);
 
         self::assertInstanceOf(Composer\NotEqualVersionConstraint::class, $singleVersionConstraint);
+        self::assertSame($value, $singleVersionConstraint->toString());
+    }
+
+    /**
+     * @dataProvider \Ergebnis\VersionConstraint\Test\DataProvider\Composer\StabilityFlagVersionConstraintProvider::valid
+     */
+    public function testParseReturnsStabilityFlagVersionConstraintWhenValueIsStabilityFlagVersionConstraint(string $value): void
+    {
+        $singleVersionConstraint = Composer\SingleVersionConstraintParser::parse($value);
+
+        self::assertInstanceOf(Composer\StabilityFlagVersionConstraint::class, $singleVersionConstraint);
         self::assertSame($value, $singleVersionConstraint->toString());
     }
 

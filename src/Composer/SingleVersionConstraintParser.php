@@ -24,6 +24,19 @@ final class SingleVersionConstraintParser
     public static function parse(string $value): SingleVersionConstraint
     {
         try {
+            return StabilityFlagVersionConstraint::fromString($value);
+        } catch (InvalidStabilityFlagVersionConstraint $invalidStabilityFlagVersionConstraint) {
+        }
+
+        return self::parseWithoutStabilityFlag($value);
+    }
+
+    /**
+     * @throws InvalidSingleVersionConstraint
+     */
+    public static function parseWithoutStabilityFlag(string $value): SingleVersionConstraint
+    {
+        try {
             return CommitReferenceVersionConstraint::fromString($value);
         } catch (InvalidCommitReferenceVersionConstraint $invalidCommitReferenceVersionConstraint) {
         }
