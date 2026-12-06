@@ -36,6 +36,8 @@ use PHPUnit\Framework;
  * @uses \Ergebnis\VersionConstraint\Composer\LessThanVersionRange
  * @uses \Ergebnis\VersionConstraint\Composer\NotEqualVersionConstraint
  * @uses \Ergebnis\VersionConstraint\Composer\SingleVersionConstraintParser
+ * @uses \Ergebnis\VersionConstraint\Composer\StabilityFlag
+ * @uses \Ergebnis\VersionConstraint\Composer\StabilityFlagVersionConstraint
  * @uses \Ergebnis\VersionConstraint\Composer\TildeVersionRange
  * @uses \Ergebnis\VersionConstraint\Composer\Version
  * @uses \Ergebnis\VersionConstraint\Composer\WildcardVersionRange
@@ -53,6 +55,7 @@ final class CommitReferenceVersionConstraintTest extends Framework\TestCase
      * @dataProvider \Ergebnis\VersionConstraint\Test\DataProvider\Composer\LessThanOrEqualVersionRangeProvider::valid
      * @dataProvider \Ergebnis\VersionConstraint\Test\DataProvider\Composer\LessThanVersionRangeProvider::valid
      * @dataProvider \Ergebnis\VersionConstraint\Test\DataProvider\Composer\NotEqualVersionConstraintProvider::valid
+     * @dataProvider \Ergebnis\VersionConstraint\Test\DataProvider\Composer\StabilityFlagVersionConstraintProvider::valid
      * @dataProvider \Ergebnis\VersionConstraint\Test\DataProvider\Composer\TildeVersionRangeProvider::valid
      * @dataProvider \Ergebnis\VersionConstraint\Test\DataProvider\Composer\WildcardVersionRangeProvider::valid
      */

@@ -21,5 +21,7 @@ namespace Ergebnis\VersionConstraint\Composer;
 final class Pattern
 {
     public const COMMIT_REFERENCE = '{^(?P<constraint>dev-[^,\s@]+?|[^,\s@]+?\.x-dev)#(?P<commitReference>.+)$}i';
+    public const OPERAND = '(?:(?:<>|!=|>=?|<=?|==?)\s*)?[^,\s]';
+    public const STABILITIES = 'stable|RC|beta|alpha|dev';
     public const VERSION = 'v?(\d++)(?:\.(\d++))?(?:\.(\d++))?(?:\.(\d++))?(?:[._-]?(?:(stable|beta|b|RC|alpha|a|patch|pl|p)((?:[.-]?\d+)*+)?)?([.-]?dev)?|\.([xX*][.-]?dev))(?:\+[^\s]+)?';
 }

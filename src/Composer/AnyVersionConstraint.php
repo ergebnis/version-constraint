@@ -34,6 +34,14 @@ final class AnyVersionConstraint implements SingleVersionConstraint
         return new self($value);
     }
 
+    /**
+     * @internal
+     */
+    public static function implied(): self
+    {
+        return new self('');
+    }
+
     public function toString(): string
     {
         return $this->value;

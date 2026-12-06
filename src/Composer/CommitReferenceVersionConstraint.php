@@ -31,6 +31,10 @@ final class CommitReferenceVersionConstraint implements SingleVersionConstraint
      */
     public static function fromString(string $value): self
     {
+        if (1 === \preg_match('{^([^,\s]*?)@(' . Pattern::STABILITIES . ')$}i', $value)) {
+            throw InvalidCommitReferenceVersionConstraint::notRecognizedByComposer($value);
+        }
+
         if (1 !== \preg_match(Pattern::COMMIT_REFERENCE, $value, $matches)) {
             throw InvalidCommitReferenceVersionConstraint::notRecognizedByComposer($value);
         }
