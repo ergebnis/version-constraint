@@ -18,7 +18,9 @@ namespace Ergebnis\VersionConstraint\Composer;
  */
 final class Comparison
 {
+    private const BRANCH_WITH_DEV_SUFFIX = '{^[0-9a-zA-Z-./]+$}';
     private const COMPARISON = '{^(?P<operator><>|!=|>=?|<=?|==?)?\s*(?P<operand>\S[^\n]*)}';
+    private const STABILITY_FLAG_SUFFIX = '{^(?P<version>.*)@(?:' . Pattern::STABILITIES . ')$}i';
     private string $value;
     private ComparisonOperator $operator;
     private Version $version;
@@ -38,11 +40,33 @@ final class Comparison
      */
     public static function fromString(string $value): self
     {
+        $prefixes = [
+            Pattern::INLINE_ALIAS,
+            Pattern::STABILITY_FLAG,
+            Pattern::COMMIT_REFERENCE,
+        ];
+
+        foreach ($prefixes as $prefix) {
+            if (1 === \preg_match($prefix, $value)) {
+                throw InvalidVersion::notRecognizedByComposer($value);
+            }
+        }
+
         if (1 !== \preg_match(self::COMPARISON, $value, $matches)) {
             throw InvalidVersion::notRecognizedByComposer($value);
         }
 
-        $version = Version::fromString(\trim($matches['operand']));
+        $operand = \trim($matches['operand']);
+
+        if (1 === \preg_match(Pattern::INLINE_ALIAS, $operand, $inlineAliasMatches)) {
+            $operand = $inlineAliasMatches['aliased'];
+        }
+
+        if (1 === \preg_match(self::STABILITY_FLAG_SUFFIX, $operand, $stabilityFlagMatches)) {
+            $operand = $stabilityFlagMatches['version'];
+        }
+
+        $version = Version::fromString($operand);
 
         if (
             self::isRecoveredBranch($version)
@@ -103,6 +127,10 @@ final class Comparison
             return false;
         }
 
-        return true;
+        if (1 === \preg_match(self::BRANCH_WITH_DEV_SUFFIX, $operand)) {
+            return true;
+        }
+
+        return false;
     }
 }

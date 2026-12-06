@@ -26,7 +26,6 @@ final class StabilityFlagVersionConstraintProvider extends AbstractDataProvider
             'stability-flag-caret-major-one-minor-zero-beta' => '^1.0@beta',
             'stability-flag-commit-reference-dev' => 'dev-main#abc123@dev',
             'stability-flag-dev' => '@dev',
-            'stability-flag-greater-than-or-equal-whitespace-major-one-minor-zero-dev' => '>= 1.0@dev',
             'stability-flag-major-one-minor-zero-rc' => '1.0@RC',
             'stability-flag-major-one-minor-zero-stable' => '1.0@stable',
             'stability-flag-major-one-minor-zero-uppercase-dev' => '1.0@DEV',

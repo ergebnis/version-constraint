@@ -15,7 +15,6 @@ namespace Ergebnis\VersionConstraint\Composer;
 
 final class StabilityFlagVersionConstraint implements SingleVersionConstraint
 {
-    private const STABILITY_FLAG_VERSION_CONSTRAINT = '{^(?P<constraint>' . Pattern::OPERAND . '*?)@(?P<stabilityFlag>' . Pattern::STABILITIES . ')$}i';
     private string $value;
     private SingleVersionConstraint $constraint;
     private StabilityFlag $stabilityFlag;
@@ -35,7 +34,7 @@ final class StabilityFlagVersionConstraint implements SingleVersionConstraint
      */
     public static function fromString(string $value): self
     {
-        if (1 !== \preg_match(self::STABILITY_FLAG_VERSION_CONSTRAINT, $value, $matches)) {
+        if (1 !== \preg_match(Pattern::STABILITY_FLAG, $value, $matches)) {
             throw InvalidStabilityFlagVersionConstraint::notRecognizedByComposer($value);
         }
 
