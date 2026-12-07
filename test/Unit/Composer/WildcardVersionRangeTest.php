@@ -19,7 +19,17 @@ use PHPUnit\Framework;
 /**
  * @covers \Ergebnis\VersionConstraint\Composer\WildcardVersionRange
  *
+ * @uses \Ergebnis\VersionConstraint\Composer\Bound
+ * @uses \Ergebnis\VersionConstraint\Composer\BoundOperator
+ * @uses \Ergebnis\VersionConstraint\Composer\Branch
+ * @uses \Ergebnis\VersionConstraint\Composer\Branches
+ * @uses \Ergebnis\VersionConstraint\Composer\Intervals
+ * @uses \Ergebnis\VersionConstraint\Composer\IntervalsFactory
  * @uses \Ergebnis\VersionConstraint\Composer\InvalidWildcardVersionRange
+ * @uses \Ergebnis\VersionConstraint\Composer\NumericInterval
+ * @uses \Ergebnis\VersionConstraint\Composer\NumericIntervals
+ * @uses \Ergebnis\VersionConstraint\Composer\Pattern
+ * @uses \Ergebnis\VersionConstraint\Composer\TildeVersionRange
  * @uses \Ergebnis\VersionConstraint\Composer\Version
  */
 final class WildcardVersionRangeTest extends Framework\TestCase
@@ -96,5 +106,48 @@ final class WildcardVersionRangeTest extends Framework\TestCase
 
         self::assertNotSame($versionConstraint, $mutated);
         self::assertEquals(Composer\WildcardVersionRange::fromString('4.*.*'), $mutated);
+    }
+
+    /**
+     * @dataProvider provideWildcardVersionRangeAndTildeVersionRange
+     */
+    public function testToTildeVersionRangeReturnsTildeVersionRangeWithEqualIntervals(
+        string $wildcardVersionRange,
+        string $tildeVersionRange
+    ): void {
+        $versionConstraint = Composer\WildcardVersionRange::fromString($wildcardVersionRange);
+
+        $changed = $versionConstraint->toTildeVersionRange();
+
+        self::assertSame($tildeVersionRange, $changed->toString());
+        self::assertTrue($changed->intervals()->equals($versionConstraint->intervals()));
+    }
+
+    /**
+     * @return \Generator<string, array{0: string, 1: string}>
+     */
+    public static function provideWildcardVersionRangeAndTildeVersionRange(): iterable
+    {
+        $values = [
+            'major-minor-asterisk' => [
+                '4.1.*',
+                '~4.1.0',
+            ],
+            'major-minor-patch-asterisk' => [
+                '1.2.3.*',
+                '~1.2.3.0',
+            ],
+            'major-x-x' => [
+                '4.x.x',
+                '~4.0',
+            ],
+        ];
+
+        foreach ($values as $key => [$wildcardVersionRange, $tildeVersionRange]) {
+            yield $key => [
+                $wildcardVersionRange,
+                $tildeVersionRange,
+            ];
+        }
     }
 }
