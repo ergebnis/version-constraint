@@ -32,13 +32,15 @@ final class WildcardVersionRange implements SingleVersionConstraint
      */
     public static function fromString(string $value): self
     {
-        if (1 !== \preg_match('{^(?P<version>v?\d++(?:\.\d++)?(?:\.\d++)?)(?:\.[xX*])++$}', $value, $matches)) {
+        try {
+            $version = self::versionOf($value);
+        } catch (InvalidVersion $invalidVersion) {
             throw InvalidWildcardVersionRange::notRecognizedByComposer($value);
         }
 
         return new self(
             $value,
-            Version::fromString($matches['version']),
+            $version,
         );
     }
 
@@ -59,5 +61,43 @@ final class WildcardVersionRange implements SingleVersionConstraint
         }
 
         return $this->intervals;
+    }
+
+    /**
+     * @throws InvalidWildcardVersionRange
+     */
+    public function withVersion(Version $version): self
+    {
+        $value = \sprintf(
+            '%s%s',
+            $version->toString(),
+            \substr(
+                $this->value,
+                \strlen($this->version->toString()),
+            ),
+        );
+
+        try {
+            $versionOfValue = self::versionOf($value);
+        } catch (InvalidVersion $invalidVersion) {
+            throw InvalidWildcardVersionRange::notRecognizedByComposer($value);
+        }
+
+        return new self(
+            $value,
+            $versionOfValue,
+        );
+    }
+
+    /**
+     * @throws InvalidVersion
+     */
+    private static function versionOf(string $value): Version
+    {
+        if (1 !== \preg_match('{^(?P<version>v?\d++(?:\.\d++)?(?:\.\d++)?)(?:\.[xX*])++$}', $value, $matches)) {
+            throw InvalidVersion::notRecognizedByComposer($value);
+        }
+
+        return Version::fromString($matches['version']);
     }
 }

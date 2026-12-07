@@ -64,4 +64,27 @@ final class WildcardVersionRangeTest extends Framework\TestCase
 
         self::assertEquals($expectedVersion, $versionConstraint->version());
     }
+
+    public function testWithVersionThrowsInvalidWildcardVersionRangeWhenValueWithVersionIsNotRecognizedByComposer(): void
+    {
+        $versionConstraint = Composer\WildcardVersionRange::fromString('1.0.*');
+
+        $version = Composer\Version::fromString('dev-main');
+
+        $this->expectException(Composer\InvalidWildcardVersionRange::class);
+
+        $versionConstraint->withVersion($version);
+    }
+
+    public function testWithVersionReturnsWildcardVersionRangeWithVersion(): void
+    {
+        $versionConstraint = Composer\WildcardVersionRange::fromString('v4.1.*');
+
+        $version = Composer\Version::fromString('4.1');
+
+        $mutated = $versionConstraint->withVersion($version);
+
+        self::assertNotSame($versionConstraint, $mutated);
+        self::assertEquals(Composer\WildcardVersionRange::fromString('4.1.*'), $mutated);
+    }
 }
