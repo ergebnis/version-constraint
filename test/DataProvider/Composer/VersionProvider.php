@@ -137,6 +137,7 @@ final class VersionProvider extends AbstractDataProvider
         yield from self::provideValues([
             'version-branch-and-separator-comma' => 'dev-a,^1.0',
             'version-branch-and-separator-whitespace' => 'dev-a ^1.0',
+            'version-branch-comma-dash-inline-alias' => 'dev-a,-b as 1.0',
             'version-branch-inline-alias' => 'dev-main as 1.0',
             'version-branch-or-separator-pipe' => 'dev-a|^1.0',
             'version-branch-or-separator-pipe-pipe-with-whitespace' => 'dev-a || ^1.0',
@@ -145,6 +146,7 @@ final class VersionProvider extends AbstractDataProvider
             'version-inline-alias' => '1.0 as 1.0',
             'version-leading-whitespace' => ' 1.0',
             'version-stability-flag' => '1.0@beta',
+            'version-trailing-newline' => "1.0\n",
             'version-trailing-whitespace' => '1.0 ',
         ]);
     }
