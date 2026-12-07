@@ -38,7 +38,7 @@ final class HyphenatedVersionRange implements SingleVersionConstraint
      */
     public static function fromString(string $value): self
     {
-        if (1 !== \preg_match('{^(?P<from>' . Pattern::VERSION . ')(?P<separator> +- +)(?P<to>' . Pattern::VERSION . ')$}i', $value, $matches)) {
+        if (1 !== \preg_match('{^(?P<from>' . Pattern::NUMERIC_VERSION . ')(?P<separator> +- +)(?P<to>' . Pattern::NUMERIC_VERSION . ')$}i', $value, $matches)) {
             throw InvalidHyphenatedVersionRange::notRecognizedByComposer($value);
         }
 
