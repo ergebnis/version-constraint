@@ -90,6 +90,26 @@ final class WildcardVersionRange implements SingleVersionConstraint
     }
 
     /**
+     * @throws InvalidWildcardVersionRange
+     */
+    public function withAsterisks(): self
+    {
+        $wildcard = \str_replace(
+            [
+                'x',
+                'X',
+            ],
+            '*',
+            \substr(
+                $this->value,
+                \strlen($this->version->toString()),
+            ),
+        );
+
+        return self::fromString($this->version->toString() . $wildcard);
+    }
+
+    /**
      * @throws InvalidVersion
      */
     private static function versionOf(string $value): Version
