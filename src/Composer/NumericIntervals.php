@@ -50,4 +50,19 @@ final class NumericIntervals
     {
         return $this->values;
     }
+
+    public function equals(self $other): bool
+    {
+        if (\count($this->values) !== \count($other->values)) {
+            return false;
+        }
+
+        foreach ($this->values as $index => $value) {
+            if (!$value->equals($other->values[$index])) {
+                return false;
+            }
+        }
+
+        return true;
+    }
 }
