@@ -20,6 +20,7 @@ use PHPUnit\Framework;
  * @covers \Ergebnis\VersionConstraint\Composer\TildeVersionRange
  *
  * @uses \Ergebnis\VersionConstraint\Composer\InvalidTildeVersionRange
+ * @uses \Ergebnis\VersionConstraint\Composer\NumericVersion
  * @uses \Ergebnis\VersionConstraint\Composer\Version
  */
 final class TildeVersionRangeTest extends Framework\TestCase
@@ -63,7 +64,7 @@ final class TildeVersionRangeTest extends Framework\TestCase
 
         self::assertSame($value, $versionConstraint->toString());
 
-        $expectedVersion = Composer\Version::fromString((string) \preg_replace(
+        $expectedVersion = Composer\NumericVersion::fromString((string) \preg_replace(
             '{^~}',
             '',
             $value,
@@ -102,22 +103,22 @@ final class TildeVersionRangeTest extends Framework\TestCase
 
     public function testWithVersionThrowsInvalidTildeVersionRangeWhenValueWithVersionIsNotRecognizedByComposer(): void
     {
-        $versionConstraint = Composer\TildeVersionRange::fromString('~1.0');
+        $versionConstraint = Composer\TildeVersionRange::fromString("~1-beta\n");
 
-        $version = Composer\Version::fromString('dev-main');
+        $numericVersion = Composer\NumericVersion::fromString('1.0');
 
         $this->expectException(Composer\InvalidTildeVersionRange::class);
 
-        $versionConstraint->withVersion($version);
+        $versionConstraint->withVersion($numericVersion);
     }
 
     public function testWithVersionReturnsTildeVersionRangeWithVersion(): void
     {
         $versionConstraint = Composer\TildeVersionRange::fromString('~v4.1');
 
-        $version = Composer\Version::fromString('4.1');
+        $numericVersion = Composer\NumericVersion::fromString('4.1');
 
-        $mutated = $versionConstraint->withVersion($version);
+        $mutated = $versionConstraint->withVersion($numericVersion);
 
         self::assertNotSame($versionConstraint, $mutated);
         self::assertEquals(Composer\TildeVersionRange::fromString('~4.1'), $mutated);
@@ -127,9 +128,9 @@ final class TildeVersionRangeTest extends Framework\TestCase
     {
         $versionConstraint = Composer\TildeVersionRange::fromString("~v1-beta\n");
 
-        $version = Composer\Version::fromString('1-beta');
+        $numericVersion = Composer\NumericVersion::fromString('1-beta');
 
-        $mutated = $versionConstraint->withVersion($version);
+        $mutated = $versionConstraint->withVersion($numericVersion);
 
         self::assertNotSame($versionConstraint, $mutated);
         self::assertEquals(Composer\TildeVersionRange::fromString("~1-beta\n"), $mutated);
