@@ -44,6 +44,11 @@ final class HyphenatedVersionRange implements SingleVersionConstraint
 
         try {
             $from = Version::fromString($matches['from']);
+        } catch (InvalidVersion $invalidVersion) {
+            throw InvalidHyphenatedVersionRange::notRecognizedByComposer($value);
+        }
+
+        try {
             $to = Version::fromString($matches['to']);
         } catch (InvalidVersion $invalidVersion) {
             throw InvalidHyphenatedVersionRange::notRecognizedByComposer($value);
