@@ -38,7 +38,8 @@ final class VersionTest extends Framework\TestCase
     }
 
     /**
-     * @dataProvider \Ergebnis\VersionConstraint\Test\DataProvider\Composer\VersionProvider::valid
+     * @dataProvider \Ergebnis\VersionConstraint\Test\DataProvider\Composer\VersionProvider::validButNotNumeric
+     * @dataProvider \Ergebnis\VersionConstraint\Test\DataProvider\Composer\VersionProvider::validNumeric
      */
     public function testFromStringReturnsVersionWhenValueIsRecognizedByComposer(string $value): void
     {
@@ -48,7 +49,8 @@ final class VersionTest extends Framework\TestCase
     }
 
     /**
-     * @dataProvider \Ergebnis\VersionConstraint\Test\DataProvider\Composer\VersionProvider::valid
+     * @dataProvider \Ergebnis\VersionConstraint\Test\DataProvider\Composer\VersionProvider::validButNotNumeric
+     * @dataProvider \Ergebnis\VersionConstraint\Test\DataProvider\Composer\VersionProvider::validNumeric
      */
     public function testToNormalizedVersionReturnsVersionNormalizedByComposer(string $value): void
     {
