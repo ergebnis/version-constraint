@@ -50,6 +50,34 @@ final class ExactVersionConstraintTest extends Framework\TestCase
     }
 
     /**
+     * @dataProvider provideValueContainingSeparator
+     */
+    public function testFromStringThrowsInvalidExactVersionConstraintWhenValueContainsSeparator(string $value): void
+    {
+        $this->expectException(Composer\InvalidExactVersionConstraint::class);
+
+        Composer\ExactVersionConstraint::fromString($value);
+    }
+
+    /**
+     * @return \Generator<string, array{0: string}>
+     */
+    public static function provideValueContainingSeparator(): iterable
+    {
+        $values = [
+            'comma' => 'dev-a,^1.0',
+            'pipe' => 'dev-a|^1.0',
+            'whitespace' => 'dev-a ^1.0',
+        ];
+
+        foreach ($values as $key => $value) {
+            yield $key => [
+                $value,
+            ];
+        }
+    }
+
+    /**
      * @dataProvider provideValueOperatorAndVersion
      */
     public function testFromStringReturnsExactVersionConstraintWhenValueIsRecognizedByComposer(
@@ -70,6 +98,11 @@ final class ExactVersionConstraintTest extends Framework\TestCase
     public static function provideValueOperatorAndVersion(): iterable
     {
         $values = [
+            'exact-branch-comma-dash' => [
+                'dev-a,-b',
+                Composer\ComparisonOperator::fromString(''),
+                Composer\Version::fromString('dev-a,-b'),
+            ],
             'exact-branch-dev-main' => [
                 'dev-main',
                 Composer\ComparisonOperator::fromString(''),
