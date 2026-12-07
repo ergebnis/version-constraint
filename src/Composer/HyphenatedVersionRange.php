@@ -90,4 +90,48 @@ final class HyphenatedVersionRange implements SingleVersionConstraint
 
         return $this->intervals;
     }
+
+    public function withFrom(NumericVersion $from): self
+    {
+        $value = \sprintf(
+            '%s%s%s%s',
+            $from->toString(),
+            $this->separator->toString(),
+            $this->to->toString(),
+            $this->tail(),
+        );
+
+        return new self(
+            $value,
+            $from,
+            $this->separator,
+            $this->to,
+        );
+    }
+
+    public function withTo(NumericVersion $to): self
+    {
+        $value = \sprintf(
+            '%s%s%s%s',
+            $this->from->toString(),
+            $this->separator->toString(),
+            $to->toString(),
+            $this->tail(),
+        );
+
+        return new self(
+            $value,
+            $this->from,
+            $this->separator,
+            $to,
+        );
+    }
+
+    private function tail(): string
+    {
+        return \substr(
+            $this->value,
+            \strlen($this->from->toString()) + \strlen($this->separator->toString()) + \strlen($this->to->toString()),
+        );
+    }
 }
