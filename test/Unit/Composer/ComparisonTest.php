@@ -45,12 +45,15 @@ final class ComparisonTest extends Framework\TestCase
             'branch-with-dev-suffix-and-inline-alias-after-whitespace' => '>= foo-dev as 1.0',
             'branch-with-dev-suffix-and-inline-alias-with-dev-suffix-after-whitespace' => '>= foo-dev as bar-dev',
             'branch-with-dev-suffix-and-trailing-tab' => "foo-dev\t",
+            'comma' => 'dev-a,^1.0',
             'commit-reference' => 'dev-main#abc123',
             'empty' => '',
             'inline-alias' => '1.0 as 1.0',
             'operator-only' => '>=',
             'operator-with-whitespace-only' => '>= ',
+            'pipe' => 'dev-a|^1.0',
             'stability-flag' => '1.0@dev',
+            'whitespace' => 'dev-a ^1.0',
         ];
 
         foreach ($values as $key => $value) {
@@ -175,5 +178,35 @@ final class ComparisonTest extends Framework\TestCase
                 $version,
             ];
         }
+    }
+
+    public function testWithVersionThrowsInvalidVersionWhenValueWithVersionIsNotRecognizedByComposer(): void
+    {
+        $comparison = Composer\Comparison::fromString('>= 1.0@dev');
+
+        $version = Composer\Version::fromString('main-dev');
+
+        $this->expectException(Composer\InvalidVersion::class);
+
+        $comparison->withVersion($version);
+    }
+
+    public function testWithVersionReturnsComparisonWithVersion(): void
+    {
+        $comparison = Composer\Comparison::fromString(">= \tv1.0@dev");
+
+        $version = Composer\Version::fromString('1.0');
+
+        $mutated = $comparison->withVersion($version);
+
+        self::assertNotSame($comparison, $mutated);
+        self::assertEquals(Composer\Comparison::fromString(">= \t1.0@dev"), $mutated);
+    }
+
+    public function testToStringWithVersionReturnsValueWithVersion(): void
+    {
+        $comparison = Composer\Comparison::fromString(">= \tv1.0@dev");
+
+        self::assertSame(">= \t1.0@dev", $comparison->toStringWithVersion(Composer\Version::fromString('1.0')));
     }
 }

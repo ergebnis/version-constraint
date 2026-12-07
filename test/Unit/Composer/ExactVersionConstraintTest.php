@@ -218,4 +218,39 @@ final class ExactVersionConstraintTest extends Framework\TestCase
             ];
         }
     }
+
+    public function testWithVersionThrowsInvalidExactVersionConstraintWhenValueWithVersionIsNotRecognizedByComposer(): void
+    {
+        $versionConstraint = Composer\ExactVersionConstraint::fromString('== 1.0@dev');
+
+        $version = Composer\Version::fromString('main-dev');
+
+        $this->expectException(Composer\InvalidExactVersionConstraint::class);
+
+        $versionConstraint->withVersion($version);
+    }
+
+    public function testWithVersionReturnsExactVersionConstraintWithVersion(): void
+    {
+        $versionConstraint = Composer\ExactVersionConstraint::fromString('== v4.0@dev');
+
+        $version = Composer\Version::fromString('4.0');
+
+        $mutated = $versionConstraint->withVersion($version);
+
+        self::assertNotSame($versionConstraint, $mutated);
+        self::assertEquals(Composer\ExactVersionConstraint::fromString('== 4.0@dev'), $mutated);
+    }
+
+    public function testWithVersionReturnsExactVersionConstraintWithBranchWithDevPrefix(): void
+    {
+        $versionConstraint = Composer\ExactVersionConstraint::fromString('main-dev');
+
+        $version = Composer\Version::fromString('dev-main');
+
+        $mutated = $versionConstraint->withVersion($version);
+
+        self::assertNotSame($versionConstraint, $mutated);
+        self::assertEquals(Composer\ExactVersionConstraint::fromString('dev-main'), $mutated);
+    }
 }

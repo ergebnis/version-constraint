@@ -119,4 +119,27 @@ final class LessThanVersionRangeTest extends Framework\TestCase
             ];
         }
     }
+
+    public function testWithVersionThrowsInvalidLessThanVersionRangeWhenValueWithVersionIsNotRecognizedByComposer(): void
+    {
+        $versionConstraint = Composer\LessThanVersionRange::fromString('< 1.0@dev');
+
+        $version = Composer\Version::fromString('main-dev');
+
+        $this->expectException(Composer\InvalidLessThanVersionRange::class);
+
+        $versionConstraint->withVersion($version);
+    }
+
+    public function testWithVersionReturnsLessThanVersionRangeWithVersion(): void
+    {
+        $versionConstraint = Composer\LessThanVersionRange::fromString('<v4.0');
+
+        $version = Composer\Version::fromString('4.0');
+
+        $mutated = $versionConstraint->withVersion($version);
+
+        self::assertNotSame($versionConstraint, $mutated);
+        self::assertEquals(Composer\LessThanVersionRange::fromString('<4.0'), $mutated);
+    }
 }

@@ -40,6 +40,7 @@ For a full diff see [`dc5f5d1...main`][dc5f5d1...main].
 - Added `Composer\Constraint` and `Composer\VersionConstraintComparator` ([#568]), by [@localheinz]
 - Added `Composer\Intervals::equals()` and `equals()` methods to `Composer\NumericInterval` and `Composer\NumericIntervals` ([#572]), by [@localheinz]
 - Added `Composer\Version::withoutPrefix()` ([#573]), by [@localheinz]
+- Added `withVersion()` to `Composer\ExactVersionConstraint`, `Composer\GreaterThanOrEqualVersionRange`, `Composer\GreaterThanVersionRange`, `Composer\LessThanOrEqualVersionRange`, `Composer\LessThanVersionRange`, and `Composer\NotEqualVersionConstraint` ([#583]), by [@localheinz]
 
 ### Changed
 
@@ -80,5 +81,6 @@ For a full diff see [`dc5f5d1...main`][dc5f5d1...main].
 [#568]: https://github.com/ergebnis/version-constraint/pull/568
 [#572]: https://github.com/ergebnis/version-constraint/pull/572
 [#573]: https://github.com/ergebnis/version-constraint/pull/573
+[#583]: https://github.com/ergebnis/version-constraint/pull/583
 
 [@localheinz]: https://github.com/localheinz
