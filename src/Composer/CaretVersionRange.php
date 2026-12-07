@@ -13,7 +13,7 @@ declare(strict_types=1);
 
 namespace Ergebnis\VersionConstraint\Composer;
 
-final class CaretVersionRange implements SingleVersionConstraint
+final class CaretVersionRange implements SingleVersionConstraintWithVersion
 {
     private ?Intervals $intervals = null;
     private string $value;

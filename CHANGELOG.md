@@ -43,6 +43,7 @@ For a full diff see [`dc5f5d1...main`][dc5f5d1...main].
 - Added `withVersion()` to `Composer\ExactVersionConstraint`, `Composer\GreaterThanOrEqualVersionRange`, `Composer\GreaterThanVersionRange`, `Composer\LessThanOrEqualVersionRange`, `Composer\LessThanVersionRange`, and `Composer\NotEqualVersionConstraint` ([#583]), by [@localheinz]
 - Added `Composer\CaretVersionRange::withVersion()` and `Composer\TildeVersionRange::withVersion()` ([#584]), by [@localheinz]
 - Added `Composer\WildcardVersionRange::withVersion()` ([#585]), by [@localheinz]
+- Added `Composer\SingleVersionConstraintWithVersion` ([#586]), by [@localheinz]
 
 ### Changed
 
@@ -86,5 +87,6 @@ For a full diff see [`dc5f5d1...main`][dc5f5d1...main].
 [#583]: https://github.com/ergebnis/version-constraint/pull/583
 [#584]: https://github.com/ergebnis/version-constraint/pull/584
 [#585]: https://github.com/ergebnis/version-constraint/pull/585
+[#586]: https://github.com/ergebnis/version-constraint/pull/586
 
 [@localheinz]: https://github.com/localheinz

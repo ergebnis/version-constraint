@@ -13,7 +13,7 @@ declare(strict_types=1);
 
 namespace Ergebnis\VersionConstraint\Composer;
 
-final class GreaterThanOrEqualVersionRange implements SingleVersionConstraint
+final class GreaterThanOrEqualVersionRange implements SingleVersionConstraintWithVersion
 {
     private const OPERATORS = [
         '>=',
