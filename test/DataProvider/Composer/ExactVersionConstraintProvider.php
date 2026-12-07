@@ -23,6 +23,7 @@ final class ExactVersionConstraintProvider extends AbstractDataProvider
     public static function valid(): \Generator
     {
         yield from self::provideValues([
+            'exact-branch-comma-dash' => 'dev-a,-b',
             'exact-branch-dev-main' => 'dev-main',
             'exact-branch-master' => 'master',
             'exact-branch-with-dev-suffix' => 'main-dev',
