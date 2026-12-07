@@ -108,43 +108,49 @@ final class NormalizedVersionTest extends Framework\TestCase
      * @dataProvider provideSmallerAndGreater
      */
     public function testCompareReturnsMinusOneWhenVersionIsSmallerThanOther(
-        Composer\NormalizedVersion $smaller,
-        Composer\NormalizedVersion $greater
+        string $smaller,
+        string $greater
     ): void {
-        self::assertSame(-1, $smaller->compare($greater));
+        $one = Composer\NormalizedVersion::fromString($smaller);
+        $two = Composer\NormalizedVersion::fromString($greater);
+
+        self::assertSame(-1, $one->compare($two));
     }
 
     /**
      * @dataProvider provideSmallerAndGreater
      */
     public function testCompareReturnsOneWhenVersionIsGreaterThanOther(
-        Composer\NormalizedVersion $smaller,
-        Composer\NormalizedVersion $greater
+        string $smaller,
+        string $greater
     ): void {
-        self::assertSame(1, $greater->compare($smaller));
+        $one = Composer\NormalizedVersion::fromString($greater);
+        $two = Composer\NormalizedVersion::fromString($smaller);
+
+        self::assertSame(1, $one->compare($two));
     }
 
     /**
-     * @return \Generator<string, array{0: Composer\NormalizedVersion, 1: Composer\NormalizedVersion}>
+     * @return \Generator<string, array{0: string, 1: string}>
      */
     public static function provideSmallerAndGreater(): iterable
     {
         $values = [
             'dev-before-beta' => [
-                Composer\NormalizedVersion::fromString('1.0.0.0-dev'),
-                Composer\NormalizedVersion::fromString('1.0.0.0-beta1'),
+                '1.0.0.0-dev',
+                '1.0.0.0-beta1',
             ],
             'major' => [
-                Composer\NormalizedVersion::fromString('1.0.0.0'),
-                Composer\NormalizedVersion::fromString('2.0.0.0'),
+                '1.0.0.0',
+                '2.0.0.0',
             ],
             'patch' => [
-                Composer\NormalizedVersion::fromString('1.0.0.0'),
-                Composer\NormalizedVersion::fromString('1.0.1.0'),
+                '1.0.0.0',
+                '1.0.1.0',
             ],
             'stability-before-stable' => [
-                Composer\NormalizedVersion::fromString('1.0.0.0-beta1'),
-                Composer\NormalizedVersion::fromString('1.0.0.0'),
+                '1.0.0.0-beta1',
+                '1.0.0.0',
             ],
         ];
 
