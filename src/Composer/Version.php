@@ -78,6 +78,7 @@ final class Version
             $
         }ix
         EOD;
+    private const PREFIXED_NUMERIC_VERSION = '{^[vV]\d}';
     private const STABILITY_FLAG_SUFFIX = '{@(?:' . Pattern::STABILITIES . ')$}i';
     private string $value;
     private NormalizedVersion $normalizedVersion;
@@ -131,6 +132,21 @@ final class Version
     public function toNormalizedVersion(): NormalizedVersion
     {
         return $this->normalizedVersion;
+    }
+
+    public function withoutPrefix(): self
+    {
+        if (1 !== \preg_match(self::PREFIXED_NUMERIC_VERSION, $this->value)) {
+            return $this;
+        }
+
+        return new self(
+            \substr(
+                $this->value,
+                1,
+            ),
+            $this->normalizedVersion,
+        );
     }
 
     /**

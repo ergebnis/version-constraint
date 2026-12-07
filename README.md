@@ -114,6 +114,14 @@ foreach ($versionConstraint->orConstraint()->andConstraints() as $andConstraint)
 
 `Composer\VersionConstraint::fromString()` accepts every version constraint that [`composer/semver`](https://github.com/composer/semver) accepts, keeps the leading and trailing whitespace, and returns the value as written from `toString()`. A `Composer\OrConstraint` holds the `Composer\AndConstraint`s separated by `||` or `|`, and a `Composer\AndConstraint` holds the single version constraints separated by spaces or commas, each with its separators as written.
 
+#### Changing version constraints
+
+Every object is immutable. The following methods return a new object, and everything they do not change prints as written:
+
+| Method | Example |
+| --- | --- |
+| `Composer\Version::withoutPrefix()` | `'v4.0'` becomes `'4.0'` |
+
 #### Subset check and ordering
 
 `Composer\Intervals::isSubsetOf()` returns whether one version constraint covers only versions that another one covers, with the same result as `Composer\Semver\Intervals::isSubsetOf()`:
