@@ -329,14 +329,14 @@ final class IntervalsTest extends Framework\TestCase
      * @dataProvider provideVersionConstraintOneAndTwoWithDifferentIntervals
      */
     public function testEqualsReturnsFalseWhenIntervalsAreDifferent(
-        Composer\OrConstraint $versionConstraintOne,
-        Composer\OrConstraint $versionConstraintTwo
+        Composer\VersionConstraint $versionConstraintOne,
+        Composer\VersionConstraint $versionConstraintTwo
     ): void {
         self::assertFalse($versionConstraintOne->intervals()->equals($versionConstraintTwo->intervals()));
     }
 
     /**
-     * @return \Generator<string, array{0: Composer\OrConstraint, 1: Composer\OrConstraint}>
+     * @return \Generator<string, array{0: Composer\VersionConstraint, 1: Composer\VersionConstraint}>
      */
     public static function provideVersionConstraintOneAndTwoWithDifferentIntervals(): iterable
     {
@@ -377,14 +377,14 @@ final class IntervalsTest extends Framework\TestCase
      * @dataProvider provideVersionConstraintOneAndTwoWithEqualIntervals
      */
     public function testEqualsReturnsTrueWhenIntervalsAreEqual(
-        Composer\OrConstraint $versionConstraintOne,
-        Composer\OrConstraint $versionConstraintTwo
+        Composer\VersionConstraint $versionConstraintOne,
+        Composer\VersionConstraint $versionConstraintTwo
     ): void {
         self::assertTrue($versionConstraintOne->intervals()->equals($versionConstraintTwo->intervals()));
     }
 
     /**
-     * @return \Generator<string, array{0: Composer\OrConstraint, 1: Composer\OrConstraint}>
+     * @return \Generator<string, array{0: Composer\VersionConstraint, 1: Composer\VersionConstraint}>
      */
     public static function provideVersionConstraintOneAndTwoWithEqualIntervals(): iterable
     {

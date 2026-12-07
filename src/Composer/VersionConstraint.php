@@ -13,7 +13,7 @@ declare(strict_types=1);
 
 namespace Ergebnis\VersionConstraint\Composer;
 
-interface Constraint
+interface VersionConstraint
 {
     public function toString(): string;
 

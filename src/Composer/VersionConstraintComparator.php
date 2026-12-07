@@ -25,8 +25,8 @@ final class VersionConstraintComparator
     ];
 
     public function compare(
-        Constraint $a,
-        Constraint $b
+        VersionConstraint $a,
+        VersionConstraint $b
     ): int {
         $result = self::compareIntervals(
             $a->intervals(),

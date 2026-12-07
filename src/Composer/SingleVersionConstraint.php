@@ -13,6 +13,6 @@ declare(strict_types=1);
 
 namespace Ergebnis\VersionConstraint\Composer;
 
-interface SingleVersionConstraint extends Constraint
+interface SingleVersionConstraint extends VersionConstraint
 {
 }
