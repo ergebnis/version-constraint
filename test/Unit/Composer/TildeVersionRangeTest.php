@@ -99,4 +99,39 @@ final class TildeVersionRangeTest extends Framework\TestCase
             ];
         }
     }
+
+    public function testWithVersionThrowsInvalidTildeVersionRangeWhenValueWithVersionIsNotRecognizedByComposer(): void
+    {
+        $versionConstraint = Composer\TildeVersionRange::fromString('~1.0');
+
+        $version = Composer\Version::fromString('dev-main');
+
+        $this->expectException(Composer\InvalidTildeVersionRange::class);
+
+        $versionConstraint->withVersion($version);
+    }
+
+    public function testWithVersionReturnsTildeVersionRangeWithVersion(): void
+    {
+        $versionConstraint = Composer\TildeVersionRange::fromString('~v4.1');
+
+        $version = Composer\Version::fromString('4.1');
+
+        $mutated = $versionConstraint->withVersion($version);
+
+        self::assertNotSame($versionConstraint, $mutated);
+        self::assertEquals(Composer\TildeVersionRange::fromString('~4.1'), $mutated);
+    }
+
+    public function testWithVersionReturnsTildeVersionRangeWithVersionAndTrailingNewLine(): void
+    {
+        $versionConstraint = Composer\TildeVersionRange::fromString("~v1-beta\n");
+
+        $version = Composer\Version::fromString('1-beta');
+
+        $mutated = $versionConstraint->withVersion($version);
+
+        self::assertNotSame($versionConstraint, $mutated);
+        self::assertEquals(Composer\TildeVersionRange::fromString("~1-beta\n"), $mutated);
+    }
 }

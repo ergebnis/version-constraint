@@ -99,4 +99,39 @@ final class CaretVersionRangeTest extends Framework\TestCase
             ];
         }
     }
+
+    public function testWithVersionThrowsInvalidCaretVersionRangeWhenValueWithVersionIsNotRecognizedByComposer(): void
+    {
+        $versionConstraint = Composer\CaretVersionRange::fromString('^1.0');
+
+        $version = Composer\Version::fromString('dev-main');
+
+        $this->expectException(Composer\InvalidCaretVersionRange::class);
+
+        $versionConstraint->withVersion($version);
+    }
+
+    public function testWithVersionReturnsCaretVersionRangeWithVersion(): void
+    {
+        $versionConstraint = Composer\CaretVersionRange::fromString('^v4.0');
+
+        $version = Composer\Version::fromString('4.0');
+
+        $mutated = $versionConstraint->withVersion($version);
+
+        self::assertNotSame($versionConstraint, $mutated);
+        self::assertEquals(Composer\CaretVersionRange::fromString('^4.0'), $mutated);
+    }
+
+    public function testWithVersionReturnsCaretVersionRangeWithVersionAndTrailingNewLine(): void
+    {
+        $versionConstraint = Composer\CaretVersionRange::fromString("^v1-beta\n");
+
+        $version = Composer\Version::fromString('1-beta');
+
+        $mutated = $versionConstraint->withVersion($version);
+
+        self::assertNotSame($versionConstraint, $mutated);
+        self::assertEquals(Composer\CaretVersionRange::fromString("^1-beta\n"), $mutated);
+    }
 }
