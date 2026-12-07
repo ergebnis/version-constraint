@@ -49,6 +49,7 @@ final class HyphenatedVersionRangeProvider extends AbstractDataProvider
     {
         yield from self::provideInvalidValues([
             'hyphenated-major-large-minor-large-patch-large-extra-large-stability-a-to-major-minor-zero' => '201903.201903.201903.201903a - 2.0',
+            'hyphenated-major-minor-zero-to-major-large-minor-large-patch-large-extra-large-stability-a' => '2.0 - 201903.201903.201903.201903a',
             'hyphenated-three-versions' => '1.0 - 2.0 - 3.0',
             'hyphenated-without-whitespace' => '1.0-2.0',
         ]);
