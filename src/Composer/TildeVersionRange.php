@@ -32,19 +32,8 @@ final class TildeVersionRange implements SingleVersionConstraint
      */
     public static function fromString(string $value): self
     {
-        if (1 !== \preg_match('{^~(?P<version>' . Pattern::VERSION . ')$}i', $value, $matches)) {
-            throw InvalidTildeVersionRange::notRecognizedByComposer($value);
-        }
-
-        if (
-            "\n" === \substr($value, -1)
-            && !self::hasStability($matches)
-        ) {
-            throw InvalidTildeVersionRange::notRecognizedByComposer($value);
-        }
-
         try {
-            $version = Version::fromString($matches['version']);
+            $version = self::versionOf($value);
         } catch (InvalidVersion $invalidVersion) {
             throw InvalidTildeVersionRange::notRecognizedByComposer($value);
         }
@@ -72,6 +61,55 @@ final class TildeVersionRange implements SingleVersionConstraint
         }
 
         return $this->intervals;
+    }
+
+    /**
+     * @throws InvalidTildeVersionRange
+     */
+    public function withVersion(Version $version): self
+    {
+        $value = \sprintf(
+            '~%s%s',
+            $version->toString(),
+            \substr(
+                $this->value,
+                1 + \strlen($this->version->toString()),
+            ),
+        );
+
+        try {
+            $versionOfValue = self::versionOf($value);
+        } catch (InvalidVersion $invalidVersion) {
+            throw InvalidTildeVersionRange::notRecognizedByComposer($value);
+        }
+
+        return new self(
+            $value,
+            $versionOfValue,
+        );
+    }
+
+    /**
+     * @throws InvalidVersion
+     */
+    private static function versionOf(string $value): Version
+    {
+        if (1 !== \preg_match('{^~(?P<version>' . Pattern::VERSION . ')$}i', $value, $matches)) {
+            throw InvalidVersion::notRecognizedByComposer($value);
+        }
+
+        if (
+            "\n" === \substr($value, -1)
+            && !self::hasStability($matches)
+        ) {
+            throw InvalidVersion::notRecognizedByComposer($value);
+        }
+
+        try {
+            return Version::fromString($matches['version']);
+        } catch (InvalidVersion $invalidVersion) {
+            throw InvalidVersion::notRecognizedByComposer($value);
+        }
     }
 
     /**
