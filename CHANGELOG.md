@@ -47,6 +47,7 @@ For a full diff see [`dc5f5d1...main`][dc5f5d1...main].
 - Added `Composer\CaretVersionRange::withVersion()` and `Composer\TildeVersionRange::withVersion()` ([#584]), by [@localheinz]
 - Added `Composer\WildcardVersionRange::withVersion()` ([#585]), by [@localheinz]
 - Added `Composer\NumericVersion` ([#591]), by [@localheinz]
+- Added `Composer\NumericVersion::withoutPrefix()` ([#595]), by [@localheinz]
 
 ### Changed
 
@@ -94,5 +95,6 @@ For a full diff see [`dc5f5d1...main`][dc5f5d1...main].
 [#584]: https://github.com/ergebnis/version-constraint/pull/584
 [#585]: https://github.com/ergebnis/version-constraint/pull/585
 [#591]: https://github.com/ergebnis/version-constraint/pull/591
+[#595]: https://github.com/ergebnis/version-constraint/pull/595
 
 [@localheinz]: https://github.com/localheinz
