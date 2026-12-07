@@ -18,7 +18,7 @@ final class VersionProvider extends AbstractDataProvider
     /**
      * @return \Generator<string, array{0: string}>
      */
-    public static function valid(): \Generator
+    public static function validButNotNumeric(): \Generator
     {
         yield from self::provideVersions([
             'version-branch-default' => 'default',
@@ -32,6 +32,16 @@ final class VersionProvider extends AbstractDataProvider
             'version-date' => '2010-01-02',
             'version-date-and-time' => '2010.01.02.10.11',
             'version-date-and-time-with-colons' => '2010-01-02:10:11',
+            'version-major-one-whitespace-dev' => '1 -dev',
+        ]);
+    }
+
+    /**
+     * @return \Generator<string, array{0: string}>
+     */
+    public static function validNumeric(): \Generator
+    {
+        yield from self::provideVersions([
             'version-date-without-separators' => '20100102',
             'version-major-large-minor-large-patch-one-stability-stable' => '201903.205830.1-stable',
             'version-major-large-minor-zero' => '201903.0',
@@ -89,7 +99,6 @@ final class VersionProvider extends AbstractDataProvider
             'version-major-one-trailing-separator-dash' => '1-',
             'version-major-one-trailing-separator-dot' => '1.',
             'version-major-one-trailing-separator-underscore' => '1_',
-            'version-major-one-whitespace-dev' => '1 -dev',
             'version-major-one-x-dev' => '1.x-dev',
             'version-major-zero' => '0',
             'version-major-zero-minor-x-dev' => '0.x-dev',
