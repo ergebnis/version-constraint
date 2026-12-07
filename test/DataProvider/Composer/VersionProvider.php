@@ -146,6 +146,7 @@ final class VersionProvider extends AbstractDataProvider
             'version-inline-alias' => '1.0 as 1.0',
             'version-leading-whitespace' => ' 1.0',
             'version-stability-flag' => '1.0@beta',
+            'version-trailing-newline' => "1.0\n",
             'version-trailing-whitespace' => '1.0 ',
         ]);
     }

@@ -99,10 +99,6 @@ final class Version
             throw InvalidVersion::notRecognizedByComposer($value);
         }
 
-        if (1 === \preg_match(Pattern::INLINE_ALIAS, $value)) {
-            throw InvalidVersion::notRecognizedByComposer($value);
-        }
-
         if (1 === \preg_match(self::STABILITY_FLAG_SUFFIX, $value)) {
             throw InvalidVersion::notRecognizedByComposer($value);
         }
@@ -115,9 +111,15 @@ final class Version
             throw InvalidVersion::notRecognizedByComposer($value);
         }
 
+        try {
+            $normalizedVersion = self::normalize($value);
+        } catch (InvalidNormalizedVersion $invalidNormalizedVersion) {
+            throw InvalidVersion::notRecognizedByComposer($value);
+        }
+
         return new self(
             $value,
-            self::normalize($value),
+            $normalizedVersion,
         );
     }
 
@@ -132,6 +134,7 @@ final class Version
     }
 
     /**
+     * @throws InvalidNormalizedVersion
      * @throws InvalidVersion
      */
     private static function normalize(string $value): NormalizedVersion
