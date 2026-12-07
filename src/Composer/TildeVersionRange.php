@@ -13,7 +13,7 @@ declare(strict_types=1);
 
 namespace Ergebnis\VersionConstraint\Composer;
 
-final class TildeVersionRange implements SingleVersionConstraintWithVersion
+final class TildeVersionRange implements SingleVersionConstraint
 {
     private ?Intervals $intervals = null;
     private string $value;

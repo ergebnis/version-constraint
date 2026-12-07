@@ -13,7 +13,7 @@ declare(strict_types=1);
 
 namespace Ergebnis\VersionConstraint\Composer;
 
-final class WildcardVersionRange implements SingleVersionConstraintWithVersion
+final class WildcardVersionRange implements SingleVersionConstraint
 {
     private ?Intervals $intervals = null;
     private string $value;
