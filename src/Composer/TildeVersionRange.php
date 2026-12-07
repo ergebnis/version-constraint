@@ -17,11 +17,11 @@ final class TildeVersionRange implements SingleVersionConstraint
 {
     private ?Intervals $intervals = null;
     private string $value;
-    private Version $version;
+    private NumericVersion $version;
 
     private function __construct(
         string $value,
-        Version $version
+        NumericVersion $version
     ) {
         $this->value = $value;
         $this->version = $version;
@@ -49,7 +49,7 @@ final class TildeVersionRange implements SingleVersionConstraint
         return $this->value;
     }
 
-    public function version(): Version
+    public function version(): NumericVersion
     {
         return $this->version;
     }
@@ -66,11 +66,11 @@ final class TildeVersionRange implements SingleVersionConstraint
     /**
      * @throws InvalidTildeVersionRange
      */
-    public function withVersion(Version $version): self
+    public function withVersion(NumericVersion $numericVersion): self
     {
         $value = \sprintf(
             '~%s%s',
-            $version->toString(),
+            $numericVersion->toString(),
             \substr(
                 $this->value,
                 1 + \strlen($this->version->toString()),
@@ -92,7 +92,7 @@ final class TildeVersionRange implements SingleVersionConstraint
     /**
      * @throws InvalidVersion
      */
-    private static function versionOf(string $value): Version
+    private static function versionOf(string $value): NumericVersion
     {
         if (1 !== \preg_match('{^~(?P<version>' . Pattern::NUMERIC_VERSION . ')$}i', $value, $matches)) {
             throw InvalidVersion::notRecognizedByComposer($value);
@@ -106,8 +106,8 @@ final class TildeVersionRange implements SingleVersionConstraint
         }
 
         try {
-            return Version::fromString($matches['version']);
-        } catch (InvalidVersion $invalidVersion) {
+            return NumericVersion::fromString($matches['version']);
+        } catch (InvalidNumericVersion $invalidNumericVersion) {
             throw InvalidVersion::notRecognizedByComposer($value);
         }
     }

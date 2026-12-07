@@ -20,6 +20,7 @@ use PHPUnit\Framework;
  * @covers \Ergebnis\VersionConstraint\Composer\CaretVersionRange
  *
  * @uses \Ergebnis\VersionConstraint\Composer\InvalidCaretVersionRange
+ * @uses \Ergebnis\VersionConstraint\Composer\NumericVersion
  * @uses \Ergebnis\VersionConstraint\Composer\Version
  */
 final class CaretVersionRangeTest extends Framework\TestCase
@@ -63,7 +64,7 @@ final class CaretVersionRangeTest extends Framework\TestCase
 
         self::assertSame($value, $versionConstraint->toString());
 
-        $expectedVersion = Composer\Version::fromString((string) \preg_replace(
+        $expectedVersion = Composer\NumericVersion::fromString((string) \preg_replace(
             '{^\^}',
             '',
             $value,
@@ -102,22 +103,22 @@ final class CaretVersionRangeTest extends Framework\TestCase
 
     public function testWithVersionThrowsInvalidCaretVersionRangeWhenValueWithVersionIsNotRecognizedByComposer(): void
     {
-        $versionConstraint = Composer\CaretVersionRange::fromString('^1.0');
+        $versionConstraint = Composer\CaretVersionRange::fromString("^1-beta\n");
 
-        $version = Composer\Version::fromString('dev-main');
+        $numericVersion = Composer\NumericVersion::fromString('1.0');
 
         $this->expectException(Composer\InvalidCaretVersionRange::class);
 
-        $versionConstraint->withVersion($version);
+        $versionConstraint->withVersion($numericVersion);
     }
 
     public function testWithVersionReturnsCaretVersionRangeWithVersion(): void
     {
         $versionConstraint = Composer\CaretVersionRange::fromString('^v4.0');
 
-        $version = Composer\Version::fromString('4.0');
+        $numericVersion = Composer\NumericVersion::fromString('4.0');
 
-        $mutated = $versionConstraint->withVersion($version);
+        $mutated = $versionConstraint->withVersion($numericVersion);
 
         self::assertNotSame($versionConstraint, $mutated);
         self::assertEquals(Composer\CaretVersionRange::fromString('^4.0'), $mutated);
@@ -127,9 +128,9 @@ final class CaretVersionRangeTest extends Framework\TestCase
     {
         $versionConstraint = Composer\CaretVersionRange::fromString("^v1-beta\n");
 
-        $version = Composer\Version::fromString('1-beta');
+        $numericVersion = Composer\NumericVersion::fromString('1-beta');
 
-        $mutated = $versionConstraint->withVersion($version);
+        $mutated = $versionConstraint->withVersion($numericVersion);
 
         self::assertNotSame($versionConstraint, $mutated);
         self::assertEquals(Composer\CaretVersionRange::fromString("^1-beta\n"), $mutated);
