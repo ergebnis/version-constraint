@@ -62,4 +62,14 @@ final class AnyVersionConstraintTest extends Framework\TestCase
 
         self::assertSame('', $versionConstraint->toString());
     }
+
+    public function testWithAsterisksReturnsAnyVersionConstraintWithAsterisks(): void
+    {
+        $versionConstraint = Composer\AnyVersionConstraint::fromString('x.X');
+
+        $mutated = $versionConstraint->withAsterisks();
+
+        self::assertNotSame($versionConstraint, $mutated);
+        self::assertEquals(Composer\AnyVersionConstraint::fromString('*.*'), $mutated);
+    }
 }

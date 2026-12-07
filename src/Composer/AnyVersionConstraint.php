@@ -56,4 +56,16 @@ final class AnyVersionConstraint implements SingleVersionConstraint
 
         return $this->intervals;
     }
+
+    public function withAsterisks(): self
+    {
+        return new self(\str_replace(
+            [
+                'x',
+                'X',
+            ],
+            '*',
+            $this->value,
+        ));
+    }
 }
