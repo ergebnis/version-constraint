@@ -139,4 +139,27 @@ final class GreaterThanOrEqualVersionRangeTest extends Framework\TestCase
             ];
         }
     }
+
+    public function testWithVersionThrowsInvalidGreaterThanOrEqualVersionRangeWhenValueWithVersionIsNotRecognizedByComposer(): void
+    {
+        $versionConstraint = Composer\GreaterThanOrEqualVersionRange::fromString('>= 1.0@dev');
+
+        $version = Composer\Version::fromString('main-dev');
+
+        $this->expectException(Composer\InvalidGreaterThanOrEqualVersionRange::class);
+
+        $versionConstraint->withVersion($version);
+    }
+
+    public function testWithVersionReturnsGreaterThanOrEqualVersionRangeWithVersion(): void
+    {
+        $versionConstraint = Composer\GreaterThanOrEqualVersionRange::fromString('>= v4.0 as 4.0');
+
+        $version = Composer\Version::fromString('4.0');
+
+        $mutated = $versionConstraint->withVersion($version);
+
+        self::assertNotSame($versionConstraint, $mutated);
+        self::assertEquals(Composer\GreaterThanOrEqualVersionRange::fromString('>= 4.0 as 4.0'), $mutated);
+    }
 }

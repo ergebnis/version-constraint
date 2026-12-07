@@ -104,4 +104,27 @@ final class NotEqualVersionConstraintTest extends Framework\TestCase
             ];
         }
     }
+
+    public function testWithVersionThrowsInvalidNotEqualVersionConstraintWhenValueWithVersionIsNotRecognizedByComposer(): void
+    {
+        $versionConstraint = Composer\NotEqualVersionConstraint::fromString('!= 1.0@dev');
+
+        $version = Composer\Version::fromString('main-dev');
+
+        $this->expectException(Composer\InvalidNotEqualVersionConstraint::class);
+
+        $versionConstraint->withVersion($version);
+    }
+
+    public function testWithVersionReturnsNotEqualVersionConstraintWithVersion(): void
+    {
+        $versionConstraint = Composer\NotEqualVersionConstraint::fromString('<>v4.0');
+
+        $version = Composer\Version::fromString('4.0');
+
+        $mutated = $versionConstraint->withVersion($version);
+
+        self::assertNotSame($versionConstraint, $mutated);
+        self::assertEquals(Composer\NotEqualVersionConstraint::fromString('<>4.0'), $mutated);
+    }
 }

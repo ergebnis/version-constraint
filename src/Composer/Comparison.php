@@ -40,6 +40,88 @@ final class Comparison
      */
     public static function fromString(string $value): self
     {
+        try {
+            $operatorAndVersion = self::operatorAndVersion($value);
+        } catch (InvalidVersion $invalidVersion) {
+            throw InvalidVersion::notRecognizedByComposer($value);
+        }
+
+        return new self(
+            $value,
+            $operatorAndVersion[0],
+            $operatorAndVersion[1],
+        );
+    }
+
+    /**
+     * @throws InvalidVersion
+     */
+    public function withVersion(Version $version): self
+    {
+        $value = $this->toStringWithVersion($version);
+
+        try {
+            $operatorAndVersion = self::operatorAndVersion($value);
+        } catch (InvalidVersion $invalidVersion) {
+            throw InvalidVersion::notRecognizedByComposer($value);
+        }
+
+        return new self(
+            $value,
+            $operatorAndVersion[0],
+            $operatorAndVersion[1],
+        );
+    }
+
+    public function toStringWithVersion(Version $version): string
+    {
+        $whitespace = \strspn(
+            $this->value,
+            " \t\n\r\x0B\f",
+            \strlen($this->operator->toString()),
+        );
+
+        $prefix = \substr(
+            $this->value,
+            0,
+            \strlen($this->operator->toString()) + $whitespace,
+        );
+
+        $rest = \substr(
+            $this->value,
+            \strlen($prefix) + \strlen($this->version->toString()),
+        );
+
+        return \sprintf(
+            '%s%s%s',
+            $prefix,
+            $version->toString(),
+            $rest,
+        );
+    }
+
+    public function toString(): string
+    {
+        return $this->value;
+    }
+
+    public function operator(): ComparisonOperator
+    {
+        return $this->operator;
+    }
+
+    public function version(): Version
+    {
+        return $this->version;
+    }
+
+    /**
+     * @throws InvalidVersion
+     *
+     * @return array{0: ComparisonOperator, 1: Version}
+     */
+    private static function operatorAndVersion(string $value): array
+    {
         $prefixes = [
             Pattern::INLINE_ALIAS,
             Pattern::STABILITY_FLAG,
@@ -75,26 +157,10 @@ final class Comparison
             throw InvalidVersion::notRecognizedByComposer($value);
         }
 
-        return new self(
-            $value,
+        return [
             ComparisonOperator::fromString($matches['operator']),
             $version,
-        );
-    }
-
-    public function toString(): string
-    {
-        return $this->value;
-    }
-
-    public function operator(): ComparisonOperator
-    {
-        return $this->operator;
-    }
-
-    public function version(): Version
-    {
-        return $this->version;
+        ];
     }
 
     private static function isRecoveredBranch(Version $version): bool

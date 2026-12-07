@@ -67,4 +67,18 @@ final class LessThanVersionRange implements SingleVersionConstraint
 
         return $this->intervals;
     }
+
+    /**
+     * @throws InvalidLessThanVersionRange
+     */
+    public function withVersion(Version $version): self
+    {
+        try {
+            $comparison = $this->comparison->withVersion($version);
+        } catch (InvalidVersion $invalidVersion) {
+            throw InvalidLessThanVersionRange::notRecognizedByComposer($this->comparison->toStringWithVersion($version));
+        }
+
+        return new self($comparison);
+    }
 }

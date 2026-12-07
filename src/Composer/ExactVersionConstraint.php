@@ -69,4 +69,18 @@ final class ExactVersionConstraint implements SingleVersionConstraint
 
         return $this->intervals;
     }
+
+    /**
+     * @throws InvalidExactVersionConstraint
+     */
+    public function withVersion(Version $version): self
+    {
+        try {
+            $comparison = $this->comparison->withVersion($version);
+        } catch (InvalidVersion $invalidVersion) {
+            throw InvalidExactVersionConstraint::notRecognizedByComposer($this->comparison->toStringWithVersion($version));
+        }
+
+        return new self($comparison);
+    }
 }
