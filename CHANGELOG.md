@@ -31,7 +31,6 @@ For a full diff see [`dc5f5d1...main`][dc5f5d1...main].
 - Added `Composer\StabilityFlagVersionConstraint` and `Composer\StabilityFlag` ([#547]), by [@localheinz]
 - Added `Composer\InlineAliasVersionConstraint`, `Composer\InlineAlias`, and `Composer\InlineAliasSeparator` ([#548]), by [@localheinz]
 - Added `Composer\OrConstraint` and `Composer\OrSeparator` ([#552]), by [@localheinz]
-- Added `Composer\VersionConstraint` and `Composer\Whitespace` ([#553]), by [@localheinz]
 - Added `Composer\Bound` and `Composer\BoundOperator` ([#561]), by [@localheinz]
 - Added `Composer\NumericInterval` ([#562]), by [@localheinz]
 - Added `Composer\Branch` and `Composer\Branches` ([#563]), by [@localheinz]
@@ -80,7 +79,6 @@ For a full diff see [`dc5f5d1...main`][dc5f5d1...main].
 [#547]: https://github.com/ergebnis/version-constraint/pull/547
 [#548]: https://github.com/ergebnis/version-constraint/pull/548
 [#552]: https://github.com/ergebnis/version-constraint/pull/552
-[#553]: https://github.com/ergebnis/version-constraint/pull/553
 [#561]: https://github.com/ergebnis/version-constraint/pull/561
 [#562]: https://github.com/ergebnis/version-constraint/pull/562
 [#563]: https://github.com/ergebnis/version-constraint/pull/563

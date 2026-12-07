@@ -35,7 +35,6 @@ use PHPUnit\Framework;
  * @covers \Ergebnis\VersionConstraint\Composer\OrConstraint::intervals
  * @covers \Ergebnis\VersionConstraint\Composer\StabilityFlagVersionConstraint::intervals
  * @covers \Ergebnis\VersionConstraint\Composer\TildeVersionRange::intervals
- * @covers \Ergebnis\VersionConstraint\Composer\VersionConstraint::intervals
  * @covers \Ergebnis\VersionConstraint\Composer\WildcardVersionRange::intervals
  *
  * @uses \Ergebnis\VersionConstraint\Composer\AndConstraint
@@ -61,12 +60,11 @@ use PHPUnit\Framework;
  * @uses \Ergebnis\VersionConstraint\Composer\NumericIntervals
  * @uses \Ergebnis\VersionConstraint\Composer\OrConstraint
  * @uses \Ergebnis\VersionConstraint\Composer\Pattern
+ * @uses \Ergebnis\VersionConstraint\Composer\RegularExpressionVersionConstraintParser
  * @uses \Ergebnis\VersionConstraint\Composer\SingleVersionConstraintParser
  * @uses \Ergebnis\VersionConstraint\Composer\StabilityFlagVersionConstraint
  * @uses \Ergebnis\VersionConstraint\Composer\TildeVersionRange
  * @uses \Ergebnis\VersionConstraint\Composer\Version
- * @uses \Ergebnis\VersionConstraint\Composer\VersionConstraint
- * @uses \Ergebnis\VersionConstraint\Composer\Whitespace
  * @uses \Ergebnis\VersionConstraint\Composer\WildcardVersionRange
  */
 final class IntervalsTest extends Framework\TestCase
@@ -114,7 +112,9 @@ final class IntervalsTest extends Framework\TestCase
      */
     public function testIntervalsOfVersionConstraintEqualIntervalsOfComposer(string $value): void
     {
-        $versionConstraint = Composer\VersionConstraint::fromString($value);
+        $parser = new Composer\RegularExpressionVersionConstraintParser();
+
+        $versionConstraint = $parser->parse($value);
 
         self::assertSame(self::composerIntervals($value), self::intervals($versionConstraint->intervals()));
     }
@@ -224,15 +224,6 @@ final class IntervalsTest extends Framework\TestCase
         self::assertSame($intervals, $orConstraint->intervals());
     }
 
-    public function testIntervalsOfVersionConstraintReturnsSameIntervalsWhenInvokedRepeatedly(): void
-    {
-        $versionConstraint = Composer\VersionConstraint::fromString('^1.2 || ^2.0');
-
-        $intervals = $versionConstraint->intervals();
-
-        self::assertSame($intervals, $versionConstraint->intervals());
-    }
-
     public function testCreateReturnsIntervals(): void
     {
         $numericIntervals = Composer\NumericIntervals::any();
@@ -271,6 +262,8 @@ final class IntervalsTest extends Framework\TestCase
         string $candidate,
         string $constraint
     ): void {
+        $parser = new Composer\RegularExpressionVersionConstraintParser();
+
         $versionParser = new Semver\VersionParser();
 
         $expected = Semver\Intervals::isSubsetOf(
@@ -278,8 +271,8 @@ final class IntervalsTest extends Framework\TestCase
             $versionParser->parseConstraints($constraint),
         );
 
-        $candidateIntervals = Composer\VersionConstraint::fromString($candidate)->intervals();
-        $constraintIntervals = Composer\VersionConstraint::fromString($constraint)->intervals();
+        $candidateIntervals = $parser->parse($candidate)->intervals();
+        $constraintIntervals = $parser->parse($constraint)->intervals();
 
         self::assertSame($expected, $candidateIntervals->isSubsetOf($constraintIntervals));
     }
@@ -336,37 +329,39 @@ final class IntervalsTest extends Framework\TestCase
      * @dataProvider provideVersionConstraintOneAndTwoWithDifferentIntervals
      */
     public function testEqualsReturnsFalseWhenIntervalsAreDifferent(
-        Composer\VersionConstraint $versionConstraintOne,
-        Composer\VersionConstraint $versionConstraintTwo
+        Composer\OrConstraint $versionConstraintOne,
+        Composer\OrConstraint $versionConstraintTwo
     ): void {
         self::assertFalse($versionConstraintOne->intervals()->equals($versionConstraintTwo->intervals()));
     }
 
     /**
-     * @return \Generator<string, array{0: Composer\VersionConstraint, 1: Composer\VersionConstraint}>
+     * @return \Generator<string, array{0: Composer\OrConstraint, 1: Composer\OrConstraint}>
      */
     public static function provideVersionConstraintOneAndTwoWithDifferentIntervals(): iterable
     {
+        $parser = new Composer\RegularExpressionVersionConstraintParser();
+
         $values = [
             'branches-exclusive-and-not-exclusive' => [
-                Composer\VersionConstraint::fromString('*'),
-                Composer\VersionConstraint::fromString('v*'),
+                $parser->parse('*'),
+                $parser->parse('v*'),
             ],
             'different-branch-names' => [
-                Composer\VersionConstraint::fromString('dev-a'),
-                Composer\VersionConstraint::fromString('dev-b'),
+                $parser->parse('dev-a'),
+                $parser->parse('dev-b'),
             ],
             'different-end' => [
-                Composer\VersionConstraint::fromString('~4.1.0'),
-                Composer\VersionConstraint::fromString('^4.1.0'),
+                $parser->parse('~4.1.0'),
+                $parser->parse('^4.1.0'),
             ],
             'different-number-of-intervals' => [
-                Composer\VersionConstraint::fromString('^1.0'),
-                Composer\VersionConstraint::fromString('!=1.0'),
+                $parser->parse('^1.0'),
+                $parser->parse('!=1.0'),
             ],
             'different-start' => [
-                Composer\VersionConstraint::fromString('^1.0'),
-                Composer\VersionConstraint::fromString('>=1.1 <2.0'),
+                $parser->parse('^1.0'),
+                $parser->parse('>=1.1 <2.0'),
             ],
         ];
 
@@ -382,29 +377,31 @@ final class IntervalsTest extends Framework\TestCase
      * @dataProvider provideVersionConstraintOneAndTwoWithEqualIntervals
      */
     public function testEqualsReturnsTrueWhenIntervalsAreEqual(
-        Composer\VersionConstraint $versionConstraintOne,
-        Composer\VersionConstraint $versionConstraintTwo
+        Composer\OrConstraint $versionConstraintOne,
+        Composer\OrConstraint $versionConstraintTwo
     ): void {
         self::assertTrue($versionConstraintOne->intervals()->equals($versionConstraintTwo->intervals()));
     }
 
     /**
-     * @return \Generator<string, array{0: Composer\VersionConstraint, 1: Composer\VersionConstraint}>
+     * @return \Generator<string, array{0: Composer\OrConstraint, 1: Composer\OrConstraint}>
      */
     public static function provideVersionConstraintOneAndTwoWithEqualIntervals(): iterable
     {
+        $parser = new Composer\RegularExpressionVersionConstraintParser();
+
         $values = [
             'branch-names-ascending-and-descending' => [
-                Composer\VersionConstraint::fromString('dev-a || dev-b'),
-                Composer\VersionConstraint::fromString('dev-b || dev-a'),
+                $parser->parse('dev-a || dev-b'),
+                $parser->parse('dev-b || dev-a'),
             ],
             'branch-names-descending-and-ascending' => [
-                Composer\VersionConstraint::fromString('dev-b || dev-a'),
-                Composer\VersionConstraint::fromString('dev-a || dev-b'),
+                $parser->parse('dev-b || dev-a'),
+                $parser->parse('dev-a || dev-b'),
             ],
             'tilde-and-caret' => [
-                Composer\VersionConstraint::fromString('~4.1'),
-                Composer\VersionConstraint::fromString('^4.1'),
+                $parser->parse('~4.1'),
+                $parser->parse('^4.1'),
             ],
         ];
 

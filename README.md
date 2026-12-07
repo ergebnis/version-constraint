@@ -72,7 +72,7 @@ echo $one->compare($two); // -1
 
 ### Version constraints
 
-- [`Ergebnis\VersionConstraint\Composer\AndConstraint`](#composerversionconstraint)
+- [`Ergebnis\VersionConstraint\Composer\AndConstraint`](#composerversionconstraintparser)
 - [`Ergebnis\VersionConstraint\Composer\AnyVersionConstraint`](#single-version-constraints)
 - [`Ergebnis\VersionConstraint\Composer\CaretVersionRange`](#single-version-constraints)
 - [`Ergebnis\VersionConstraint\Composer\CommitReferenceVersionConstraint`](#single-version-constraints)
@@ -84,15 +84,14 @@ echo $one->compare($two); // -1
 - [`Ergebnis\VersionConstraint\Composer\LessThanOrEqualVersionRange`](#single-version-constraints)
 - [`Ergebnis\VersionConstraint\Composer\LessThanVersionRange`](#single-version-constraints)
 - [`Ergebnis\VersionConstraint\Composer\NotEqualVersionConstraint`](#single-version-constraints)
-- [`Ergebnis\VersionConstraint\Composer\OrConstraint`](#composerversionconstraint)
+- [`Ergebnis\VersionConstraint\Composer\OrConstraint`](#composerversionconstraintparser)
 - [`Ergebnis\VersionConstraint\Composer\StabilityFlagVersionConstraint`](#single-version-constraints)
 - [`Ergebnis\VersionConstraint\Composer\TildeVersionRange`](#single-version-constraints)
-- [`Ergebnis\VersionConstraint\Composer\VersionConstraint`](#composerversionconstraint)
 - [`Ergebnis\VersionConstraint\Composer\WildcardVersionRange`](#single-version-constraints)
 
-#### `Composer\VersionConstraint`
+#### `Composer\VersionConstraintParser`
 
-##### Create a `Composer\VersionConstraint` from a string
+##### Parse a version constraint
 
 ```php
 <?php
@@ -101,18 +100,20 @@ declare(strict_types=1);
 
 use Ergebnis\VersionConstraint;
 
-$versionConstraint = VersionConstraint\Composer\VersionConstraint::fromString(' >=1.0 <1.5 || ^2.0 ');
+$parser = new VersionConstraint\Composer\RegularExpressionVersionConstraintParser();
 
-echo $versionConstraint->toString(); // ' >=1.0 <1.5 || ^2.0 '
+$orConstraint = $parser->parse(' >=1.0 <1.5 || ^2.0 ');
 
-foreach ($versionConstraint->orConstraint()->andConstraints() as $andConstraint) {
+echo $orConstraint->toString(); // '>=1.0 <1.5 || ^2.0'
+
+foreach ($orConstraint->andConstraints() as $andConstraint) {
     foreach ($andConstraint->singleVersionConstraints() as $singleVersionConstraint) {
         echo $singleVersionConstraint->toString(); // '>=1.0', then '<1.5', then '^2.0'
     }
 }
 ```
 
-`Composer\VersionConstraint::fromString()` accepts every version constraint that [`composer/semver`](https://github.com/composer/semver) accepts, keeps the leading and trailing whitespace, and returns the value as written from `toString()`. A `Composer\OrConstraint` holds the `Composer\AndConstraint`s separated by `||` or `|`, and a `Composer\AndConstraint` holds the single version constraints separated by spaces or commas, each with its separators as written.
+`Composer\VersionConstraintParser` is an interface, and `Composer\RegularExpressionVersionConstraintParser` implements it. `parse()` accepts every version constraint that [`composer/semver`](https://github.com/composer/semver) accepts. Like Composer, it trims the value. It returns a `Composer\OrConstraint` that returns the rest of the value as written from `toString()`. A `Composer\OrConstraint` holds the `Composer\AndConstraint`s separated by `||` or `|`, and a `Composer\AndConstraint` holds the single version constraints separated by spaces or commas, each with its separators as written.
 
 #### Changing version constraints
 
@@ -138,8 +139,10 @@ declare(strict_types=1);
 
 use Ergebnis\VersionConstraint;
 
-$candidate = VersionConstraint\Composer\VersionConstraint::fromString('^4.1');
-$constraint = VersionConstraint\Composer\VersionConstraint::fromString('^4.0');
+$parser = new VersionConstraint\Composer\RegularExpressionVersionConstraintParser();
+
+$candidate = $parser->parse('^4.1');
+$constraint = $parser->parse('^4.0');
 
 var_dump($candidate->intervals()->isSubsetOf($constraint->intervals())); // true
 ```
@@ -155,7 +158,9 @@ declare(strict_types=1);
 
 use Ergebnis\VersionConstraint;
 
-$andConstraints = VersionConstraint\Composer\VersionConstraint::fromString('^5.0 || dev-main || ^4.0')->orConstraint()->andConstraints();
+$parser = new VersionConstraint\Composer\RegularExpressionVersionConstraintParser();
+
+$andConstraints = $parser->parse('^5.0 || dev-main || ^4.0')->andConstraints();
 
 \usort($andConstraints, [
     new VersionConstraint\Composer\VersionConstraintComparator(),
@@ -176,7 +181,9 @@ declare(strict_types=1);
 
 use Ergebnis\VersionConstraint;
 
-$intervals = VersionConstraint\Composer\VersionConstraint::fromString('^1.2 || ^2.0')->intervals();
+$parser = new VersionConstraint\Composer\RegularExpressionVersionConstraintParser();
+
+$intervals = $parser->parse('^1.2 || ^2.0')->intervals();
 
 foreach ($intervals->numericIntervals()->values() as $interval) {
     echo $interval->start()->operator()->toString() . ' ' . $interval->start()->version()->toString(); // >= 1.2.0.0-dev
