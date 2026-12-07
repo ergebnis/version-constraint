@@ -121,6 +121,7 @@ Every object is immutable. The following methods return a new object, and everyt
 | Method | Example |
 | --- | --- |
 | `Composer\Version::withoutPrefix()` | `'v4.0'` becomes `'4.0'` |
+| `withVersion()` on every `Composer\SingleVersionConstraintWithVersion` | `'^v4.0'` becomes `'^4.0'` |
 
 #### Subset check and ordering
 

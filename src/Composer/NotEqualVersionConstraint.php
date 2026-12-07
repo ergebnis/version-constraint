@@ -13,7 +13,7 @@ declare(strict_types=1);
 
 namespace Ergebnis\VersionConstraint\Composer;
 
-final class NotEqualVersionConstraint implements SingleVersionConstraint
+final class NotEqualVersionConstraint implements SingleVersionConstraintWithVersion
 {
     private const OPERATORS = [
         '!=',
