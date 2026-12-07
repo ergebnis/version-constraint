@@ -13,9 +13,6 @@ declare(strict_types=1);
 
 namespace Ergebnis\VersionConstraint\Composer;
 
-interface SingleVersionConstraint
+interface SingleVersionConstraint extends Constraint
 {
-    public function toString(): string;
-
-    public function intervals(): Intervals;
 }

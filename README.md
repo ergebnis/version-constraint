@@ -114,7 +114,7 @@ foreach ($versionConstraint->orConstraint()->andConstraints() as $andConstraint)
 
 `Composer\VersionConstraint::fromString()` accepts every version constraint that [`composer/semver`](https://github.com/composer/semver) accepts, keeps the leading and trailing whitespace, and returns the value as written from `toString()`. A `Composer\OrConstraint` holds the `Composer\AndConstraint`s separated by `||` or `|`, and a `Composer\AndConstraint` holds the single version constraints separated by spaces or commas, each with its separators as written.
 
-#### Subset check
+#### Subset check and ordering
 
 `Composer\Intervals::isSubsetOf()` returns whether one version constraint covers only versions that another one covers, with the same result as `Composer\Semver\Intervals::isSubsetOf()`:
 
@@ -129,6 +129,25 @@ $candidate = VersionConstraint\Composer\VersionConstraint::fromString('^4.1');
 $constraint = VersionConstraint\Composer\VersionConstraint::fromString('^4.0');
 
 var_dump($candidate->intervals()->isSubsetOf($constraint->intervals())); // true
+```
+
+`Composer\VersionConstraintComparator` orders version constraints, and the and-constraints, or-constraints, and single version constraints inside them, by the versions they cover, and those with equal intervals by how they are written:
+
+```php
+<?php
+
+declare(strict_types=1);
+
+use Ergebnis\VersionConstraint;
+
+$andConstraints = VersionConstraint\Composer\VersionConstraint::fromString('^5.0 || dev-main || ^4.0')->orConstraint()->andConstraints();
+
+\usort($andConstraints, [
+    new VersionConstraint\Composer\VersionConstraintComparator(),
+    'compare',
+]);
+
+// ^4.0, ^5.0, dev-main
 ```
 
 #### Intervals
