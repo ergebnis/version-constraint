@@ -99,4 +99,88 @@ final class BranchesTest extends Framework\TestCase
         self::assertSame([], $branches->values());
         self::assertFalse($branches->isExclusive());
     }
+
+    public function testEqualsReturnsFalseWhenOneIsExclusiveAndOtherIsNot(): void
+    {
+        $branch = Composer\Branch::fromString(\sprintf(
+            'dev-%s',
+            self::faker()->word(),
+        ));
+
+        $one = Composer\Branches::including($branch);
+        $two = Composer\Branches::excluding($branch);
+
+        self::assertFalse($one->equals($two));
+    }
+
+    public function testEqualsReturnsFalseWhenOtherHasMoreValues(): void
+    {
+        $faker = self::faker();
+
+        $branchOne = Composer\Branch::fromString(\sprintf(
+            'dev-%s',
+            $faker->unique()->word(),
+        ));
+
+        $branchTwo = Composer\Branch::fromString(\sprintf(
+            'dev-%s',
+            $faker->unique()->word(),
+        ));
+
+        $one = Composer\Branches::including($branchOne);
+
+        $two = Composer\Branches::including(
+            $branchOne,
+            $branchTwo,
+        );
+
+        self::assertFalse($one->equals($two));
+    }
+
+    public function testEqualsReturnsFalseWhenValuesAreDifferent(): void
+    {
+        $faker = self::faker();
+
+        $branchOne = Composer\Branch::fromString(\sprintf(
+            'dev-%s',
+            $faker->unique()->word(),
+        ));
+
+        $branchTwo = Composer\Branch::fromString(\sprintf(
+            'dev-%s',
+            $faker->unique()->word(),
+        ));
+
+        $one = Composer\Branches::including($branchOne);
+        $two = Composer\Branches::including($branchTwo);
+
+        self::assertFalse($one->equals($two));
+    }
+
+    public function testEqualsReturnsTrueWhenValuesAreSameInDifferentOrder(): void
+    {
+        $faker = self::faker();
+
+        $branchOne = Composer\Branch::fromString(\sprintf(
+            'dev-%s',
+            $faker->unique()->word(),
+        ));
+
+        $branchTwo = Composer\Branch::fromString(\sprintf(
+            'dev-%s',
+            $faker->unique()->word(),
+        ));
+
+        $one = Composer\Branches::excluding(
+            $branchOne,
+            $branchTwo,
+        );
+
+        $two = Composer\Branches::excluding(
+            Composer\Branch::fromString($branchTwo->toString()),
+            Composer\Branch::fromString($branchOne->toString()),
+        );
+
+        self::assertTrue($one->equals($two));
+    }
 }

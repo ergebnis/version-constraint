@@ -64,4 +64,17 @@ final class Bound
     {
         return $this->version;
     }
+
+    public function equals(self $other): bool
+    {
+        if (!$this->operator->equals($other->operator)) {
+            return false;
+        }
+
+        if (!$this->version->equals($other->version)) {
+            return false;
+        }
+
+        return true;
+    }
 }

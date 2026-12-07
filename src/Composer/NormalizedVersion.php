@@ -41,6 +41,11 @@ final class NormalizedVersion
         return $this->value;
     }
 
+    public function equals(self $other): bool
+    {
+        return $this->value === $other->value;
+    }
+
     public function compare(self $other): int
     {
         return \version_compare(

@@ -71,6 +71,31 @@ final class Branches
         return $this->isExclusive;
     }
 
+    public function equals(self $other): bool
+    {
+        if ($this->isExclusive !== $other->isExclusive) {
+            return false;
+        }
+
+        if (\count($this->values) !== \count($other->values)) {
+            return false;
+        }
+
+        $otherValues = [];
+
+        foreach ($other->values as $otherValue) {
+            $otherValues[$otherValue->toString()] = $otherValue;
+        }
+
+        foreach ($this->values as $value) {
+            if (!\array_key_exists($value->toString(), $otherValues)) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
     /**
      * @return list<Branch>
      */

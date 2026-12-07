@@ -81,4 +81,20 @@ final class BoundOperatorTest extends Framework\TestCase
             ];
         }
     }
+
+    public function testEqualsReturnsFalseWhenValueIsDifferent(): void
+    {
+        $one = Composer\BoundOperator::fromString('<');
+        $two = Composer\BoundOperator::fromString('>');
+
+        self::assertFalse($one->equals($two));
+    }
+
+    public function testEqualsReturnsTrueWhenValueIsSame(): void
+    {
+        $one = Composer\BoundOperator::fromString('<');
+        $two = Composer\BoundOperator::fromString('<');
+
+        self::assertTrue($one->equals($two));
+    }
 }
