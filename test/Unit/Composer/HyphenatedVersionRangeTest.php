@@ -34,6 +34,7 @@ use PHPUnit\Framework;
  * @uses \Ergebnis\VersionConstraint\Composer\LessThanOrEqualVersionRange
  * @uses \Ergebnis\VersionConstraint\Composer\LessThanVersionRange
  * @uses \Ergebnis\VersionConstraint\Composer\NotEqualVersionConstraint
+ * @uses \Ergebnis\VersionConstraint\Composer\NumericVersion
  * @uses \Ergebnis\VersionConstraint\Composer\SingleVersionConstraintParser
  * @uses \Ergebnis\VersionConstraint\Composer\StabilityFlag
  * @uses \Ergebnis\VersionConstraint\Composer\StabilityFlagVersionConstraint
