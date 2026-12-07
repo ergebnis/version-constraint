@@ -57,14 +57,14 @@ final class VersionConstraintComparatorTest extends Framework\TestCase
      * @dataProvider provideSmallerAndGreater
      */
     public function testCompareReturnsMinusOneWhenFirstIsSmallerThanSecond(
-        string $smaller,
-        string $greater
+        Composer\VersionConstraint $smallerVersionConstraint,
+        Composer\VersionConstraint $greaterVersionConstraint
     ): void {
         $comparator = new Composer\VersionConstraintComparator();
 
         $result = $comparator->compare(
-            Composer\VersionConstraint::fromString($smaller),
-            Composer\VersionConstraint::fromString($greater),
+            $smallerVersionConstraint,
+            $greaterVersionConstraint,
         );
 
         self::assertSame(-1, $result);
@@ -74,67 +74,67 @@ final class VersionConstraintComparatorTest extends Framework\TestCase
      * @dataProvider provideSmallerAndGreater
      */
     public function testCompareReturnsOneWhenFirstIsGreaterThanSecond(
-        string $smaller,
-        string $greater
+        Composer\VersionConstraint $smallerVersionConstraint,
+        Composer\VersionConstraint $greaterVersionConstraint
     ): void {
         $comparator = new Composer\VersionConstraintComparator();
 
         $result = $comparator->compare(
-            Composer\VersionConstraint::fromString($greater),
-            Composer\VersionConstraint::fromString($smaller),
+            $greaterVersionConstraint,
+            $smallerVersionConstraint,
         );
 
         self::assertSame(1, $result);
     }
 
     /**
-     * @return \Generator<string, array{0: string, 1: string}>
+     * @return \Generator<string, array{0: Composer\VersionConstraint, 1: Composer\VersionConstraint}>
      */
     public static function provideSmallerAndGreater(): iterable
     {
         $values = [
             'beta-before-stable' => [
-                '1.0.0-beta',
-                '1.0.0',
+                Composer\VersionConstraint::fromString('1.0.0-beta'),
+                Composer\VersionConstraint::fromString('1.0.0'),
             ],
             'branch-after-numeric' => [
-                '^1.0',
-                'dev-main',
+                Composer\VersionConstraint::fromString('^1.0'),
+                Composer\VersionConstraint::fromString('dev-main'),
             ],
             'caret-before-caret' => [
-                '^1.0',
-                '^2.0',
+                Composer\VersionConstraint::fromString('^1.0'),
+                Composer\VersionConstraint::fromString('^2.0'),
             ],
             'exclusive-end-after-inclusive-end' => [
-                '<1.0-dev',
-                '<=1.0-dev',
+                Composer\VersionConstraint::fromString('<1.0-dev'),
+                Composer\VersionConstraint::fromString('<=1.0-dev'),
             ],
             'exclusive-start-after-inclusive-start' => [
-                '>=1.0-dev',
-                '>1.0-dev',
+                Composer\VersionConstraint::fromString('>=1.0-dev'),
+                Composer\VersionConstraint::fromString('>1.0-dev'),
             ],
             'fewer-intervals-before-more-intervals' => [
-                '<1.0-stable',
-                '!=1.0',
+                Composer\VersionConstraint::fromString('<1.0-stable'),
+                Composer\VersionConstraint::fromString('!=1.0'),
             ],
             'less-than-before-greater-than-or-equal' => [
-                '<2.0',
-                '>=2.0',
+                Composer\VersionConstraint::fromString('<2.0'),
+                Composer\VersionConstraint::fromString('>=2.0'),
             ],
             'narrower-before-wider-with-same-start' => [
-                '~1.2.3',
-                '^1.2.3',
+                Composer\VersionConstraint::fromString('~1.2.3'),
+                Composer\VersionConstraint::fromString('^1.2.3'),
             ],
             'same-intervals-ordered-by-string' => [
-                '^1.0',
-                '^1.0.0',
+                Composer\VersionConstraint::fromString('^1.0'),
+                Composer\VersionConstraint::fromString('^1.0.0'),
             ],
         ];
 
-        foreach ($values as $key => [$smaller, $greater]) {
+        foreach ($values as $key => [$smallerVersionConstraint, $greaterVersionConstraint]) {
             yield $key => [
-                $smaller,
-                $greater,
+                $smallerVersionConstraint,
+                $greaterVersionConstraint,
             ];
         }
     }
@@ -143,13 +143,10 @@ final class VersionConstraintComparatorTest extends Framework\TestCase
      * @dataProvider provideOneAndTwo
      */
     public function testCompareIsAntisymmetric(
-        string $one,
-        string $two
+        Composer\VersionConstraint $versionConstraintOne,
+        Composer\VersionConstraint $versionConstraintTwo
     ): void {
         $comparator = new Composer\VersionConstraintComparator();
-
-        $versionConstraintOne = Composer\VersionConstraint::fromString($one);
-        $versionConstraintTwo = Composer\VersionConstraint::fromString($two);
 
         $resultOne = $comparator->compare(
             $versionConstraintOne,
@@ -165,7 +162,7 @@ final class VersionConstraintComparatorTest extends Framework\TestCase
     }
 
     /**
-     * @return \Generator<string, array{0: string, 1: string}>
+     * @return \Generator<string, array{0: Composer\VersionConstraint, 1: Composer\VersionConstraint}>
      */
     public static function provideOneAndTwo(): iterable
     {
@@ -195,8 +192,8 @@ final class VersionConstraintComparatorTest extends Framework\TestCase
                 );
 
                 yield $key => [
-                    $one,
-                    $two,
+                    Composer\VersionConstraint::fromString($one),
+                    Composer\VersionConstraint::fromString($two),
                 ];
             }
         }
