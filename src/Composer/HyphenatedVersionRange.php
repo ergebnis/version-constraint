@@ -17,15 +17,15 @@ final class HyphenatedVersionRange implements SingleVersionConstraint
 {
     private ?Intervals $intervals = null;
     private string $value;
-    private Version $from;
+    private NumericVersion $from;
     private HyphenatedVersionRangeSeparator $separator;
-    private Version $to;
+    private NumericVersion $to;
 
     private function __construct(
         string $value,
-        Version $from,
+        NumericVersion $from,
         HyphenatedVersionRangeSeparator $separator,
-        Version $to
+        NumericVersion $to
     ) {
         $this->value = $value;
         $this->from = $from;
@@ -43,14 +43,14 @@ final class HyphenatedVersionRange implements SingleVersionConstraint
         }
 
         try {
-            $from = Version::fromString($matches['from']);
-        } catch (InvalidVersion $invalidVersion) {
+            $from = NumericVersion::fromString($matches['from']);
+        } catch (InvalidNumericVersion $invalidNumericVersion) {
             throw InvalidHyphenatedVersionRange::notRecognizedByComposer($value);
         }
 
         try {
-            $to = Version::fromString($matches['to']);
-        } catch (InvalidVersion $invalidVersion) {
+            $to = NumericVersion::fromString($matches['to']);
+        } catch (InvalidNumericVersion $invalidNumericVersion) {
             throw InvalidHyphenatedVersionRange::notRecognizedByComposer($value);
         }
 
@@ -67,7 +67,7 @@ final class HyphenatedVersionRange implements SingleVersionConstraint
         return $this->value;
     }
 
-    public function from(): Version
+    public function from(): NumericVersion
     {
         return $this->from;
     }
@@ -77,7 +77,7 @@ final class HyphenatedVersionRange implements SingleVersionConstraint
         return $this->separator;
     }
 
-    public function to(): Version
+    public function to(): NumericVersion
     {
         return $this->to;
     }
