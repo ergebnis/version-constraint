@@ -265,6 +265,74 @@ final class IntervalsTest extends Framework\TestCase
     }
 
     /**
+     * @dataProvider provideCandidateAndConstraint
+     */
+    public function testIsSubsetOfReturnsSameResultAsComposer(
+        string $candidate,
+        string $constraint
+    ): void {
+        $versionParser = new Semver\VersionParser();
+
+        $expected = Semver\Intervals::isSubsetOf(
+            $versionParser->parseConstraints($candidate),
+            $versionParser->parseConstraints($constraint),
+        );
+
+        $candidateIntervals = Composer\VersionConstraint::fromString($candidate)->intervals();
+        $constraintIntervals = Composer\VersionConstraint::fromString($constraint)->intervals();
+
+        self::assertSame($expected, $candidateIntervals->isSubsetOf($constraintIntervals));
+    }
+
+    /**
+     * @return \Generator<string, array{0: string, 1: string}>
+     */
+    public static function provideCandidateAndConstraint(): iterable
+    {
+        $values = [
+            '*',
+            '1.2.3',
+            '1.2.4',
+            '<2.0',
+            '>=2.0',
+            '^1.0',
+            '^1.2.5',
+            '^2.0',
+            '^1.0 || ^2.0',
+            '~1.2.3',
+            '~1.2',
+            '1.2.*',
+            '1.0 - 2.0',
+            '!=1.5',
+            '>=1.0 <1.5',
+            'dev-main',
+            'dev-main || ^1.0',
+            '!=dev-main',
+            '1.x-dev',
+            '^1.0@beta',
+            '1.0.0-beta',
+            '>=1.0-dev',
+            '>1.0-dev',
+            'v*',
+        ];
+
+        foreach ($values as $candidate) {
+            foreach ($values as $constraint) {
+                $key = \sprintf(
+                    '%s is subset of %s',
+                    $candidate,
+                    $constraint,
+                );
+
+                yield $key => [
+                    $candidate,
+                    $constraint,
+                ];
+            }
+        }
+    }
+
+    /**
      * @return array{numeric: list<array{0: string, 1: string, 2: string, 3: string}>, branches: array{names: list<string>, exclude: bool}}
      */
     private static function composerIntervals(string $value): array

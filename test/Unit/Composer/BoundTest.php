@@ -62,4 +62,57 @@ final class BoundTest extends Framework\TestCase
 
         self::assertEquals($expectedVersion, $bound->version());
     }
+
+    public function testEqualsReturnsFalseWhenOperatorIsDifferent(): void
+    {
+        $version = Composer\NormalizedVersion::fromString(self::faker()->numerify('#.#.#.#'));
+
+        $one = Composer\Bound::create(
+            Composer\BoundOperator::fromString('<'),
+            $version,
+        );
+
+        $two = Composer\Bound::create(
+            Composer\BoundOperator::fromString('>'),
+            $version,
+        );
+
+        self::assertFalse($one->equals($two));
+    }
+
+    public function testEqualsReturnsFalseWhenVersionIsDifferent(): void
+    {
+        $faker = self::faker();
+
+        $operator = Composer\BoundOperator::fromString('<');
+
+        $one = Composer\Bound::create(
+            $operator,
+            Composer\NormalizedVersion::fromString($faker->unique()->numerify('#.#.#.#')),
+        );
+
+        $two = Composer\Bound::create(
+            $operator,
+            Composer\NormalizedVersion::fromString($faker->unique()->numerify('#.#.#.#')),
+        );
+
+        self::assertFalse($one->equals($two));
+    }
+
+    public function testEqualsReturnsTrueWhenOperatorAndVersionAreSame(): void
+    {
+        $version = self::faker()->numerify('#.#.#.#');
+
+        $one = Composer\Bound::create(
+            Composer\BoundOperator::fromString('<'),
+            Composer\NormalizedVersion::fromString($version),
+        );
+
+        $two = Composer\Bound::create(
+            Composer\BoundOperator::fromString('<'),
+            Composer\NormalizedVersion::fromString($version),
+        );
+
+        self::assertTrue($one->equals($two));
+    }
 }

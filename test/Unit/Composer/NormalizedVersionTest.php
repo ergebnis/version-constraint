@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace Ergebnis\VersionConstraint\Test\Unit\Composer;
 
 use Ergebnis\VersionConstraint\Composer;
+use Ergebnis\VersionConstraint\Test;
 use PHPUnit\Framework;
 
 /**
@@ -23,6 +24,8 @@ use PHPUnit\Framework;
  */
 final class NormalizedVersionTest extends Framework\TestCase
 {
+    use Test\Util\Helper;
+
     /**
      * @dataProvider provideValueThatIsEmptyOrContainsWhitespace
      */
@@ -79,6 +82,26 @@ final class NormalizedVersionTest extends Framework\TestCase
                 $value,
             ];
         }
+    }
+
+    public function testEqualsReturnsFalseWhenValueIsDifferent(): void
+    {
+        $faker = self::faker();
+
+        $one = Composer\NormalizedVersion::fromString($faker->unique()->numerify('#.#.#.#'));
+        $two = Composer\NormalizedVersion::fromString($faker->unique()->numerify('#.#.#.#'));
+
+        self::assertFalse($one->equals($two));
+    }
+
+    public function testEqualsReturnsTrueWhenValueIsSame(): void
+    {
+        $value = self::faker()->numerify('#.#.#.#');
+
+        $one = Composer\NormalizedVersion::fromString($value);
+        $two = Composer\NormalizedVersion::fromString($value);
+
+        self::assertTrue($one->equals($two));
     }
 
     /**
