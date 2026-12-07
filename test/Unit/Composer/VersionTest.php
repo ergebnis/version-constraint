@@ -80,4 +80,21 @@ final class VersionTest extends Framework\TestCase
         self::assertSame($value, $version->toString());
         self::assertSame($expected, $version->toNormalizedVersion()->toString());
     }
+
+    public function testWithoutPrefixReturnsVersionWithoutPrefixWhenVersionHasPrefix(): void
+    {
+        $version = Composer\Version::fromString('V4.0');
+
+        $mutated = $version->withoutPrefix();
+
+        self::assertNotSame($version, $mutated);
+        self::assertEquals(Composer\Version::fromString('4.0'), $mutated);
+    }
+
+    public function testWithoutPrefixReturnsSameVersionWhenVersionHasNoPrefix(): void
+    {
+        $version = Composer\Version::fromString('4.0');
+
+        self::assertSame($version, $version->withoutPrefix());
+    }
 }

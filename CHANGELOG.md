@@ -39,6 +39,7 @@ For a full diff see [`dc5f5d1...main`][dc5f5d1...main].
 - Added `intervals()` to every version constraint ([#565]), by [@localheinz]
 - Added `Composer\Constraint` and `Composer\VersionConstraintComparator` ([#568]), by [@localheinz]
 - Added `Composer\Intervals::equals()` and `equals()` methods to `Composer\NumericInterval` and `Composer\NumericIntervals` ([#572]), by [@localheinz]
+- Added `Composer\Version::withoutPrefix()` ([#573]), by [@localheinz]
 
 ### Changed
 
@@ -78,5 +79,6 @@ For a full diff see [`dc5f5d1...main`][dc5f5d1...main].
 [#565]: https://github.com/ergebnis/version-constraint/pull/565
 [#568]: https://github.com/ergebnis/version-constraint/pull/568
 [#572]: https://github.com/ergebnis/version-constraint/pull/572
+[#573]: https://github.com/ergebnis/version-constraint/pull/573
 
 [@localheinz]: https://github.com/localheinz
