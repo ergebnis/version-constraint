@@ -13,7 +13,7 @@ declare(strict_types=1);
 
 namespace Ergebnis\VersionConstraint\Composer;
 
-final class ExactVersionConstraint implements SingleVersionConstraintWithVersion
+final class ExactVersionConstraint implements SingleVersionConstraint
 {
     private const OPERATORS = [
         '',
