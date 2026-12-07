@@ -94,7 +94,7 @@ final class CaretVersionRange implements SingleVersionConstraintWithVersion
      */
     private static function versionOf(string $value): Version
     {
-        if (1 !== \preg_match('{^\^(?P<version>' . Pattern::VERSION . ')$}i', $value, $matches)) {
+        if (1 !== \preg_match('{^\^(?P<version>' . Pattern::NUMERIC_VERSION . ')$}i', $value, $matches)) {
             throw InvalidVersion::notRecognizedByComposer($value);
         }
 

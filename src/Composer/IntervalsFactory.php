@@ -22,11 +22,11 @@ namespace Ergebnis\VersionConstraint\Composer;
 final class IntervalsFactory
 {
     private const ANY = '{^(v)?[xX*](\.[xX*])*$}i';
-    private const CARET = '{^\^' . Pattern::VERSION . '($)}i';
+    private const CARET = '{^\^' . Pattern::NUMERIC_VERSION . '($)}i';
     private const COMPARISON = '{^(<>|!=|>=?|<=?|==?)?\s*(.*)}';
-    private const HYPHEN = '{^(?P<from>' . Pattern::VERSION . ') +- +(?P<to>' . Pattern::VERSION . ')($)}i';
+    private const HYPHEN = '{^(?P<from>' . Pattern::NUMERIC_VERSION . ') +- +(?P<to>' . Pattern::NUMERIC_VERSION . ')($)}i';
     private const MODIFIER_SUFFIX = '/-' . Pattern::MODIFIER . '$/i';
-    private const TILDE = '{^~>?' . Pattern::VERSION . '$}i';
+    private const TILDE = '{^~>?' . Pattern::NUMERIC_VERSION . '$}i';
     private const UNSTABLE = '{-(?:alpha|beta|RC|dev)}';
     private const WILDCARD = '{^v?(\d++)(?:\.(\d++))?(?:\.(\d++))?(?:\.[xX*])++$}';
     private const OPERATOR_SORT_ORDER = [

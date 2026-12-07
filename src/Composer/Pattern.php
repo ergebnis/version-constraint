@@ -24,8 +24,8 @@ final class Pattern
     public const COMMIT_REFERENCE = '{^(?P<constraint>dev-[^,\s@]+?|[^,\s@]+?\.x-dev)#(?P<commitReference>.+)$}i';
     public const INLINE_ALIAS = '{^(?P<aliased>[^,\s]++)(?P<separator> ++as ++)(?P<alias>[^,\s]++)$}';
     public const MODIFIER = '[._-]?(?:(stable|beta|b|RC|alpha|a|patch|pl|p)((?:[.-]?\d+)*+)?)?([.-]?dev)?';
+    public const NUMERIC_VERSION = 'v?(\d++)(?:\.(\d++))?(?:\.(\d++))?(?:\.(\d++))?(?:' . self::MODIFIER . '|\.([xX*][.-]?dev))(?:\+[^\s]+)?';
     public const OR_SEPARATOR = '{\s*\|\|?\s*}';
     public const STABILITIES = 'stable|RC|beta|alpha|dev';
     public const STABILITY_FLAG = '{^(?P<constraint>[^,\s]*?)@(?P<stabilityFlag>' . self::STABILITIES . ')$}i';
-    public const VERSION = 'v?(\d++)(?:\.(\d++))?(?:\.(\d++))?(?:\.(\d++))?(?:' . self::MODIFIER . '|\.([xX*][.-]?dev))(?:\+[^\s]+)?';
 }
