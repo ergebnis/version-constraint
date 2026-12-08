@@ -75,6 +75,19 @@ final class StabilityFlagVersionConstraint implements SingleVersionConstraint
         return $this->stabilityFlag;
     }
 
+    public function withStabilityFlag(StabilityFlag $stabilityFlag): self
+    {
+        return new self(
+            \sprintf(
+                '%s@%s',
+                $this->constraint->toString(),
+                $stabilityFlag->toString(),
+            ),
+            $this->constraint,
+            $stabilityFlag,
+        );
+    }
+
     public function intervals(): Intervals
     {
         if (!$this->intervals instanceof Intervals) {

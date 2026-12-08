@@ -84,4 +84,76 @@ final class StabilityFlagVersionConstraintTest extends Framework\TestCase
         self::assertSame($matches['constraint'], $versionConstraint->constraint()->toString());
         self::assertEquals(Composer\StabilityFlag::fromString($matches['stabilityFlag']), $versionConstraint->stabilityFlag());
     }
+
+    /**
+     * @dataProvider provideValueStabilityFlagAndExpectedValue
+     */
+    public function testWithStabilityFlagReturnsStabilityFlagVersionConstraintWithStabilityFlag(
+        string $value,
+        Composer\StabilityFlag $stabilityFlag,
+        string $expectedValue
+    ): void {
+        $versionConstraint = Composer\StabilityFlagVersionConstraint::fromString($value);
+
+        $mutated = $versionConstraint->withStabilityFlag($stabilityFlag);
+
+        self::assertNotSame($versionConstraint, $mutated);
+        self::assertEquals(Composer\StabilityFlagVersionConstraint::fromString($expectedValue), $mutated);
+    }
+
+    /**
+     * @dataProvider provideValueStabilityFlagAndExpectedValue
+     */
+    public function testWithStabilityFlagReturnsStabilityFlagVersionConstraintWithEqualIntervals(
+        string $value,
+        Composer\StabilityFlag $stabilityFlag
+    ): void {
+        $versionConstraint = Composer\StabilityFlagVersionConstraint::fromString($value);
+
+        $mutated = $versionConstraint->withStabilityFlag($stabilityFlag);
+
+        self::assertTrue($mutated->intervals()->equals($versionConstraint->intervals()));
+    }
+
+    /**
+     * @return \Generator<string, array{0: string, 1: Composer\StabilityFlag, 2: string}>
+     */
+    public static function provideValueStabilityFlagAndExpectedValue(): iterable
+    {
+        $values = [
+            'caret-version-range' => [
+                '^1.0@beta',
+                Composer\StabilityFlag::fromString('dev'),
+                '^1.0@dev',
+            ],
+            'caret-version-range-with-same-stability-flag' => [
+                '^1.0@dev',
+                Composer\StabilityFlag::fromString('dev'),
+                '^1.0@dev',
+            ],
+            'commit-reference-version-constraint' => [
+                'dev-main#a1b2c3d@dev',
+                Composer\StabilityFlag::fromString('RC'),
+                'dev-main#a1b2c3d@RC',
+            ],
+            'implied-any-version-constraint' => [
+                '@dev',
+                Composer\StabilityFlag::fromString('stable'),
+                '@stable',
+            ],
+            'upper-case-stability-flag' => [
+                '~1.2@Beta',
+                Composer\StabilityFlag::fromString('ALPHA'),
+                '~1.2@ALPHA',
+            ],
+        ];
+
+        foreach ($values as $key => [$value, $stabilityFlag, $expectedValue]) {
+            yield $key => [
+                $value,
+                $stabilityFlag,
+                $expectedValue,
+            ];
+        }
+    }
 }
