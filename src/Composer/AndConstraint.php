@@ -131,6 +131,15 @@ final class AndConstraint implements VersionConstraint
         return $this->intervals;
     }
 
+    public function mostSpecificVersionConstraint(): VersionConstraint
+    {
+        if (1 !== \count($this->singleVersionConstraints)) {
+            return $this;
+        }
+
+        return $this->singleVersionConstraints[0];
+    }
+
     public function withSeparator(AndSeparator $separator): self
     {
         $separators = \array_fill(

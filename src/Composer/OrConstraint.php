@@ -127,6 +127,15 @@ final class OrConstraint implements VersionConstraint
         return $this->intervals;
     }
 
+    public function mostSpecificVersionConstraint(): VersionConstraint
+    {
+        if (1 !== \count($this->andConstraints)) {
+            return $this;
+        }
+
+        return $this->andConstraints[0]->mostSpecificVersionConstraint();
+    }
+
     public function withSeparator(OrSeparator $separator): self
     {
         $separators = \array_fill(

@@ -218,11 +218,9 @@ final class VersionConstraintComparatorTest extends Framework\TestCase
 
     public function testCompareSortsAndConstraintsOfOrConstraint(): void
     {
-        $parser = new Composer\RegularExpressionVersionConstraintParser();
-
         $comparator = new Composer\VersionConstraintComparator();
 
-        $andConstraints = $parser->parse('dev-main || ^5.0 || <2.0 || ^4.0 || 1.0.0-beta')->andConstraints();
+        $andConstraints = Composer\OrConstraint::fromString('dev-main || ^5.0 || <2.0 || ^4.0 || 1.0.0-beta')->andConstraints();
 
         \usort($andConstraints, [
             $comparator,

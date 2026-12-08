@@ -50,6 +50,7 @@ For a full diff see [`dc5f5d1...main`][dc5f5d1...main].
 - Added `Composer\NumericVersion` ([#591]), by [@localheinz]
 - Added `Composer\NumericVersion::withoutPrefix()` ([#595]), by [@localheinz]
 - Added `Composer\AnyVersionConstraint::withAsterisks()` ([#599]), by [@localheinz]
+- Added `Composer\AndConstraint::mostSpecificVersionConstraint()` and `Composer\OrConstraint::mostSpecificVersionConstraint()` ([#600]), by [@localheinz]
 
 ### Changed
 
@@ -100,5 +101,6 @@ For a full diff see [`dc5f5d1...main`][dc5f5d1...main].
 [#591]: https://github.com/ergebnis/version-constraint/pull/591
 [#595]: https://github.com/ergebnis/version-constraint/pull/595
 [#599]: https://github.com/ergebnis/version-constraint/pull/599
+[#600]: https://github.com/ergebnis/version-constraint/pull/600
 
 [@localheinz]: https://github.com/localheinz

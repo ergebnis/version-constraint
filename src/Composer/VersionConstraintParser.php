@@ -18,5 +18,5 @@ interface VersionConstraintParser
     /**
      * @throws InvalidVersionConstraint
      */
-    public function parse(string $value): OrConstraint;
+    public function parse(string $value): VersionConstraint;
 }
