@@ -131,6 +131,7 @@ Every object is immutable. The following methods return a new object, and everyt
 | `Composer\WildcardVersionRange::withAsterisks()` | `'4.x'` becomes `'4.*'` | always |
 | `Composer\TildeVersionRange::toCaretVersionRange()` | `'~4.1'` becomes `'^4.1'` | when the version has no patch part, and no minor part with a major part of `0` |
 | `Composer\WildcardVersionRange::toTildeVersionRange()` | `'4.1.*'` becomes `'~4.1.0'` | always |
+| `Composer\StabilityFlagVersionConstraint::withStabilityFlag()` | `'^4.0@beta'` becomes `'^4.0@dev'` | always, since Composer applies a stability flag to the package, not to the versions |
 
 `Composer\OrConstraint::withSeparator()` takes a `Composer\OrSeparator`, and `Composer\AndConstraint::withSeparator()` takes a `Composer\AndSeparator`. `Composer\OrConstraint::withAndConstraints()` and `Composer\AndConstraint::withSingleVersionConstraints()` throw when called without arguments, or when the printed result would parse into a different number of operands.
 
