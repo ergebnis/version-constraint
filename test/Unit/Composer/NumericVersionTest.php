@@ -75,4 +75,13 @@ final class NumericVersionTest extends Framework\TestCase
 
         self::assertSame($numericVersion, $numericVersion->withoutPrefix());
     }
+
+    public function testWithoutPrefixReturnsNumericVersionWithEqualNormalizedVersion(): void
+    {
+        $numericVersion = Composer\NumericVersion::fromString('v4.0');
+
+        $mutated = $numericVersion->withoutPrefix();
+
+        self::assertTrue($mutated->toVersion()->toNormalizedVersion()->equals($numericVersion->toVersion()->toNormalizedVersion()));
+    }
 }

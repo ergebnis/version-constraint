@@ -119,19 +119,33 @@ foreach ($orConstraint->andConstraints() as $andConstraint) {
 
 Every object is immutable. The following methods return a new object, and everything they do not change prints as written:
 
-| Method | Example |
-| --- | --- |
-| `Composer\OrConstraint::withAndConstraints()`, `Composer\AndConstraint::withSingleVersionConstraints()` | keep the separators by position, and use `' \|\| '` or `' '` for new positions |
-| `Composer\OrConstraint::withSeparator()`, `Composer\AndConstraint::withSeparator()` | use one separator at every position, `'>=4.0,<4.5\|^5.0'` becomes `'>=4.0 <4.5 \|\| ^5.0'` |
-| `Composer\NumericVersion::withoutPrefix()`, `Composer\Version::withoutPrefix()` | `'v4.0'` becomes `'4.0'` |
-| `Composer\CaretVersionRange::withVersion()`, `Composer\TildeVersionRange::withVersion()` | `'^v4.0'` becomes `'^4.0'` |
-| `withVersion()` on `Composer\ExactVersionConstraint`, `Composer\GreaterThanOrEqualVersionRange`, `Composer\GreaterThanVersionRange`, `Composer\LessThanOrEqualVersionRange`, `Composer\LessThanVersionRange`, `Composer\NotEqualVersionConstraint`, and `Composer\WildcardVersionRange` | `'>=v4.0'` becomes `'>=4.0'` |
-| `Composer\HyphenatedVersionRange::withFrom()`, `withTo()` | `'v1.0 - v2.0'` becomes `'1.0 - 2.0'` |
-| `Composer\AnyVersionConstraint::withAsterisks()` | `'x'` becomes `'*'` |
-| `Composer\WildcardVersionRange::withAsterisks()` | `'4.x'` becomes `'4.*'` |
-| `Composer\WildcardVersionRange::toTildeVersionRange()` | `'4.1.*'` becomes `'~4.1.0'` |
+| Method | Example | Covers the same versions |
+| --- | --- | --- |
+| `Composer\OrConstraint::withAndConstraints()`, `Composer\AndConstraint::withSingleVersionConstraints()` | keep the separators by position, and use `' \|\| '` or `' '` for new positions | when the new parts cover the same versions |
+| `Composer\OrConstraint::withSeparator()`, `Composer\AndConstraint::withSeparator()` | use one separator at every position, `'>=4.0,<4.5\|^5.0'` becomes `'>=4.0 <4.5 \|\| ^5.0'` | always |
+| `Composer\NumericVersion::withoutPrefix()`, `Composer\Version::withoutPrefix()` | `'v4.0'` becomes `'4.0'` | always |
+| `Composer\CaretVersionRange::withVersion()`, `Composer\TildeVersionRange::withVersion()` | `'^v4.0'` becomes `'^4.0'` | when the new version differs only in its `v` prefix |
+| `withVersion()` on `Composer\ExactVersionConstraint`, `Composer\GreaterThanOrEqualVersionRange`, `Composer\GreaterThanVersionRange`, `Composer\LessThanOrEqualVersionRange`, `Composer\LessThanVersionRange`, `Composer\NotEqualVersionConstraint`, and `Composer\WildcardVersionRange` | `'>=v4.0'` becomes `'>=4.0'` | when the new version differs only in its `v` prefix |
+| `Composer\HyphenatedVersionRange::withFrom()`, `withTo()` | `'v1.0 - v2.0'` becomes `'1.0 - 2.0'` | when the new version differs only in its `v` prefix |
+| `Composer\AnyVersionConstraint::withAsterisks()` | `'x'` becomes `'*'` | always |
+| `Composer\WildcardVersionRange::withAsterisks()` | `'4.x'` becomes `'4.*'` | always |
+| `Composer\WildcardVersionRange::toTildeVersionRange()` | `'4.1.*'` becomes `'~4.1.0'` | always |
 
 `Composer\OrConstraint::withSeparator()` takes a `Composer\OrSeparator`, and `Composer\AndConstraint::withSeparator()` takes a `Composer\AndSeparator`. `Composer\OrConstraint::withAndConstraints()` and `Composer\AndConstraint::withSingleVersionConstraints()` throw when called without arguments, or when the printed result would parse into a different number of operands.
+
+In every other case, compare the intervals to find out whether a changed version constraint covers the same versions as the original. For example, `'~4.1'` and `'~4.1.0'` have versions that normalize to the same version, but cover different versions:
+
+```php
+<?php
+
+use Ergebnis\VersionConstraint;
+
+$versionConstraint = VersionConstraint\Composer\TildeVersionRange::fromString('~4.1');
+
+$changed = $versionConstraint->withVersion(VersionConstraint\Composer\NumericVersion::fromString('4.1.0'));
+
+var_dump($changed->intervals()->equals($versionConstraint->intervals())); // false
+```
 
 #### Subset check and ordering
 

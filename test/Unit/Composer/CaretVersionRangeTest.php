@@ -135,4 +135,26 @@ final class CaretVersionRangeTest extends Framework\TestCase
         self::assertNotSame($versionConstraint, $mutated);
         self::assertEquals(Composer\CaretVersionRange::fromString("^1-beta\n"), $mutated);
     }
+
+    public function testWithVersionReturnsCaretVersionRangeWithDifferentIntervalsWhenNumericVersionIsDifferent(): void
+    {
+        $versionConstraint = Composer\CaretVersionRange::fromString('^4.1');
+
+        $numericVersion = Composer\NumericVersion::fromString('5.1');
+
+        $mutated = $versionConstraint->withVersion($numericVersion);
+
+        self::assertFalse($mutated->intervals()->equals($versionConstraint->intervals()));
+    }
+
+    public function testWithVersionReturnsCaretVersionRangeWithEqualIntervalsWhenNumericVersionIsEquivalent(): void
+    {
+        $versionConstraint = Composer\CaretVersionRange::fromString('^v4.1');
+
+        $numericVersion = Composer\NumericVersion::fromString('4.1');
+
+        $mutated = $versionConstraint->withVersion($numericVersion);
+
+        self::assertTrue($mutated->intervals()->equals($versionConstraint->intervals()));
+    }
 }

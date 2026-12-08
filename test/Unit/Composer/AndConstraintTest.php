@@ -145,6 +145,17 @@ final class AndConstraintTest extends Framework\TestCase
         self::assertEquals(Composer\AndConstraint::fromString('^4.0'), $mutated);
     }
 
+    public function testWithSeparatorReturnsAndConstraintWithEqualIntervals(): void
+    {
+        $andConstraint = Composer\AndConstraint::fromString('>=4.0, <5.0 !=4.5');
+
+        $separator = Composer\AndSeparator::fromString(' ');
+
+        $mutated = $andConstraint->withSeparator($separator);
+
+        self::assertTrue($mutated->intervals()->equals($andConstraint->intervals()));
+    }
+
     public function testWithSingleVersionConstraintsThrowsInvalidAndConstraintWhenSingleVersionConstraintsAreMissing(): void
     {
         $andConstraint = Composer\AndConstraint::fromString('^2.0');
@@ -200,5 +211,26 @@ final class AndConstraintTest extends Framework\TestCase
 
         self::assertNotSame($andConstraint, $mutated);
         self::assertEquals(Composer\AndConstraint::fromString('>=1.0,<2.0 !=1.5'), $mutated);
+    }
+
+    public function testWithSingleVersionConstraintsReturnsAndConstraintWithDifferentIntervalsWhenSingleVersionConstraintsCoverDifferentVersions(): void
+    {
+        $andConstraint = Composer\AndConstraint::fromString('>=1.0 <2.0');
+
+        $mutated = $andConstraint->withSingleVersionConstraints(Composer\GreaterThanOrEqualVersionRange::fromString('>=1.0'));
+
+        self::assertFalse($mutated->intervals()->equals($andConstraint->intervals()));
+    }
+
+    public function testWithSingleVersionConstraintsReturnsAndConstraintWithEqualIntervalsWhenSingleVersionConstraintsCoverSameVersions(): void
+    {
+        $andConstraint = Composer\AndConstraint::fromString('>=1.0 <2.0');
+
+        $mutated = $andConstraint->withSingleVersionConstraints(
+            Composer\LessThanVersionRange::fromString('<2.0'),
+            Composer\GreaterThanOrEqualVersionRange::fromString('>=1.0'),
+        );
+
+        self::assertTrue($mutated->intervals()->equals($andConstraint->intervals()));
     }
 }
