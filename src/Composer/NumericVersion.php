@@ -49,4 +49,15 @@ final class NumericVersion
     {
         return $this->version;
     }
+
+    public function withoutPrefix(): self
+    {
+        $version = $this->version->withoutPrefix();
+
+        if ($version === $this->version) {
+            return $this;
+        }
+
+        return new self($version);
+    }
 }
