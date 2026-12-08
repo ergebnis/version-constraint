@@ -53,6 +53,7 @@ For a full diff see [`dc5f5d1...main`][dc5f5d1...main].
 - Added `Composer\AndConstraint::mostSpecificVersionConstraint()` and `Composer\OrConstraint::mostSpecificVersionConstraint()` ([#600]), by [@localheinz]
 - Added `Composer\TildeVersionRange::toCaretVersionRange()` ([#601]), by [@localheinz]
 - Added `Composer\StabilityFlagVersionConstraint::withStabilityFlag()` ([#602]), by [@localheinz]
+- Added `Composer\StabilityFlagVersionConstraint::withConstraint()` ([#605]), by [@localheinz]
 
 ### Changed
 
@@ -106,5 +107,6 @@ For a full diff see [`dc5f5d1...main`][dc5f5d1...main].
 [#600]: https://github.com/ergebnis/version-constraint/pull/600
 [#601]: https://github.com/ergebnis/version-constraint/pull/601
 [#602]: https://github.com/ergebnis/version-constraint/pull/602
+[#605]: https://github.com/ergebnis/version-constraint/pull/605
 
 [@localheinz]: https://github.com/localheinz

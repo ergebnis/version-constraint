@@ -86,6 +86,148 @@ final class StabilityFlagVersionConstraintTest extends Framework\TestCase
     }
 
     /**
+     * @dataProvider provideValueAndConstraintNotRecognizedByComposer
+     */
+    public function testWithConstraintThrowsInvalidStabilityFlagVersionConstraintWhenResultIsNotRecognizedByComposer(
+        string $value,
+        Composer\SingleVersionConstraint $constraint
+    ): void {
+        $stabilityFlagVersionConstraint = Composer\StabilityFlagVersionConstraint::fromString($value);
+
+        $this->expectException(Composer\InvalidStabilityFlagVersionConstraint::class);
+
+        $stabilityFlagVersionConstraint->withConstraint($constraint);
+    }
+
+    /**
+     * @return \Generator<string, array{0: string, 1: Composer\SingleVersionConstraint}>
+     */
+    public static function provideValueAndConstraintNotRecognizedByComposer(): iterable
+    {
+        $values = [
+            'greater-than-or-equal-version-range-with-space' => [
+                '^1.0@dev',
+                Composer\GreaterThanOrEqualVersionRange::fromString('>= 1.0'),
+            ],
+            'hyphenated-version-range' => [
+                '^1.0@dev',
+                Composer\HyphenatedVersionRange::fromString('1.0 - 2.0'),
+            ],
+            'inline-alias-version-constraint' => [
+                '^1.0@dev',
+                Composer\InlineAliasVersionConstraint::fromString('dev-main as 1.0.x-dev'),
+            ],
+            'stability-flag-version-constraint' => [
+                '^1.0@dev',
+                Composer\StabilityFlagVersionConstraint::fromString('^2.0@beta'),
+            ],
+        ];
+
+        foreach ($values as $key => [$value, $constraint]) {
+            yield $key => [
+                $value,
+                $constraint,
+            ];
+        }
+    }
+
+    /**
+     * @dataProvider provideValueConstraintAndExpectedValueWithDifferentIntervals
+     */
+    public function testWithConstraintReturnsStabilityFlagVersionConstraintWithDifferentIntervals(
+        string $value,
+        Composer\SingleVersionConstraint $constraint,
+        string $expectedValue
+    ): void {
+        $stabilityFlagVersionConstraint = Composer\StabilityFlagVersionConstraint::fromString($value);
+
+        $mutated = $stabilityFlagVersionConstraint->withConstraint($constraint);
+
+        self::assertEquals(Composer\StabilityFlagVersionConstraint::fromString($expectedValue), $mutated);
+        self::assertFalse($mutated->intervals()->equals($stabilityFlagVersionConstraint->intervals()));
+    }
+
+    /**
+     * @return \Generator<string, array{0: string, 1: Composer\SingleVersionConstraint, 2: string}>
+     */
+    public static function provideValueConstraintAndExpectedValueWithDifferentIntervals(): iterable
+    {
+        $values = [
+            'caret-version-range-to-caret-version-range' => [
+                '^1.0@beta',
+                Composer\CaretVersionRange::fromString('^2.0'),
+                '^2.0@beta',
+            ],
+            'caret-version-range-to-implied-any-version-constraint' => [
+                '^1.0@dev',
+                Composer\AnyVersionConstraint::implied(),
+                '@dev',
+            ],
+            'implied-any-version-constraint-to-commit-reference-version-constraint' => [
+                '@dev',
+                Composer\CommitReferenceVersionConstraint::fromString('dev-main#abc123'),
+                'dev-main#abc123@dev',
+            ],
+        ];
+
+        foreach ($values as $key => [$value, $constraint, $expectedValue]) {
+            yield $key => [
+                $value,
+                $constraint,
+                $expectedValue,
+            ];
+        }
+    }
+
+    /**
+     * @dataProvider provideValueConstraintAndExpectedValueWithEqualIntervals
+     */
+    public function testWithConstraintReturnsStabilityFlagVersionConstraintWithEqualIntervals(
+        string $value,
+        Composer\SingleVersionConstraint $constraint,
+        string $expectedValue
+    ): void {
+        $stabilityFlagVersionConstraint = Composer\StabilityFlagVersionConstraint::fromString($value);
+
+        $mutated = $stabilityFlagVersionConstraint->withConstraint($constraint);
+
+        self::assertEquals(Composer\StabilityFlagVersionConstraint::fromString($expectedValue), $mutated);
+        self::assertTrue($mutated->intervals()->equals($stabilityFlagVersionConstraint->intervals()));
+    }
+
+    /**
+     * @return \Generator<string, array{0: string, 1: Composer\SingleVersionConstraint, 2: string}>
+     */
+    public static function provideValueConstraintAndExpectedValueWithEqualIntervals(): iterable
+    {
+        $values = [
+            'caret-version-range-to-caret-version-range-with-patch' => [
+                '^1.0@beta',
+                Composer\CaretVersionRange::fromString('^1.0.0'),
+                '^1.0.0@beta',
+            ],
+            'caret-version-range-to-tilde-version-range' => [
+                '^1.0@dev',
+                Composer\TildeVersionRange::fromString('~1.0'),
+                '~1.0@dev',
+            ],
+            'implied-any-version-constraint-to-any-version-constraint' => [
+                '@dev',
+                Composer\AnyVersionConstraint::fromString('*'),
+                '*@dev',
+            ],
+        ];
+
+        foreach ($values as $key => [$value, $constraint, $expectedValue]) {
+            yield $key => [
+                $value,
+                $constraint,
+                $expectedValue,
+            ];
+        }
+    }
+
+    /**
      * @dataProvider provideValueStabilityFlagAndExpectedValue
      */
     public function testWithStabilityFlagReturnsStabilityFlagVersionConstraintWithStabilityFlag(
