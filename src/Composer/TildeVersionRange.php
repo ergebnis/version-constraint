@@ -63,6 +63,14 @@ final class TildeVersionRange implements SingleVersionConstraint
         return $this->intervals;
     }
 
+    public function toCaretVersionRange(): CaretVersionRange
+    {
+        return CaretVersionRange::fromString(\sprintf(
+            '^%s',
+            $this->version->toString(),
+        ));
+    }
+
     /**
      * @throws InvalidTildeVersionRange
      */
