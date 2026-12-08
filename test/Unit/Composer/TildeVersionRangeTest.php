@@ -19,6 +19,7 @@ use PHPUnit\Framework;
 /**
  * @covers \Ergebnis\VersionConstraint\Composer\TildeVersionRange
  *
+ * @uses \Ergebnis\VersionConstraint\Composer\CaretVersionRange
  * @uses \Ergebnis\VersionConstraint\Composer\InvalidTildeVersionRange
  * @uses \Ergebnis\VersionConstraint\Composer\NumericVersion
  * @uses \Ergebnis\VersionConstraint\Composer\Version
@@ -156,5 +157,91 @@ final class TildeVersionRangeTest extends Framework\TestCase
         $mutated = $versionConstraint->withVersion($numericVersion);
 
         self::assertTrue($mutated->intervals()->equals($versionConstraint->intervals()));
+    }
+
+    /**
+     * @dataProvider provideTildeVersionRangeAndCaretVersionRangeWithDifferentIntervals
+     */
+    public function testToCaretVersionRangeReturnsCaretVersionRangeWithDifferentIntervals(
+        string $value,
+        string $expectedValue
+    ): void {
+        $tildeVersionRange = Composer\TildeVersionRange::fromString($value);
+
+        $caretVersionRange = $tildeVersionRange->toCaretVersionRange();
+
+        self::assertSame($expectedValue, $caretVersionRange->toString());
+        self::assertFalse($caretVersionRange->intervals()->equals($tildeVersionRange->intervals()));
+    }
+
+    /**
+     * @return \Generator<string, array{0: string, 1: string}>
+     */
+    public static function provideTildeVersionRangeAndCaretVersionRangeWithDifferentIntervals(): iterable
+    {
+        $values = [
+            'major-minor-patch' => [
+                '~1.2.3',
+                '^1.2.3',
+            ],
+            'major-minor-zero-patch' => [
+                '~1.2.0',
+                '^1.2.0',
+            ],
+            'zero-major-minor' => [
+                '~0.1',
+                '^0.1',
+            ],
+        ];
+
+        foreach ($values as $key => [$tildeVersionRange, $caretVersionRange]) {
+            yield $key => [
+                $tildeVersionRange,
+                $caretVersionRange,
+            ];
+        }
+    }
+
+    /**
+     * @dataProvider provideTildeVersionRangeAndCaretVersionRangeWithEqualIntervals
+     */
+    public function testToCaretVersionRangeReturnsCaretVersionRangeWithEqualIntervals(
+        string $value,
+        string $expectedValue
+    ): void {
+        $tildeVersionRange = Composer\TildeVersionRange::fromString($value);
+
+        $caretVersionRange = $tildeVersionRange->toCaretVersionRange();
+
+        self::assertSame($expectedValue, $caretVersionRange->toString());
+        self::assertTrue($caretVersionRange->intervals()->equals($tildeVersionRange->intervals()));
+    }
+
+    /**
+     * @return \Generator<string, array{0: string, 1: string}>
+     */
+    public static function provideTildeVersionRangeAndCaretVersionRangeWithEqualIntervals(): iterable
+    {
+        $values = [
+            'major' => [
+                '~1',
+                '^1',
+            ],
+            'major-minor' => [
+                '~1.2',
+                '^1.2',
+            ],
+            'zero-major' => [
+                '~0',
+                '^0',
+            ],
+        ];
+
+        foreach ($values as $key => [$tildeVersionRange, $caretVersionRange]) {
+            yield $key => [
+                $tildeVersionRange,
+                $caretVersionRange,
+            ];
+        }
     }
 }
