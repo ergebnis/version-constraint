@@ -50,6 +50,65 @@ final class NumericVersion
         return $this->version;
     }
 
+    public function withPrecision(NumericVersionPrecision $numericVersionPrecision): self
+    {
+        $value = $this->version->toString();
+
+        $prefixLength = \strspn(
+            $value,
+            'vV',
+        );
+
+        $numbers = \rtrim(
+            \substr(
+                $value,
+                $prefixLength,
+                \strspn(
+                    $value,
+                    '.0123456789',
+                    $prefixLength,
+                ),
+            ),
+            '.',
+        );
+
+        $parts = \explode(
+            '.',
+            $numbers,
+        );
+
+        if (\count($parts) === $numericVersionPrecision->toInt()) {
+            return $this;
+        }
+
+        $parts = \array_slice(
+            \array_pad(
+                $parts,
+                $numericVersionPrecision->toInt(),
+                '0',
+            ),
+            0,
+            $numericVersionPrecision->toInt(),
+        );
+
+        return new self(Version::fromString(\sprintf(
+            '%s%s%s',
+            \substr(
+                $value,
+                0,
+                $prefixLength,
+            ),
+            \implode(
+                '.',
+                $parts,
+            ),
+            \substr(
+                $value,
+                $prefixLength + \strlen($numbers),
+            ),
+        )));
+    }
+
     public function withoutPrefix(): self
     {
         $version = $this->version->withoutPrefix();

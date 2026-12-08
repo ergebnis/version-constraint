@@ -21,6 +21,7 @@ use PHPUnit\Framework;
  *
  * @uses \Ergebnis\VersionConstraint\Composer\InvalidCaretVersionRange
  * @uses \Ergebnis\VersionConstraint\Composer\NumericVersion
+ * @uses \Ergebnis\VersionConstraint\Composer\NumericVersionPrecision
  * @uses \Ergebnis\VersionConstraint\Composer\Version
  */
 final class CaretVersionRangeTest extends Framework\TestCase
@@ -156,5 +157,101 @@ final class CaretVersionRangeTest extends Framework\TestCase
         $mutated = $versionConstraint->withVersion($numericVersion);
 
         self::assertTrue($mutated->intervals()->equals($versionConstraint->intervals()));
+    }
+
+    /**
+     * @dataProvider provideValueNumericVersionPrecisionAndExpectedValueWithDifferentIntervals
+     */
+    public function testWithVersionReturnsCaretVersionRangeWithDifferentIntervalsWhenNumericVersionHasDifferentPrecision(
+        string $value,
+        Composer\NumericVersionPrecision $numericVersionPrecision,
+        string $expectedValue
+    ): void {
+        $caretVersionRange = Composer\CaretVersionRange::fromString($value);
+
+        $mutated = $caretVersionRange->withVersion($caretVersionRange->version()->withPrecision($numericVersionPrecision));
+
+        self::assertSame($expectedValue, $mutated->toString());
+        self::assertFalse($mutated->intervals()->equals($caretVersionRange->intervals()));
+    }
+
+    /**
+     * @return \Generator<string, array{0: string, 1: Composer\NumericVersionPrecision, 2: string}>
+     */
+    public static function provideValueNumericVersionPrecisionAndExpectedValueWithDifferentIntervals(): iterable
+    {
+        $values = [
+            'major-minor-patch-to-minor' => [
+                '^1.2.3',
+                Composer\NumericVersionPrecision::minor(),
+                '^1.2',
+            ],
+            'major-minor-to-major' => [
+                '^1.2',
+                Composer\NumericVersionPrecision::major(),
+                '^1',
+            ],
+            'zero-major-zero-minor-patch-to-minor' => [
+                '^0.0.1',
+                Composer\NumericVersionPrecision::minor(),
+                '^0.0',
+            ],
+        ];
+
+        foreach ($values as $key => [$value, $numericVersionPrecision, $expectedValue]) {
+            yield $key => [
+                $value,
+                $numericVersionPrecision,
+                $expectedValue,
+            ];
+        }
+    }
+
+    /**
+     * @dataProvider provideValueNumericVersionPrecisionAndExpectedValueWithEqualIntervals
+     */
+    public function testWithVersionReturnsCaretVersionRangeWithEqualIntervalsWhenNumericVersionHasDifferentPrecision(
+        string $value,
+        Composer\NumericVersionPrecision $numericVersionPrecision,
+        string $expectedValue
+    ): void {
+        $caretVersionRange = Composer\CaretVersionRange::fromString($value);
+
+        $mutated = $caretVersionRange->withVersion($caretVersionRange->version()->withPrecision($numericVersionPrecision));
+
+        self::assertSame($expectedValue, $mutated->toString());
+        self::assertTrue($mutated->intervals()->equals($caretVersionRange->intervals()));
+    }
+
+    /**
+     * @return \Generator<string, array{0: string, 1: Composer\NumericVersionPrecision, 2: string}>
+     */
+    public static function provideValueNumericVersionPrecisionAndExpectedValueWithEqualIntervals(): iterable
+    {
+        $values = [
+            'major-minor-zero-patch-to-minor' => [
+                '^1.2.0',
+                Composer\NumericVersionPrecision::minor(),
+                '^1.2',
+            ],
+            'major-to-patch' => [
+                '^1',
+                Composer\NumericVersionPrecision::patch(),
+                '^1.0.0',
+            ],
+            'major-zero-minor-zero-patch-to-major' => [
+                '^1.0.0',
+                Composer\NumericVersionPrecision::major(),
+                '^1',
+            ],
+        ];
+
+        foreach ($values as $key => [$value, $numericVersionPrecision, $expectedValue]) {
+            yield $key => [
+                $value,
+                $numericVersionPrecision,
+                $expectedValue,
+            ];
+        }
     }
 }
