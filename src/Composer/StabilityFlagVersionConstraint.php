@@ -75,6 +75,28 @@ final class StabilityFlagVersionConstraint implements SingleVersionConstraint
         return $this->stabilityFlag;
     }
 
+    /**
+     * @throws InvalidStabilityFlagVersionConstraint
+     */
+    public function withConstraint(SingleVersionConstraint $constraint): self
+    {
+        $value = \sprintf(
+            '%s@%s',
+            $constraint->toString(),
+            $this->stabilityFlag->toString(),
+        );
+
+        if (1 === \preg_match('{[,\s@]}', $constraint->toString())) {
+            throw InvalidStabilityFlagVersionConstraint::notRecognizedByComposer($value);
+        }
+
+        return new self(
+            $value,
+            $constraint,
+            $this->stabilityFlag,
+        );
+    }
+
     public function withStabilityFlag(StabilityFlag $stabilityFlag): self
     {
         return new self(
