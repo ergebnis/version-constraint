@@ -143,15 +143,15 @@ final class WildcardVersionRangeTest extends Framework\TestCase
      * @dataProvider provideWildcardVersionRangeAndTildeVersionRange
      */
     public function testToTildeVersionRangeReturnsTildeVersionRangeWithEqualIntervals(
-        string $wildcardVersionRange,
-        string $tildeVersionRange
+        string $value,
+        string $expectedValue
     ): void {
-        $versionConstraint = Composer\WildcardVersionRange::fromString($wildcardVersionRange);
+        $wildcardVersionRange = Composer\WildcardVersionRange::fromString($value);
 
-        $changed = $versionConstraint->toTildeVersionRange();
+        $tildeVersionRange = $wildcardVersionRange->toTildeVersionRange();
 
-        self::assertSame($tildeVersionRange, $changed->toString());
-        self::assertTrue($changed->intervals()->equals($versionConstraint->intervals()));
+        self::assertSame($expectedValue, $tildeVersionRange->toString());
+        self::assertTrue($tildeVersionRange->intervals()->equals($wildcardVersionRange->intervals()));
     }
 
     /**
