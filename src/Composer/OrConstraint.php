@@ -13,7 +13,7 @@ declare(strict_types=1);
 
 namespace Ergebnis\VersionConstraint\Composer;
 
-final class OrConstraint implements Constraint
+final class OrConstraint implements VersionConstraint
 {
     private ?Intervals $intervals = null;
 

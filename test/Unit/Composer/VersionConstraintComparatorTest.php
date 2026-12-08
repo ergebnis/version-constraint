@@ -56,8 +56,8 @@ final class VersionConstraintComparatorTest extends Framework\TestCase
      * @dataProvider provideSmallerAndGreater
      */
     public function testCompareReturnsMinusOneWhenFirstIsSmallerThanSecond(
-        Composer\OrConstraint $smallerVersionConstraint,
-        Composer\OrConstraint $greaterVersionConstraint
+        Composer\VersionConstraint $smallerVersionConstraint,
+        Composer\VersionConstraint $greaterVersionConstraint
     ): void {
         $comparator = new Composer\VersionConstraintComparator();
 
@@ -73,8 +73,8 @@ final class VersionConstraintComparatorTest extends Framework\TestCase
      * @dataProvider provideSmallerAndGreater
      */
     public function testCompareReturnsOneWhenFirstIsGreaterThanSecond(
-        Composer\OrConstraint $smallerVersionConstraint,
-        Composer\OrConstraint $greaterVersionConstraint
+        Composer\VersionConstraint $smallerVersionConstraint,
+        Composer\VersionConstraint $greaterVersionConstraint
     ): void {
         $comparator = new Composer\VersionConstraintComparator();
 
@@ -87,7 +87,7 @@ final class VersionConstraintComparatorTest extends Framework\TestCase
     }
 
     /**
-     * @return \Generator<string, array{0: Composer\OrConstraint, 1: Composer\OrConstraint}>
+     * @return \Generator<string, array{0: Composer\VersionConstraint, 1: Composer\VersionConstraint}>
      */
     public static function provideSmallerAndGreater(): iterable
     {
@@ -144,8 +144,8 @@ final class VersionConstraintComparatorTest extends Framework\TestCase
      * @dataProvider provideOneAndTwo
      */
     public function testCompareIsAntisymmetric(
-        Composer\OrConstraint $versionConstraintOne,
-        Composer\OrConstraint $versionConstraintTwo
+        Composer\VersionConstraint $versionConstraintOne,
+        Composer\VersionConstraint $versionConstraintTwo
     ): void {
         $comparator = new Composer\VersionConstraintComparator();
 
@@ -163,7 +163,7 @@ final class VersionConstraintComparatorTest extends Framework\TestCase
     }
 
     /**
-     * @return \Generator<string, array{0: Composer\OrConstraint, 1: Composer\OrConstraint}>
+     * @return \Generator<string, array{0: Composer\VersionConstraint, 1: Composer\VersionConstraint}>
      */
     public static function provideOneAndTwo(): iterable
     {
