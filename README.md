@@ -50,6 +50,52 @@ echo $version->toNormalizedVersion()->toString(); // 1.2.0.0-beta1
 
 `Composer\Version::fromString()` accepts every version that [`composer/semver`](https://github.com/composer/semver) normalizes and that can appear in a version constraint, as well as branch names with a `-dev` suffix such as `main-dev`, which [`composer/semver`](https://github.com/composer/semver) reads as `dev-main` in version constraints, and throws a `Composer\InvalidVersion` for every other value. Surrounding whitespace, inline aliases (`1.0 as 1.0`), stability flags (`1.0@beta`), and `|`, `,` or whitespace where Composer splits a version constraint (`dev-a ^1.0`) are not part of a version.
 
+##### Tell the kind of a `Composer\Version`
+
+```php
+<?php
+
+declare(strict_types=1);
+
+use Ergebnis\VersionConstraint;
+
+$version = VersionConstraint\Composer\Version::fromString('1.x-dev');
+
+var_dump($version->isNumeric()); // false
+var_dump($version->isDate()); // false
+var_dump($version->isNumericBranch()); // true
+var_dump($version->isNamedBranch()); // false
+```
+
+Exactly one of these methods returns `true`, using the rules [`composer/semver`](https://github.com/composer/semver) normalizes by:
+
+| Method | Examples |
+| --- | --- |
+| `Composer\Version::isNumeric()` | `'1.2.3'`, `'v1.2-beta1'`, `'1.2-dev'`, `'2023.12.31'` |
+| `Composer\Version::isDate()` | `'20231231'`, `'2023-12-31'`, `'2023-12-31:10:30'` |
+| `Composer\Version::isNumericBranch()` | `'1.x-dev'`, `'1.*-dev'`, `'v1.2.x-dev'` |
+| `Composer\Version::isNamedBranch()` | `'dev-main'`, `'master'`, `'main-dev'` |
+
+`Composer\Version::toNumericVersion()` returns a `Composer\NumericVersion` when `isNumeric()` returns `true`, and throws a `Composer\InvalidNumericVersion` otherwise. Use it to change the precision of the version that `Composer\ExactVersionConstraint` and the comparisons hold:
+
+```php
+<?php
+
+declare(strict_types=1);
+
+use Ergebnis\VersionConstraint;
+
+$versionConstraint = VersionConstraint\Composer\GreaterThanOrEqualVersionRange::fromString('>=1.2.0');
+
+$version = $versionConstraint->version();
+
+if ($version->isNumeric()) {
+    $versionConstraint = $versionConstraint->withVersion($version->toNumericVersion()->withPrecision(VersionConstraint\Composer\NumericVersionPrecision::minor())->toVersion());
+}
+
+echo $versionConstraint->toString(); // >=1.2
+```
+
 #### `Composer\NormalizedVersion`
 
 ##### Compare two `Composer\NormalizedVersion`s

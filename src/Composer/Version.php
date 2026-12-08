@@ -18,6 +18,10 @@ namespace Ergebnis\VersionConstraint\Composer;
  */
 final class Version
 {
+    private const KIND_DATE = 'date';
+    private const KIND_NAMED_BRANCH = 'named-branch';
+    private const KIND_NUMERIC = 'numeric';
+    private const KIND_NUMERIC_BRANCH = 'numeric-branch';
     private const BRANCH_WITH_DEV_SUFFIX = '{^[0-9a-zA-Z-./]+$}';
     private const BUILD_METADATA = <<<'EOD'
         {
@@ -81,13 +85,16 @@ final class Version
     private const PREFIXED_NUMERIC_VERSION = '{^[vV]\d}';
     private const STABILITY_FLAG_SUFFIX = '{@(?:' . Pattern::STABILITIES . ')$}i';
     private string $value;
+    private string $kind;
     private NormalizedVersion $normalizedVersion;
 
     private function __construct(
         string $value,
+        string $kind,
         NormalizedVersion $normalizedVersion
     ) {
         $this->value = $value;
+        $this->kind = $kind;
         $this->normalizedVersion = $normalizedVersion;
     }
 
@@ -113,15 +120,12 @@ final class Version
         }
 
         try {
-            $normalizedVersion = self::normalize($value);
+            $version = self::fromValidatedString($value);
         } catch (InvalidNormalizedVersion $invalidNormalizedVersion) {
             throw InvalidVersion::notRecognizedByComposer($value);
         }
 
-        return new self(
-            $value,
-            $normalizedVersion,
-        );
+        return $version;
     }
 
     public function toString(): string
@@ -132,6 +136,38 @@ final class Version
     public function toNormalizedVersion(): NormalizedVersion
     {
         return $this->normalizedVersion;
+    }
+
+    public function isNumeric(): bool
+    {
+        return self::KIND_NUMERIC === $this->kind;
+    }
+
+    public function isDate(): bool
+    {
+        return self::KIND_DATE === $this->kind;
+    }
+
+    public function isNumericBranch(): bool
+    {
+        return self::KIND_NUMERIC_BRANCH === $this->kind;
+    }
+
+    public function isNamedBranch(): bool
+    {
+        return self::KIND_NAMED_BRANCH === $this->kind;
+    }
+
+    /**
+     * @throws InvalidNumericVersion
+     */
+    public function toNumericVersion(): NumericVersion
+    {
+        if (!$this->isNumeric()) {
+            throw InvalidNumericVersion::notRecognizedByComposer($this->value);
+        }
+
+        return NumericVersion::fromString($this->value);
     }
 
     public function withoutPrefix(): self
@@ -145,6 +181,7 @@ final class Version
                 $this->value,
                 1,
             ),
+            $this->kind,
             $this->normalizedVersion,
         );
     }
@@ -153,7 +190,7 @@ final class Version
      * @throws InvalidNormalizedVersion
      * @throws InvalidVersion
      */
-    private static function normalize(string $value): NormalizedVersion
+    private static function fromValidatedString(string $value): self
     {
         $version = $value;
 
@@ -173,7 +210,11 @@ final class Version
                 4,
             );
 
-            return NormalizedVersion::fromString('dev-' . $branch);
+            return new self(
+                $value,
+                self::KIND_NAMED_BRANCH,
+                NormalizedVersion::fromString('dev-' . $branch),
+            );
         }
 
         if (1 === \preg_match(self::BUILD_METADATA, $version, $matches)) {
@@ -196,23 +237,31 @@ final class Version
                 );
             }
 
-            return self::withModifier(
-                $numeric,
-                $matches,
+            return new self(
+                $value,
+                self::KIND_NUMERIC,
+                self::withModifier(
+                    $numeric,
+                    $matches,
+                ),
             );
         }
 
         if (1 === \preg_match(self::DATE_VERSION, $version, $matches)) {
-            return self::withModifier(
-                \str_replace(
-                    [
-                        ':',
-                        '-',
-                    ],
-                    '.',
-                    $matches['date'],
+            return new self(
+                $value,
+                self::KIND_DATE,
+                self::withModifier(
+                    \str_replace(
+                        [
+                            ':',
+                            '-',
+                        ],
+                        '.',
+                        $matches['date'],
+                    ),
+                    $matches,
                 ),
-                $matches,
             );
         }
 
@@ -220,7 +269,11 @@ final class Version
             1 === \preg_match(self::DEV_BRANCH, $version, $matches)
             && 1 === \preg_match(self::NUMERIC_BRANCH, \trim($matches['branch']), $numericBranchMatches)
         ) {
-            return self::normalizeNumericBranch($numericBranchMatches);
+            return new self(
+                $value,
+                self::KIND_NUMERIC_BRANCH,
+                self::normalizeNumericBranch($numericBranchMatches),
+            );
         }
 
         if (
@@ -233,7 +286,11 @@ final class Version
                 -4,
             );
 
-            return NormalizedVersion::fromString('dev-' . $branch);
+            return new self(
+                $value,
+                self::KIND_NAMED_BRANCH,
+                NormalizedVersion::fromString('dev-' . $branch),
+            );
         }
 
         throw InvalidVersion::notRecognizedByComposer($value);
