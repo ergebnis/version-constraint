@@ -107,6 +107,20 @@ final class AndConstraintTest extends Framework\TestCase
         self::assertEquals($expectedSeparators, $andConstraint->separators());
     }
 
+    public function testMostSpecificVersionConstraintReturnsAndConstraintWhenAndConstraintHasMultipleSingleVersionConstraints(): void
+    {
+        $andConstraint = Composer\AndConstraint::fromString('>=1.0 <2.0');
+
+        self::assertSame($andConstraint, $andConstraint->mostSpecificVersionConstraint());
+    }
+
+    public function testMostSpecificVersionConstraintReturnsSingleVersionConstraintWhenAndConstraintHasOneSingleVersionConstraint(): void
+    {
+        $andConstraint = Composer\AndConstraint::fromString('^1.0');
+
+        self::assertEquals(Composer\CaretVersionRange::fromString('^1.0'), $andConstraint->mostSpecificVersionConstraint());
+    }
+
     public function testWithSeparatorReturnsAndConstraintWithSeparatorAtEveryPosition(): void
     {
         $andConstraint = Composer\AndConstraint::fromString('>=4.0 <4.5,!=4.2');

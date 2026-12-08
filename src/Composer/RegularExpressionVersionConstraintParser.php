@@ -15,7 +15,7 @@ namespace Ergebnis\VersionConstraint\Composer;
 
 final class RegularExpressionVersionConstraintParser implements VersionConstraintParser
 {
-    public function parse(string $value): OrConstraint
+    public function parse(string $value): VersionConstraint
     {
         try {
             $orConstraint = OrConstraint::fromString(\trim($value));
@@ -23,6 +23,6 @@ final class RegularExpressionVersionConstraintParser implements VersionConstrain
             throw InvalidVersionConstraint::notRecognizedByComposer($value);
         }
 
-        return $orConstraint;
+        return $orConstraint->mostSpecificVersionConstraint();
     }
 }

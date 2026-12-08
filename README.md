@@ -113,7 +113,7 @@ foreach ($orConstraint->andConstraints() as $andConstraint) {
 }
 ```
 
-`Composer\VersionConstraintParser` is an interface, and `Composer\RegularExpressionVersionConstraintParser` implements it. `parse()` accepts every version constraint that [`composer/semver`](https://github.com/composer/semver) accepts. Like Composer, it trims the value. It returns a `Composer\OrConstraint` that returns the rest of the value as written from `toString()`. A `Composer\OrConstraint` holds the `Composer\AndConstraint`s separated by `||` or `|`, and a `Composer\AndConstraint` holds the single version constraints separated by spaces or commas, each with its separators as written.
+`Composer\VersionConstraintParser` is an interface, and `Composer\RegularExpressionVersionConstraintParser` implements it. `parse()` accepts every version constraint that [`composer/semver`](https://github.com/composer/semver) accepts. Like Composer, it trims the value. It returns the most specific version constraint: a single version constraint such as `Composer\CaretVersionRange` for `'^2.0'`, a `Composer\AndConstraint` for `'>=1.0 <1.5'`, and a `Composer\OrConstraint` for `'>=1.0 <1.5 || ^2.0'`. `Composer\OrConstraint::mostSpecificVersionConstraint()` and `Composer\AndConstraint::mostSpecificVersionConstraint()` do the same for a constraint you already hold. Each returns the rest of the value as written from `toString()`. A `Composer\OrConstraint` holds the `Composer\AndConstraint`s separated by `||` or `|`, and a `Composer\AndConstraint` holds the single version constraints separated by spaces or commas, each with its separators as written.
 
 #### Changing version constraints
 

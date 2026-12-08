@@ -90,27 +90,27 @@ final class RegularExpressionVersionConstraintParserTest extends Framework\TestC
      * @dataProvider \Ergebnis\VersionConstraint\Test\DataProvider\Composer\VersionConstraintProvider::valid
      * @dataProvider \Ergebnis\VersionConstraint\Test\DataProvider\Composer\WildcardVersionRangeProvider::valid
      */
-    public function testParseReturnsOrConstraintWhenValueIsRecognizedByComposer(string $value): void
+    public function testParseReturnsVersionConstraintWhenValueIsRecognizedByComposer(string $value): void
     {
         $parser = new Composer\RegularExpressionVersionConstraintParser();
 
-        $orConstraint = $parser->parse($value);
+        $versionConstraint = $parser->parse($value);
 
-        self::assertSame(\trim($value), $orConstraint->toString());
+        self::assertSame(\trim($value), $versionConstraint->toString());
     }
 
     /**
      * @dataProvider provideValueWithSurroundingWhitespaceAndExpectedValue
      */
-    public function testParseReturnsOrConstraintWithoutSurroundingWhitespaceWhenValueHasSurroundingWhitespace(
+    public function testParseReturnsVersionConstraintWithoutSurroundingWhitespaceWhenValueHasSurroundingWhitespace(
         string $value,
         string $expectedValue
     ): void {
         $parser = new Composer\RegularExpressionVersionConstraintParser();
 
-        $orConstraint = $parser->parse($value);
+        $versionConstraint = $parser->parse($value);
 
-        self::assertSame($expectedValue, $orConstraint->toString());
+        self::assertSame($expectedValue, $versionConstraint->toString());
     }
 
     /**
@@ -133,6 +133,56 @@ final class RegularExpressionVersionConstraintParserTest extends Framework\TestC
             yield $key => [
                 $value,
                 $expectedValue,
+            ];
+        }
+    }
+
+    /**
+     * @dataProvider provideValueAndExpectedVersionConstraint
+     */
+    public function testParseReturnsMostSpecificVersionConstraint(
+        string $value,
+        Composer\VersionConstraint $expectedVersionConstraint
+    ): void {
+        $parser = new Composer\RegularExpressionVersionConstraintParser();
+
+        $versionConstraint = $parser->parse($value);
+
+        self::assertEquals($expectedVersionConstraint, $versionConstraint);
+    }
+
+    /**
+     * @return \Generator<string, array{0: string, 1: Composer\VersionConstraint}>
+     */
+    public static function provideValueAndExpectedVersionConstraint(): iterable
+    {
+        $values = [
+            'and-constraint' => [
+                '>=1.0 <2.0',
+                Composer\AndConstraint::fromString('>=1.0 <2.0'),
+            ],
+            'and-constraint-with-surrounding-whitespace' => [
+                ' >=1.0,<2.0 ',
+                Composer\AndConstraint::fromString('>=1.0,<2.0'),
+            ],
+            'or-constraint' => [
+                '^1.0 || ^2.0',
+                Composer\OrConstraint::fromString('^1.0 || ^2.0'),
+            ],
+            'single-version-constraint' => [
+                '^1.0',
+                Composer\CaretVersionRange::fromString('^1.0'),
+            ],
+            'single-version-constraint-with-surrounding-whitespace' => [
+                ' 1.0 - 2.0 ',
+                Composer\HyphenatedVersionRange::fromString('1.0 - 2.0'),
+            ],
+        ];
+
+        foreach ($values as $key => [$value, $expectedVersionConstraint]) {
+            yield $key => [
+                $value,
+                $expectedVersionConstraint,
             ];
         }
     }

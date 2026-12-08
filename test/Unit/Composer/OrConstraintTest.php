@@ -104,6 +104,27 @@ final class OrConstraintTest extends Framework\TestCase
         self::assertEquals($expectedSeparators, $orConstraint->separators());
     }
 
+    public function testMostSpecificVersionConstraintReturnsOrConstraintWhenOrConstraintHasMultipleAndConstraints(): void
+    {
+        $orConstraint = Composer\OrConstraint::fromString('^1.0 || ^2.0');
+
+        self::assertSame($orConstraint, $orConstraint->mostSpecificVersionConstraint());
+    }
+
+    public function testMostSpecificVersionConstraintReturnsAndConstraintWhenOrConstraintHasOneAndConstraintWithMultipleSingleVersionConstraints(): void
+    {
+        $orConstraint = Composer\OrConstraint::fromString('>=1.0 <2.0');
+
+        self::assertEquals(Composer\AndConstraint::fromString('>=1.0 <2.0'), $orConstraint->mostSpecificVersionConstraint());
+    }
+
+    public function testMostSpecificVersionConstraintReturnsSingleVersionConstraintWhenOrConstraintHasOneAndConstraintWithOneSingleVersionConstraint(): void
+    {
+        $orConstraint = Composer\OrConstraint::fromString('^1.0');
+
+        self::assertEquals(Composer\CaretVersionRange::fromString('^1.0'), $orConstraint->mostSpecificVersionConstraint());
+    }
+
     public function testWithSeparatorReturnsOrConstraintWithSeparatorAtEveryPosition(): void
     {
         $orConstraint = Composer\OrConstraint::fromString('^4.0 || ^5.0|^6.0');
