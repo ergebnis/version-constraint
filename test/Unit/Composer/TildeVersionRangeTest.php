@@ -135,4 +135,26 @@ final class TildeVersionRangeTest extends Framework\TestCase
         self::assertNotSame($versionConstraint, $mutated);
         self::assertEquals(Composer\TildeVersionRange::fromString("~1-beta\n"), $mutated);
     }
+
+    public function testWithVersionReturnsTildeVersionRangeWithDifferentIntervalsWhenNumericVersionIsDifferent(): void
+    {
+        $versionConstraint = Composer\TildeVersionRange::fromString('~4.1');
+
+        $numericVersion = Composer\NumericVersion::fromString('5.1');
+
+        $mutated = $versionConstraint->withVersion($numericVersion);
+
+        self::assertFalse($mutated->intervals()->equals($versionConstraint->intervals()));
+    }
+
+    public function testWithVersionReturnsTildeVersionRangeWithEqualIntervalsWhenNumericVersionIsEquivalent(): void
+    {
+        $versionConstraint = Composer\TildeVersionRange::fromString('~v4.1');
+
+        $numericVersion = Composer\NumericVersion::fromString('4.1');
+
+        $mutated = $versionConstraint->withVersion($numericVersion);
+
+        self::assertTrue($mutated->intervals()->equals($versionConstraint->intervals()));
+    }
 }

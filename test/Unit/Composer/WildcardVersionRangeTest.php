@@ -98,6 +98,28 @@ final class WildcardVersionRangeTest extends Framework\TestCase
         self::assertEquals(Composer\WildcardVersionRange::fromString('4.1.*'), $mutated);
     }
 
+    public function testWithVersionReturnsWildcardVersionRangeWithDifferentIntervalsWhenVersionIsDifferent(): void
+    {
+        $versionConstraint = Composer\WildcardVersionRange::fromString('4.1.*');
+
+        $version = Composer\Version::fromString('5.1');
+
+        $mutated = $versionConstraint->withVersion($version);
+
+        self::assertFalse($mutated->intervals()->equals($versionConstraint->intervals()));
+    }
+
+    public function testWithVersionReturnsWildcardVersionRangeWithEqualIntervalsWhenVersionIsEquivalent(): void
+    {
+        $versionConstraint = Composer\WildcardVersionRange::fromString('v4.1.*');
+
+        $version = Composer\Version::fromString('4.1');
+
+        $mutated = $versionConstraint->withVersion($version);
+
+        self::assertTrue($mutated->intervals()->equals($versionConstraint->intervals()));
+    }
+
     public function testWithAsterisksReturnsWildcardVersionRangeWithAsterisks(): void
     {
         $versionConstraint = Composer\WildcardVersionRange::fromString('4.x.X');
@@ -106,6 +128,15 @@ final class WildcardVersionRangeTest extends Framework\TestCase
 
         self::assertNotSame($versionConstraint, $mutated);
         self::assertEquals(Composer\WildcardVersionRange::fromString('4.*.*'), $mutated);
+    }
+
+    public function testWithAsterisksReturnsWildcardVersionRangeWithEqualIntervals(): void
+    {
+        $versionConstraint = Composer\WildcardVersionRange::fromString('4.x.X');
+
+        $mutated = $versionConstraint->withAsterisks();
+
+        self::assertTrue($mutated->intervals()->equals($versionConstraint->intervals()));
     }
 
     /**

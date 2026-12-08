@@ -123,6 +123,28 @@ final class HyphenatedVersionRangeTest extends Framework\TestCase
         self::assertEquals(Composer\HyphenatedVersionRange::fromString("1.0 - 2.0\n"), $mutated);
     }
 
+    public function testWithFromReturnsHyphenatedVersionRangeWithDifferentIntervalsWhenNumericVersionIsDifferent(): void
+    {
+        $versionConstraint = Composer\HyphenatedVersionRange::fromString('1.0 - 2.0');
+
+        $numericVersion = Composer\NumericVersion::fromString('1.5');
+
+        $mutated = $versionConstraint->withFrom($numericVersion);
+
+        self::assertFalse($mutated->intervals()->equals($versionConstraint->intervals()));
+    }
+
+    public function testWithFromReturnsHyphenatedVersionRangeWithEqualIntervalsWhenNumericVersionIsEquivalent(): void
+    {
+        $versionConstraint = Composer\HyphenatedVersionRange::fromString('v1.0 - 2.0');
+
+        $numericVersion = Composer\NumericVersion::fromString('1.0');
+
+        $mutated = $versionConstraint->withFrom($numericVersion);
+
+        self::assertTrue($mutated->intervals()->equals($versionConstraint->intervals()));
+    }
+
     public function testWithToReturnsHyphenatedVersionRangeWithTrailingNewLine(): void
     {
         $versionConstraint = Composer\HyphenatedVersionRange::fromString("1.0 - v2.0.0\n");
@@ -133,5 +155,27 @@ final class HyphenatedVersionRangeTest extends Framework\TestCase
 
         self::assertNotSame($versionConstraint, $mutated);
         self::assertEquals(Composer\HyphenatedVersionRange::fromString("1.0 - 2.0\n"), $mutated);
+    }
+
+    public function testWithToReturnsHyphenatedVersionRangeWithDifferentIntervalsWhenNumericVersionIsDifferent(): void
+    {
+        $versionConstraint = Composer\HyphenatedVersionRange::fromString('1.0 - 2.0');
+
+        $numericVersion = Composer\NumericVersion::fromString('2.5');
+
+        $mutated = $versionConstraint->withTo($numericVersion);
+
+        self::assertFalse($mutated->intervals()->equals($versionConstraint->intervals()));
+    }
+
+    public function testWithToReturnsHyphenatedVersionRangeWithEqualIntervalsWhenNumericVersionIsEquivalent(): void
+    {
+        $versionConstraint = Composer\HyphenatedVersionRange::fromString('1.0 - v2.0');
+
+        $numericVersion = Composer\NumericVersion::fromString('2.0');
+
+        $mutated = $versionConstraint->withTo($numericVersion);
+
+        self::assertTrue($mutated->intervals()->equals($versionConstraint->intervals()));
     }
 }

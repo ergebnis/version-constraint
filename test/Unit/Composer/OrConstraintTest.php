@@ -149,6 +149,17 @@ final class OrConstraintTest extends Framework\TestCase
         self::assertEquals(Composer\OrConstraint::fromString('^4.0'), $mutated);
     }
 
+    public function testWithSeparatorReturnsOrConstraintWithEqualIntervals(): void
+    {
+        $orConstraint = Composer\OrConstraint::fromString('^4.0 || ^5.0|^6.0');
+
+        $separator = Composer\OrSeparator::fromString('||');
+
+        $mutated = $orConstraint->withSeparator($separator);
+
+        self::assertTrue($mutated->intervals()->equals($orConstraint->intervals()));
+    }
+
     public function testWithAndConstraintsThrowsInvalidOrConstraintWhenAndConstraintsAreMissing(): void
     {
         $orConstraint = Composer\OrConstraint::fromString('^2.0');
@@ -218,5 +229,26 @@ final class OrConstraintTest extends Framework\TestCase
 
         self::assertNotSame($orConstraint, $mutated);
         self::assertEquals(Composer\OrConstraint::fromString('^1.0|^2.0 || ^3.0'), $mutated);
+    }
+
+    public function testWithAndConstraintsReturnsOrConstraintWithDifferentIntervalsWhenAndConstraintsCoverDifferentVersions(): void
+    {
+        $orConstraint = Composer\OrConstraint::fromString('^1.0 || ^2.0');
+
+        $mutated = $orConstraint->withAndConstraints(Composer\AndConstraint::fromString('^1.0'));
+
+        self::assertFalse($mutated->intervals()->equals($orConstraint->intervals()));
+    }
+
+    public function testWithAndConstraintsReturnsOrConstraintWithEqualIntervalsWhenAndConstraintsCoverSameVersions(): void
+    {
+        $orConstraint = Composer\OrConstraint::fromString('^1.0 || ^2.0');
+
+        $mutated = $orConstraint->withAndConstraints(
+            Composer\AndConstraint::fromString('^2.0'),
+            Composer\AndConstraint::fromString('^1.0'),
+        );
+
+        self::assertTrue($mutated->intervals()->equals($orConstraint->intervals()));
     }
 }
