@@ -26,6 +26,7 @@ For a full diff see [`dc5f5d1...main`][dc5f5d1...main].
 - Added `Composer\HyphenatedVersionRange` and `Composer\HyphenatedVersionRangeSeparator` ([#533]), by [@localheinz]
 - Added `Composer\AndConstraint` and `Composer\AndSeparator` ([#534]), by [@localheinz]
 - Added `Composer\Intervals::isSubsetOf()` and `equals()` methods to `Composer\Bound`, `Composer\BoundOperator`, `Composer\Branches`, and `Composer\NormalizedVersion` ([#537]), by [@localheinz]
+- Added `Composer\AndConstraint::withSeparator()`, `Composer\AndConstraint::withSingleVersionConstraints()`, `Composer\OrConstraint::withAndConstraints()`, and `Composer\OrConstraint::withSeparator()` ([#538]), by [@localheinz]
 - Added `Composer\TildeVersionRange::version()` ([#544]), by [@localheinz]
 - Added `Composer\CommitReferenceVersionConstraint` and `Composer\CommitReference` ([#546]), by [@localheinz]
 - Added `Composer\StabilityFlagVersionConstraint` and `Composer\StabilityFlag` ([#547]), by [@localheinz]
@@ -74,6 +75,7 @@ For a full diff see [`dc5f5d1...main`][dc5f5d1...main].
 [#533]: https://github.com/ergebnis/version-constraint/pull/533
 [#534]: https://github.com/ergebnis/version-constraint/pull/534
 [#537]: https://github.com/ergebnis/version-constraint/pull/537
+[#538]: https://github.com/ergebnis/version-constraint/pull/538
 [#544]: https://github.com/ergebnis/version-constraint/pull/544
 [#546]: https://github.com/ergebnis/version-constraint/pull/546
 [#547]: https://github.com/ergebnis/version-constraint/pull/547

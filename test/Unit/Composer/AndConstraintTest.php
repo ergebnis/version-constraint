@@ -106,4 +106,85 @@ final class AndConstraintTest extends Framework\TestCase
         self::assertSame($expectedSingleVersionConstraints, $singleVersionConstraints);
         self::assertEquals($expectedSeparators, $andConstraint->separators());
     }
+
+    public function testWithSeparatorReturnsAndConstraintWithSeparatorAtEveryPosition(): void
+    {
+        $andConstraint = Composer\AndConstraint::fromString('>=4.0 <4.5,!=4.2');
+
+        $andSeparator = Composer\AndSeparator::fromString(', ');
+
+        $mutated = $andConstraint->withSeparator($andSeparator);
+
+        self::assertNotSame($andConstraint, $mutated);
+        self::assertEquals(Composer\AndConstraint::fromString('>=4.0, <4.5, !=4.2'), $mutated);
+    }
+
+    public function testWithSeparatorReturnsAndConstraintWhenAndConstraintHasOneSingleVersionConstraint(): void
+    {
+        $andConstraint = Composer\AndConstraint::fromString('^4.0');
+
+        $andSeparator = Composer\AndSeparator::fromString(', ');
+
+        $mutated = $andConstraint->withSeparator($andSeparator);
+
+        self::assertNotSame($andConstraint, $mutated);
+        self::assertEquals(Composer\AndConstraint::fromString('^4.0'), $mutated);
+    }
+
+    public function testWithSingleVersionConstraintsThrowsInvalidAndConstraintWhenSingleVersionConstraintsAreMissing(): void
+    {
+        $andConstraint = Composer\AndConstraint::fromString('^2.0');
+
+        $this->expectException(Composer\InvalidAndConstraint::class);
+        $this->expectExceptionMessage('An and-constraint requires at least one single version constraint.');
+
+        $andConstraint->withSingleVersionConstraints();
+    }
+
+    public function testWithSingleVersionConstraintsThrowsInvalidAndConstraintWhenPrintedValueHasDifferentStructure(): void
+    {
+        $andConstraint = Composer\AndConstraint::fromString('^2.0');
+
+        $this->expectException(Composer\InvalidAndConstraint::class);
+
+        $andConstraint->withSingleVersionConstraints(
+            Composer\CaretVersionRange::fromString('^2.0'),
+            Composer\CommitReferenceVersionConstraint::fromString('dev-main#abc,^1.0'),
+            Composer\TildeVersionRange::fromString('~1.0'),
+        );
+    }
+
+    public function testWithSingleVersionConstraintsReturnsAndConstraintWithDefaultSeparatorWhenSingleVersionConstraintsAreAdded(): void
+    {
+        $andConstraint = Composer\AndConstraint::fromString('>=4.0');
+
+        $singleVersionConstraintOne = Composer\GreaterThanOrEqualVersionRange::fromString('>=4.0');
+        $singleVersionConstraintTwo = Composer\LessThanVersionRange::fromString('<5.0');
+
+        $mutated = $andConstraint->withSingleVersionConstraints(
+            $singleVersionConstraintOne,
+            $singleVersionConstraintTwo,
+        );
+
+        self::assertNotSame($andConstraint, $mutated);
+        self::assertEquals(Composer\AndConstraint::fromString('>=4.0 <5.0'), $mutated);
+    }
+
+    public function testWithSingleVersionConstraintsReturnsAndConstraintWithSeparatorsByPositionAndDefaultSeparatorWhenSingleVersionConstraintsAreAdded(): void
+    {
+        $andConstraint = Composer\AndConstraint::fromString('>=1.0,<2.0');
+
+        $singleVersionConstraintOne = Composer\GreaterThanOrEqualVersionRange::fromString('>=1.0');
+        $singleVersionConstraintTwo = Composer\LessThanVersionRange::fromString('<2.0');
+        $singleVersionConstraintThree = Composer\NotEqualVersionConstraint::fromString('!=1.5');
+
+        $mutated = $andConstraint->withSingleVersionConstraints(
+            $singleVersionConstraintOne,
+            $singleVersionConstraintTwo,
+            $singleVersionConstraintThree,
+        );
+
+        self::assertNotSame($andConstraint, $mutated);
+        self::assertEquals(Composer\AndConstraint::fromString('>=1.0,<2.0 !=1.5'), $mutated);
+    }
 }

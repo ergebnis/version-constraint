@@ -103,4 +103,99 @@ final class OrConstraintTest extends Framework\TestCase
         self::assertSame($expectedAndConstraints, $andConstraints);
         self::assertEquals($expectedSeparators, $orConstraint->separators());
     }
+
+    public function testWithSeparatorReturnsOrConstraintWithSeparatorAtEveryPosition(): void
+    {
+        $orConstraint = Composer\OrConstraint::fromString('^4.0 || ^5.0|^6.0');
+
+        $orSeparator = Composer\OrSeparator::fromString('||');
+
+        $mutated = $orConstraint->withSeparator($orSeparator);
+
+        self::assertNotSame($orConstraint, $mutated);
+        self::assertEquals(Composer\OrConstraint::fromString('^4.0||^5.0||^6.0'), $mutated);
+    }
+
+    public function testWithSeparatorReturnsOrConstraintWhenOrConstraintHasOneAndConstraint(): void
+    {
+        $orConstraint = Composer\OrConstraint::fromString('^4.0');
+
+        $orSeparator = Composer\OrSeparator::fromString('||');
+
+        $mutated = $orConstraint->withSeparator($orSeparator);
+
+        self::assertNotSame($orConstraint, $mutated);
+        self::assertEquals(Composer\OrConstraint::fromString('^4.0'), $mutated);
+    }
+
+    public function testWithAndConstraintsThrowsInvalidOrConstraintWhenAndConstraintsAreMissing(): void
+    {
+        $orConstraint = Composer\OrConstraint::fromString('^2.0');
+
+        $this->expectException(Composer\InvalidOrConstraint::class);
+        $this->expectExceptionMessage('An or-constraint requires at least one and-constraint.');
+
+        $orConstraint->withAndConstraints();
+    }
+
+    public function testWithAndConstraintsThrowsInvalidOrConstraintWhenPrintedValueHasDifferentStructure(): void
+    {
+        $orConstraint = Composer\OrConstraint::fromString('^2.0');
+
+        $this->expectException(Composer\InvalidOrConstraint::class);
+
+        $orConstraint->withAndConstraints(
+            Composer\AndConstraint::fromString('^2.0'),
+            Composer\AndConstraint::fromString('dev-main#abc|^1.0'),
+        );
+    }
+
+    public function testWithAndConstraintsReturnsOrConstraintWithSeparatorsByPositionWhenAndConstraintsAreRemoved(): void
+    {
+        $orConstraint = Composer\OrConstraint::fromString('^4.0 || ^4.1|^5.0');
+
+        $andConstraints = $orConstraint->andConstraints();
+
+        $mutated = $orConstraint->withAndConstraints(
+            $andConstraints[0],
+            $andConstraints[2],
+        );
+
+        self::assertNotSame($orConstraint, $mutated);
+        self::assertEquals(Composer\OrConstraint::fromString('^4.0 || ^5.0'), $mutated);
+    }
+
+    public function testWithAndConstraintsReturnsOrConstraintWithDefaultSeparatorWhenAndConstraintsAreAdded(): void
+    {
+        $orConstraint = Composer\OrConstraint::fromString('^4.0');
+
+        $andConstraintOne = Composer\AndConstraint::fromString('^4.0');
+        $andConstraintTwo = Composer\AndConstraint::fromString('^5.0');
+
+        $mutated = $orConstraint->withAndConstraints(
+            $andConstraintOne,
+            $andConstraintTwo,
+        );
+
+        self::assertNotSame($orConstraint, $mutated);
+        self::assertEquals(Composer\OrConstraint::fromString('^4.0 || ^5.0'), $mutated);
+    }
+
+    public function testWithAndConstraintsReturnsOrConstraintWithSeparatorsByPositionAndDefaultSeparatorWhenAndConstraintsAreAdded(): void
+    {
+        $orConstraint = Composer\OrConstraint::fromString('^1.0|^2.0');
+
+        $andConstraintOne = Composer\AndConstraint::fromString('^1.0');
+        $andConstraintTwo = Composer\AndConstraint::fromString('^2.0');
+        $andConstraintThree = Composer\AndConstraint::fromString('^3.0');
+
+        $mutated = $orConstraint->withAndConstraints(
+            $andConstraintOne,
+            $andConstraintTwo,
+            $andConstraintThree,
+        );
+
+        self::assertNotSame($orConstraint, $mutated);
+        self::assertEquals(Composer\OrConstraint::fromString('^1.0|^2.0 || ^3.0'), $mutated);
+    }
 }

@@ -22,4 +22,17 @@ final class InvalidAndConstraint extends \InvalidArgumentException
             $value,
         ));
     }
+
+    public static function withoutSingleVersionConstraints(): self
+    {
+        return new self('An and-constraint requires at least one single version constraint.');
+    }
+
+    public static function changesStructureWhenPrinted(string $value): self
+    {
+        return new self(\sprintf(
+            'Value "%s" does not parse into the same constraints it was printed from.',
+            $value,
+        ));
+    }
 }

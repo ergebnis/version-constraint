@@ -96,17 +96,10 @@ final class OrConstraint implements VersionConstraint
 
     public function toString(): string
     {
-        $value = '';
-
-        foreach ($this->andConstraints as $index => $andConstraint) {
-            if (0 < $index) {
-                $value .= $this->separators[$index - 1]->toString();
-            }
-
-            $value .= $andConstraint->toString();
-        }
-
-        return $value;
+        return self::join(
+            $this->andConstraints,
+            $this->separators,
+        );
     }
 
     /**
@@ -132,5 +125,75 @@ final class OrConstraint implements VersionConstraint
         }
 
         return $this->intervals;
+    }
+
+    public function withSeparator(OrSeparator $separator): self
+    {
+        $separators = \array_fill(
+            0,
+            \count($this->separators),
+            $separator,
+        );
+
+        return new self(
+            $this->andConstraints,
+            $separators,
+        );
+    }
+
+    /**
+     * @throws InvalidOrConstraint
+     */
+    public function withAndConstraints(AndConstraint ...$andConstraints): self
+    {
+        if ([] === $andConstraints) {
+            throw InvalidOrConstraint::withoutAndConstraints();
+        }
+
+        $list = [];
+
+        foreach ($andConstraints as $item) {
+            $list[] = $item;
+        }
+
+        $value = self::join(
+            $list,
+            $this->separators,
+        );
+
+        $changed = self::fromString($value);
+
+        if (\count($changed->andConstraints) !== \count($list)) {
+            throw InvalidOrConstraint::changesStructureWhenPrinted($value);
+        }
+
+        return $changed;
+    }
+
+    /**
+     * @param list<AndConstraint>     $andConstraints
+     * @param array<int, OrSeparator> $separators
+     */
+    private static function join(
+        array $andConstraints,
+        array $separators
+    ): string {
+        $value = '';
+
+        foreach ($andConstraints as $index => $andConstraint) {
+            if (0 < $index) {
+                $separator = ' || ';
+
+                if (\array_key_exists($index - 1, $separators)) {
+                    $separator = $separators[$index - 1]->toString();
+                }
+
+                $value .= $separator;
+            }
+
+            $value .= $andConstraint->toString();
+        }
+
+        return $value;
     }
 }
