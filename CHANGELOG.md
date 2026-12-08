@@ -49,6 +49,7 @@ For a full diff see [`dc5f5d1...main`][dc5f5d1...main].
 - Added `Composer\WildcardVersionRange::withVersion()` ([#585]), by [@localheinz]
 - Added `Composer\NumericVersion` ([#591]), by [@localheinz]
 - Added `Composer\NumericVersion::withoutPrefix()` ([#595]), by [@localheinz]
+- Added `Composer\AnyVersionConstraint::withAsterisks()` ([#599]), by [@localheinz]
 
 ### Changed
 
@@ -98,5 +99,6 @@ For a full diff see [`dc5f5d1...main`][dc5f5d1...main].
 [#585]: https://github.com/ergebnis/version-constraint/pull/585
 [#591]: https://github.com/ergebnis/version-constraint/pull/591
 [#595]: https://github.com/ergebnis/version-constraint/pull/595
+[#599]: https://github.com/ergebnis/version-constraint/pull/599
 
 [@localheinz]: https://github.com/localheinz
