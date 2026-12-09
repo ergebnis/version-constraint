@@ -38,4 +38,9 @@ final class StabilityFlag
     {
         return $this->value;
     }
+
+    public function toStability(): Stability
+    {
+        return Stability::fromString($this->value);
+    }
 }
