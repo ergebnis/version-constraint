@@ -21,6 +21,7 @@ use PHPUnit\Framework;
  *
  * @uses \Ergebnis\VersionConstraint\Composer\InvalidStabilityFlag
  * @uses \Ergebnis\VersionConstraint\Composer\Pattern
+ * @uses \Ergebnis\VersionConstraint\Composer\Stability
  */
 final class StabilityFlagTest extends Framework\TestCase
 {
@@ -86,6 +87,62 @@ final class StabilityFlagTest extends Framework\TestCase
         foreach ($values as $key => $value) {
             yield $key => [
                 $value,
+            ];
+        }
+    }
+
+    /**
+     * @dataProvider provideValueAndExpectedStability
+     */
+    public function testToStabilityReturnsStability(
+        string $value,
+        Composer\Stability $expectedStability
+    ): void {
+        $stabilityFlag = Composer\StabilityFlag::fromString($value);
+
+        self::assertEquals($expectedStability, $stabilityFlag->toStability());
+    }
+
+    /**
+     * @return \Generator<string, array{0: string, 1: Composer\Stability}>
+     */
+    public static function provideValueAndExpectedStability(): iterable
+    {
+        $values = [
+            'alpha' => [
+                'alpha',
+                Composer\Stability::alpha(),
+            ],
+            'beta' => [
+                'beta',
+                Composer\Stability::beta(),
+            ],
+            'dev' => [
+                'dev',
+                Composer\Stability::dev(),
+            ],
+            'lowercase-rc' => [
+                'rc',
+                Composer\Stability::rc(),
+            ],
+            'rc' => [
+                'RC',
+                Composer\Stability::rc(),
+            ],
+            'stable' => [
+                'stable',
+                Composer\Stability::stable(),
+            ],
+            'uppercase-beta' => [
+                'BETA',
+                Composer\Stability::beta(),
+            ],
+        ];
+
+        foreach ($values as $key => [$value, $expectedStability]) {
+            yield $key => [
+                $value,
+                $expectedStability,
             ];
         }
     }

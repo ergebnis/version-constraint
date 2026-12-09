@@ -116,6 +116,26 @@ echo $one->compare($two); // -1
 
 `Composer\NormalizedVersion::compare()` orders two normalized versions the way [`version_compare()`](https://www.php.net/manual/en/function.version-compare.php) does.
 
+#### `Composer\Stability`
+
+##### Compare two `Composer\Stability`s
+
+```php
+<?php
+
+declare(strict_types=1);
+
+use Ergebnis\VersionConstraint;
+
+$one = VersionConstraint\Composer\Stability::fromString('rc');
+$two = VersionConstraint\Composer\StabilityFlag::fromString('dev')->toStability();
+
+echo $one->toString(); // RC
+echo $one->compare($two); // -1
+```
+
+`Composer\Stability::compare()` orders two stabilities the way Composer does, from the most stable to the least stable: `stable`, `RC`, `beta`, `alpha`, `dev`. `Composer\Stability::fromString()` accepts a stability in any case, and `Composer\Stability::toString()` returns it in the case Composer uses.
+
 ### Version constraints
 
 - [`Ergebnis\VersionConstraint\Composer\AndConstraint`](#composerversionconstraintparser)
