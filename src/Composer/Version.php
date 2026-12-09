@@ -22,8 +22,8 @@ final class Version
     private const KIND_NAMED_BRANCH = 'named-branch';
     private const KIND_NUMERIC = 'numeric';
     private const KIND_NUMERIC_BRANCH = 'numeric-branch';
-    private const BRANCH_WITH_DEV_SUFFIX = '{^[0-9a-zA-Z-./]+$}';
-    private const BUILD_METADATA = <<<'EOD'
+    private const PATTERN_BRANCH_WITH_DEV_SUFFIX = '{^[0-9a-zA-Z-./]+$}';
+    private const PATTERN_BUILD_METADATA = <<<'EOD'
         {
             ^
             (?<version>[^,\s+]++)
@@ -32,7 +32,7 @@ final class Version
             $
         }x
         EOD;
-    private const CLASSICAL_VERSION = <<<'EOD'
+    private const PATTERN_CLASSICAL_VERSION = <<<'EOD'
         {
             ^
             v?
@@ -49,7 +49,7 @@ final class Version
             $
         }ix
         EOD;
-    private const DATE_VERSION = <<<'EOD'
+    private const PATTERN_DATE_VERSION = <<<'EOD'
         {
             ^
             v?
@@ -63,7 +63,7 @@ final class Version
             $
         }ix
         EOD;
-    private const DEV_BRANCH = <<<'EOD'
+    private const PATTERN_DEV_BRANCH = <<<'EOD'
         {
             (?<branch>.*?)
             [.-]?
@@ -71,7 +71,7 @@ final class Version
             $
         }ix
         EOD;
-    private const NUMERIC_BRANCH = <<<'EOD'
+    private const PATTERN_NUMERIC_BRANCH = <<<'EOD'
         {
             ^
             v?
@@ -82,8 +82,8 @@ final class Version
             $
         }ix
         EOD;
-    private const PREFIXED_NUMERIC_VERSION = '{^[vV]\d}';
-    private const STABILITY_FLAG_SUFFIX = '{@(?:' . Pattern::STABILITIES . ')$}i';
+    private const PATTERN_PREFIXED_NUMERIC_VERSION = '{^[vV]\d}';
+    private const PATTERN_STABILITY_FLAG_SUFFIX = '{@(?:' . Pattern::STABILITIES . ')$}i';
     private string $value;
     private string $kind;
     private NormalizedVersion $normalizedVersion;
@@ -107,7 +107,7 @@ final class Version
             throw InvalidVersion::notRecognizedByComposer($value);
         }
 
-        if (1 === \preg_match(self::STABILITY_FLAG_SUFFIX, $value)) {
+        if (1 === \preg_match(self::PATTERN_STABILITY_FLAG_SUFFIX, $value)) {
             throw InvalidVersion::notRecognizedByComposer($value);
         }
 
@@ -172,7 +172,7 @@ final class Version
 
     public function withoutPrefix(): self
     {
-        if (1 !== \preg_match(self::PREFIXED_NUMERIC_VERSION, $this->value)) {
+        if (1 !== \preg_match(self::PATTERN_PREFIXED_NUMERIC_VERSION, $this->value)) {
             return $this;
         }
 
@@ -217,11 +217,11 @@ final class Version
             );
         }
 
-        if (1 === \preg_match(self::BUILD_METADATA, $version, $matches)) {
+        if (1 === \preg_match(self::PATTERN_BUILD_METADATA, $version, $matches)) {
             $version = $matches['version'];
         }
 
-        if (1 === \preg_match(self::CLASSICAL_VERSION, $version, $matches)) {
+        if (1 === \preg_match(self::PATTERN_CLASSICAL_VERSION, $version, $matches)) {
             $numeric = $matches['major'];
 
             $groups = [
@@ -247,7 +247,7 @@ final class Version
             );
         }
 
-        if (1 === \preg_match(self::DATE_VERSION, $version, $matches)) {
+        if (1 === \preg_match(self::PATTERN_DATE_VERSION, $version, $matches)) {
             return new self(
                 $value,
                 self::KIND_DATE,
@@ -266,8 +266,8 @@ final class Version
         }
 
         if (
-            1 === \preg_match(self::DEV_BRANCH, $version, $matches)
-            && 1 === \preg_match(self::NUMERIC_BRANCH, \trim($matches['branch']), $numericBranchMatches)
+            1 === \preg_match(self::PATTERN_DEV_BRANCH, $version, $matches)
+            && 1 === \preg_match(self::PATTERN_NUMERIC_BRANCH, \trim($matches['branch']), $numericBranchMatches)
         ) {
             return new self(
                 $value,
@@ -278,7 +278,7 @@ final class Version
 
         if (
             '-dev' === \substr($value, -4)
-            && 1 === \preg_match(self::BRANCH_WITH_DEV_SUFFIX, $value)
+            && 1 === \preg_match(self::PATTERN_BRANCH_WITH_DEV_SUFFIX, $value)
         ) {
             $branch = \substr(
                 $value,
