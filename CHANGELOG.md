@@ -56,6 +56,7 @@ For a full diff see [`dc5f5d1...main`][dc5f5d1...main].
 - Added `Composer\StabilityFlagVersionConstraint::withConstraint()` ([#605]), by [@localheinz]
 - Added `Composer\NumericVersionPrecision` and `Composer\NumericVersion::withPrecision()` ([#606]), by [@localheinz]
 - Added `Composer\Version::isNumeric()`, `Composer\Version::isDate()`, `Composer\Version::isNumericBranch()`, `Composer\Version::isNamedBranch()`, and `Composer\Version::toNumericVersion()` ([#608]), by [@localheinz]
+- Added `Composer\OrConstraint::withoutRedundantAndConstraints()` ([#617]), by [@localheinz]
 - Added `Composer\Stability` and `Composer\StabilityFlag::toStability()` ([#618]), by [@localheinz]
 - Added `Composer\Version::stability()` ([#619]), by [@localheinz]
 
@@ -114,6 +115,7 @@ For a full diff see [`dc5f5d1...main`][dc5f5d1...main].
 [#605]: https://github.com/ergebnis/version-constraint/pull/605
 [#606]: https://github.com/ergebnis/version-constraint/pull/606
 [#608]: https://github.com/ergebnis/version-constraint/pull/608
+[#617]: https://github.com/ergebnis/version-constraint/pull/617
 [#618]: https://github.com/ergebnis/version-constraint/pull/618
 [#619]: https://github.com/ergebnis/version-constraint/pull/619
 
