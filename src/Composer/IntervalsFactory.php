@@ -21,20 +21,20 @@ namespace Ergebnis\VersionConstraint\Composer;
  */
 final class IntervalsFactory
 {
-    private const ANY = '{^(v)?[xX*](\.[xX*])*$}i';
-    private const CARET = '{^\^' . Pattern::NUMERIC_VERSION . '($)}i';
-    private const COMPARISON = '{^(<>|!=|>=?|<=?|==?)?\s*(.*)}';
-    private const HYPHEN = '{^(?P<from>' . Pattern::NUMERIC_VERSION . ') +- +(?P<to>' . Pattern::NUMERIC_VERSION . ')($)}i';
-    private const MODIFIER_SUFFIX = '/-' . Pattern::MODIFIER . '$/i';
-    private const TILDE = '{^~>?' . Pattern::NUMERIC_VERSION . '$}i';
-    private const UNSTABLE = '{-(?:alpha|beta|RC|dev)}';
-    private const WILDCARD = '{^v?(\d++)(?:\.(\d++))?(?:\.(\d++))?(?:\.[xX*])++$}';
     private const OPERATOR_SORT_ORDER = [
         '<' => -2,
         '<=' => 3,
         '>' => 2,
         '>=' => -3,
     ];
+    private const PATTERN_ANY = '{^(v)?[xX*](\.[xX*])*$}i';
+    private const PATTERN_CARET = '{^\^' . Pattern::NUMERIC_VERSION . '($)}i';
+    private const PATTERN_COMPARISON = '{^(<>|!=|>=?|<=?|==?)?\s*(.*)}';
+    private const PATTERN_HYPHEN = '{^(?P<from>' . Pattern::NUMERIC_VERSION . ') +- +(?P<to>' . Pattern::NUMERIC_VERSION . ')($)}i';
+    private const PATTERN_MODIFIER_SUFFIX = '/-' . Pattern::MODIFIER . '$/i';
+    private const PATTERN_TILDE = '{^~>?' . Pattern::NUMERIC_VERSION . '$}i';
+    private const PATTERN_UNSTABLE = '{-(?:alpha|beta|RC|dev)}';
+    private const PATTERN_WILDCARD = '{^v?(\d++)(?:\.(\d++))?(?:\.(\d++))?(?:\.[xX*])++$}';
 
     public static function fromSingleVersionConstraint(SingleVersionConstraint $singleVersionConstraint): Intervals
     {
@@ -158,7 +158,7 @@ final class IntervalsFactory
     private static function itemsOfAny(string $value): array
     {
         $matches = self::matches(
-            self::ANY,
+            self::PATTERN_ANY,
             $value,
         );
 
@@ -185,7 +185,7 @@ final class IntervalsFactory
     private static function itemsOfTilde(string $value): array
     {
         $matches = self::matches(
-            self::TILDE,
+            self::PATTERN_TILDE,
             $value,
         );
 
@@ -253,7 +253,7 @@ final class IntervalsFactory
     private static function itemsOfCaret(string $value): array
     {
         $matches = self::matches(
-            self::CARET,
+            self::PATTERN_CARET,
             $value,
         );
 
@@ -309,7 +309,7 @@ final class IntervalsFactory
     private static function itemsOfWildcard(string $value): array
     {
         $matches = self::matches(
-            self::WILDCARD,
+            self::PATTERN_WILDCARD,
             $value,
         );
 
@@ -371,7 +371,7 @@ final class IntervalsFactory
     private static function itemsOfHyphen(string $value): array
     {
         $matches = self::matches(
-            self::HYPHEN,
+            self::PATTERN_HYPHEN,
             $value,
         );
 
@@ -450,7 +450,7 @@ final class IntervalsFactory
         $value = $singleVersionConstraint->toString();
 
         $matches = self::matches(
-            self::COMPARISON,
+            self::PATTERN_COMPARISON,
             $value,
         );
 
@@ -474,7 +474,7 @@ final class IntervalsFactory
                 '<' === $operator
                 || '>=' === $operator
             )
-            && 1 !== \preg_match(self::MODIFIER_SUFFIX, $matches[2])
+            && 1 !== \preg_match(self::PATTERN_MODIFIER_SUFFIX, $matches[2])
         ) {
             $version .= '-dev';
         }
@@ -861,7 +861,7 @@ final class IntervalsFactory
 
     private static function isStable(string $version): bool
     {
-        if (1 === \preg_match(self::UNSTABLE, $version)) {
+        if (1 === \preg_match(self::PATTERN_UNSTABLE, $version)) {
             return false;
         }
 
