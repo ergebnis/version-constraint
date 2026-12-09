@@ -18,9 +18,9 @@ namespace Ergebnis\VersionConstraint\Composer;
  */
 final class Comparison
 {
-    private const BRANCH_WITH_DEV_SUFFIX = '{^[0-9a-zA-Z-./]+$}';
-    private const COMPARISON = '{^(?P<operator><>|!=|>=?|<=?|==?)?\s*(?P<operand>\S[^\n]*)}';
-    private const STABILITY_FLAG_SUFFIX = '{^(?P<version>.*)@(?:' . Pattern::STABILITIES . ')$}i';
+    private const PATTERN_BRANCH_WITH_DEV_SUFFIX = '{^[0-9a-zA-Z-./]+$}';
+    private const PATTERN_COMPARISON = '{^(?P<operator><>|!=|>=?|<=?|==?)?\s*(?P<operand>\S[^\n]*)}';
+    private const PATTERN_STABILITY_FLAG_SUFFIX = '{^(?P<version>.*)@(?:' . Pattern::STABILITIES . ')$}i';
     private string $value;
     private ComparisonOperator $operator;
     private Version $version;
@@ -134,7 +134,7 @@ final class Comparison
             }
         }
 
-        if (1 !== \preg_match(self::COMPARISON, $value, $matches)) {
+        if (1 !== \preg_match(self::PATTERN_COMPARISON, $value, $matches)) {
             throw InvalidVersion::notRecognizedByComposer($value);
         }
 
@@ -144,7 +144,7 @@ final class Comparison
             $operand = $inlineAliasMatches['aliased'];
         }
 
-        if (1 === \preg_match(self::STABILITY_FLAG_SUFFIX, $operand, $stabilityFlagMatches)) {
+        if (1 === \preg_match(self::PATTERN_STABILITY_FLAG_SUFFIX, $operand, $stabilityFlagMatches)) {
             $operand = $stabilityFlagMatches['version'];
         }
 
@@ -193,7 +193,7 @@ final class Comparison
             return false;
         }
 
-        if (1 === \preg_match(self::BRANCH_WITH_DEV_SUFFIX, $operand)) {
+        if (1 === \preg_match(self::PATTERN_BRANCH_WITH_DEV_SUFFIX, $operand)) {
             return true;
         }
 
