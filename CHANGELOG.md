@@ -59,6 +59,7 @@ For a full diff see [`dc5f5d1...main`][dc5f5d1...main].
 - Added `Composer\OrConstraint::withoutRedundantAndConstraints()` ([#617]), by [@localheinz]
 - Added `Composer\Stability` and `Composer\StabilityFlag::toStability()` ([#618]), by [@localheinz]
 - Added `Composer\Version::stability()` ([#619]), by [@localheinz]
+- Added `Composer\Intervals::compare()` ([#620]), by [@localheinz]
 
 ### Changed
 
@@ -118,5 +119,6 @@ For a full diff see [`dc5f5d1...main`][dc5f5d1...main].
 [#617]: https://github.com/ergebnis/version-constraint/pull/617
 [#618]: https://github.com/ergebnis/version-constraint/pull/618
 [#619]: https://github.com/ergebnis/version-constraint/pull/619
+[#620]: https://github.com/ergebnis/version-constraint/pull/620
 
 [@localheinz]: https://github.com/localheinz

@@ -255,6 +255,8 @@ var_dump($candidate->intervals()->isSubsetOf($constraint->intervals())); // true
 
 `Composer\Intervals::equals()` returns whether two version constraints cover the same versions, for example `~4.1` and `^4.1`.
 
+`Composer\Intervals::compare()` orders two version constraints by the versions they cover, first by their numeric intervals and then by their branches, and returns `0` exactly when `Composer\Intervals::equals()` returns `true`.
+
 `Composer\VersionConstraintComparator` orders version constraints, and the and-constraints, or-constraints, and single version constraints inside them, by the versions they cover, and those with equal intervals by how they are written:
 
 ```php
