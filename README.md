@@ -258,27 +258,6 @@ var_dump($candidate->intervals()->isSubsetOf($constraint->intervals())); // true
 
 `Composer\Intervals::compare()` orders two version constraints by the versions they cover, first by their numeric intervals and then by their branches, and returns `0` exactly when `Composer\Intervals::equals()` returns `true`.
 
-`Composer\VersionConstraintComparator` orders version constraints, and the and-constraints, or-constraints, and single version constraints inside them, by the versions they cover, and those with equal intervals by how they are written:
-
-```php
-<?php
-
-declare(strict_types=1);
-
-use Ergebnis\VersionConstraint;
-
-$parser = new VersionConstraint\Composer\RegularExpressionVersionConstraintParser();
-
-$andConstraints = $parser->parse('^5.0 || dev-main || ^4.0')->andConstraints();
-
-\usort($andConstraints, [
-    new VersionConstraint\Composer\VersionConstraintComparator(),
-    'compare',
-]);
-
-// ^4.0, ^5.0, dev-main
-```
-
 #### Intervals
 
 Every version constraint, and every and-constraint, or-constraint, and single version constraint inside it, returns the versions it covers from `intervals()`, computed as [`composer/semver`](https://github.com/composer/semver) computes them in `Composer\Semver\Intervals::get()`:
