@@ -278,6 +278,7 @@ final class OrConstraintTest extends Framework\TestCase
             'and-constraint-with-dev-version-and-commit-reference-covered-by-stable-and-constraint' => '1.0.x-dev#abc123 || ^1.0',
             'and-constraint-with-dev-version-covered-by-stable-and-constraint' => '1.0.x-dev || ^1.0',
             'and-constraint-with-dot-dev-version-covered-by-stable-and-constraint' => '1.0.0.dev || ^1.0',
+            'and-constraint-with-inline-alias-covered-by-earlier-and-constraint' => '^1.0 || 1.2.0 as 1.1.0',
             'and-constraint-with-inline-alias-of-beta-version-covered-by-stable-and-constraint' => '1.0.0-beta1 as 1.0.0 || ^1.0',
             'and-constraint-with-less-stable-stability-flag-first-covered-by-and-constraint-with-more-stable-stability-flag' => '>=1.0@dev <1.5@beta || ^1.0@beta',
             'and-constraint-with-less-stable-stability-flag-last-covered-by-and-constraint-with-more-stable-stability-flag' => '>=1.0@beta <1.5@dev || ^1.0@beta',
@@ -394,6 +395,10 @@ final class OrConstraintTest extends Framework\TestCase
             ],
             'and-constraints-with-inline-alias' => [
                 'dev-main as 1.0.x-dev || dev-main',
+                'dev-main as 1.0.x-dev',
+            ],
+            'and-constraints-with-inline-alias-later' => [
+                'dev-main || dev-main as 1.0.x-dev',
                 'dev-main as 1.0.x-dev',
             ],
             'and-constraints-with-same-stability-flag' => [

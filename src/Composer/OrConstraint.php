@@ -285,6 +285,10 @@ final class OrConstraint implements VersionConstraint
     {
         $andConstraint = $this->andConstraints[$index];
 
+        if (self::hasInlineAlias($andConstraint)) {
+            return false;
+        }
+
         $intervals = $andConstraint->intervals();
         $explicitStabilities = self::explicitStabilities($andConstraint);
         $inferredStability = self::inferredStability($andConstraint);
@@ -312,6 +316,10 @@ final class OrConstraint implements VersionConstraint
                 return true;
             }
 
+            if (self::hasInlineAlias($otherAndConstraint)) {
+                return true;
+            }
+
             if (!$intervals->equals($otherIntervals)) {
                 return true;
             }
@@ -321,6 +329,17 @@ final class OrConstraint implements VersionConstraint
             }
 
             if (0 < $otherInferredStability->compare($inferredStability)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static function hasInlineAlias(AndConstraint $andConstraint): bool
+    {
+        foreach ($andConstraint->singleVersionConstraints() as $singleVersionConstraint) {
+            if ($singleVersionConstraint instanceof InlineAliasVersionConstraint) {
                 return true;
             }
         }
