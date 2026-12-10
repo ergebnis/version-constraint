@@ -179,13 +179,16 @@ final class OrConstraint implements VersionConstraint
         return $changed;
     }
 
-    public function withoutRedundantAndConstraints(): self
+    /**
+     * @throws InvalidAndConstraintPreference
+     */
+    public function withoutRedundantAndConstraints(AndConstraintPreference $andConstraintPreference): self
     {
         $andConstraints = [];
         $separators = [];
 
         foreach ($this->andConstraints as $index => $andConstraint) {
-            if ($this->isRedundant($index)) {
+            if ($this->isRedundant($index, $andConstraintPreference)) {
                 continue;
             }
 
@@ -281,8 +284,13 @@ final class OrConstraint implements VersionConstraint
         return $value;
     }
 
-    private function isRedundant(int $index): bool
-    {
+    /**
+     * @throws InvalidAndConstraintPreference
+     */
+    private function isRedundant(
+        int $index,
+        AndConstraintPreference $andConstraintPreference
+    ): bool {
         $andConstraint = $this->andConstraints[$index];
 
         if (self::hasInlineAlias($andConstraint)) {
@@ -293,7 +301,9 @@ final class OrConstraint implements VersionConstraint
         $explicitStabilities = self::explicitStabilities($andConstraint);
         $inferredStability = self::inferredStability($andConstraint);
 
-        foreach ($this->andConstraints as $otherIndex => $otherAndConstraint) {
+        $equivalentAndConstraints = [];
+
+        foreach ($this->andConstraints as $otherAndConstraint) {
             $otherIntervals = $otherAndConstraint->intervals();
 
             if (!$intervals->isSubsetOf($otherIntervals)) {
@@ -312,14 +322,6 @@ final class OrConstraint implements VersionConstraint
                 continue;
             }
 
-            if ($otherIndex < $index) {
-                return true;
-            }
-
-            if (self::hasInlineAlias($otherAndConstraint)) {
-                return true;
-            }
-
             if (!$intervals->equals($otherIntervals)) {
                 return true;
             }
@@ -331,9 +333,25 @@ final class OrConstraint implements VersionConstraint
             if (0 < $otherInferredStability->compare($inferredStability)) {
                 return true;
             }
+
+            if (self::hasInlineAlias($otherAndConstraint)) {
+                return true;
+            }
+
+            $equivalentAndConstraints[] = $otherAndConstraint;
         }
 
-        return false;
+        if (1 === \count($equivalentAndConstraints)) {
+            return false;
+        }
+
+        $preferredAndConstraint = $andConstraintPreference->preferred(...$equivalentAndConstraints);
+
+        if (!\in_array($preferredAndConstraint, $equivalentAndConstraints, true)) {
+            throw InvalidAndConstraintPreference::returnedAndConstraintThatWasNotPassed($andConstraintPreference);
+        }
+
+        return $preferredAndConstraint !== $andConstraint;
     }
 
     private static function hasInlineAlias(AndConstraint $andConstraint): bool

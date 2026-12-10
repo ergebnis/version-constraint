@@ -61,6 +61,7 @@ For a full diff see [`dc5f5d1...main`][dc5f5d1...main].
 - Added `Composer\Version::stability()` ([#619]), by [@localheinz]
 - Added `Composer\Intervals::compare()` ([#620]), by [@localheinz]
 - Added `Composer\OrConstraint::withSortedAndConstraints()` and `Composer\SortDirection` ([#621]), by [@localheinz]
+- Added `Composer\AndConstraintPreference`, `Composer\InvalidAndConstraintPreference`, and `Composer\PreferSimplerAndConstraint` ([#624]), by [@localheinz]
 
 ### Changed
 
@@ -122,5 +123,6 @@ For a full diff see [`dc5f5d1...main`][dc5f5d1...main].
 [#619]: https://github.com/ergebnis/version-constraint/pull/619
 [#620]: https://github.com/ergebnis/version-constraint/pull/620
 [#621]: https://github.com/ergebnis/version-constraint/pull/621
+[#624]: https://github.com/ergebnis/version-constraint/pull/624
 
 [@localheinz]: https://github.com/localheinz
