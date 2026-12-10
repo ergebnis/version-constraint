@@ -52,6 +52,10 @@ final class NumericVersion
 
     public function withPrecision(NumericVersionPrecision $numericVersionPrecision): self
     {
+        if (!$this->version->isNumeric()) {
+            return $this;
+        }
+
         $value = $this->version->toString();
 
         $prefixLength = \strspn(
