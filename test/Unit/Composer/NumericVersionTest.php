@@ -82,16 +82,6 @@ final class NumericVersionTest extends Framework\TestCase
     public static function provideValueNumericVersionPrecisionAndExpectedValue(): iterable
     {
         $values = [
-            'branch-lengthened' => [
-                '1.x-dev',
-                Composer\NumericVersionPrecision::minor(),
-                '1.0.x-dev',
-            ],
-            'branch-shortened' => [
-                '1.2.3.x-dev',
-                Composer\NumericVersionPrecision::minor(),
-                '1.2.x-dev',
-            ],
             'build-metadata' => [
                 '1.2.3+build',
                 Composer\NumericVersionPrecision::minor(),
@@ -187,6 +177,54 @@ final class NumericVersionTest extends Framework\TestCase
             'prefix-and-modifier' => [
                 'v1.2-beta1',
                 Composer\NumericVersionPrecision::minor(),
+            ],
+        ];
+
+        foreach ($values as $key => [$value, $numericVersionPrecision]) {
+            yield $key => [
+                $value,
+                $numericVersionPrecision,
+            ];
+        }
+    }
+
+    /**
+     * @dataProvider provideValueThatIsNotNumericAndNumericVersionPrecision
+     */
+    public function testWithPrecisionReturnsSameNumericVersionWhenVersionIsNotNumeric(
+        string $value,
+        Composer\NumericVersionPrecision $numericVersionPrecision
+    ): void {
+        $numericVersion = Composer\NumericVersion::fromString($value);
+
+        self::assertSame($numericVersion, $numericVersion->withPrecision($numericVersionPrecision));
+    }
+
+    /**
+     * @return \Generator<string, array{0: string, 1: Composer\NumericVersionPrecision}>
+     */
+    public static function provideValueThatIsNotNumericAndNumericVersionPrecision(): iterable
+    {
+        $values = [
+            'date-without-separators-lengthened' => [
+                '20231231',
+                Composer\NumericVersionPrecision::minor(),
+            ],
+            'numeric-branch-lengthened' => [
+                '1.x-dev',
+                Composer\NumericVersionPrecision::minor(),
+            ],
+            'numeric-branch-shortened' => [
+                '1.2.3.x-dev',
+                Composer\NumericVersionPrecision::minor(),
+            ],
+            'numeric-branch-with-asterisk-lengthened' => [
+                '1.*-dev',
+                Composer\NumericVersionPrecision::patch(),
+            ],
+            'numeric-branch-with-prefix-shortened' => [
+                'v1.2.x-dev',
+                Composer\NumericVersionPrecision::major(),
             ],
         ];
 
