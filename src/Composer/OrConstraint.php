@@ -206,6 +206,54 @@ final class OrConstraint implements VersionConstraint
         );
     }
 
+    public function withSortedAndConstraints(SortDirection $sortDirection): self
+    {
+        $compare = static function (AndConstraint $a, AndConstraint $b): int {
+            return self::compareAndConstraints(
+                $a,
+                $b,
+            );
+        };
+
+        if ($sortDirection->equals(SortDirection::descending())) {
+            $compare = static function (AndConstraint $a, AndConstraint $b): int {
+                return self::compareAndConstraints(
+                    $b,
+                    $a,
+                );
+            };
+        }
+
+        $andConstraints = $this->andConstraints;
+
+        \usort($andConstraints, $compare);
+
+        if ($andConstraints === $this->andConstraints) {
+            return $this;
+        }
+
+        return new self(
+            $andConstraints,
+            $this->separators,
+        );
+    }
+
+    private static function compareAndConstraints(
+        AndConstraint $a,
+        AndConstraint $b
+    ): int {
+        $result = $a->intervals()->compare($b->intervals());
+
+        if (0 !== $result) {
+            return $result;
+        }
+
+        return \strcmp(
+            $a->toString(),
+            $b->toString(),
+        );
+    }
+
     /**
      * @param list<AndConstraint>     $andConstraints
      * @param array<int, OrSeparator> $separators

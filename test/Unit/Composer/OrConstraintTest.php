@@ -44,6 +44,7 @@ use PHPUnit\Framework;
  * @uses \Ergebnis\VersionConstraint\Composer\OrConstraint
  * @uses \Ergebnis\VersionConstraint\Composer\OrSeparator
  * @uses \Ergebnis\VersionConstraint\Composer\SingleVersionConstraintParser
+ * @uses \Ergebnis\VersionConstraint\Composer\SortDirection
  * @uses \Ergebnis\VersionConstraint\Composer\StabilityFlag
  * @uses \Ergebnis\VersionConstraint\Composer\StabilityFlagVersionConstraint
  * @uses \Ergebnis\VersionConstraint\Composer\TildeVersionRange
@@ -419,6 +420,171 @@ final class OrConstraintTest extends Framework\TestCase
 
         foreach ($values as $key => [$value, $expectedValue]) {
             yield $key => [
+                $value,
+                $expectedValue,
+            ];
+        }
+    }
+
+    /**
+     * @dataProvider provideSortDirectionAndValueWithSortedAndConstraints
+     */
+    public function testWithSortedAndConstraintsReturnsSameOrConstraintWhenAndConstraintsAreSorted(
+        Composer\SortDirection $sortDirection,
+        string $value
+    ): void {
+        $orConstraint = Composer\OrConstraint::fromString($value);
+
+        self::assertSame($orConstraint, $orConstraint->withSortedAndConstraints($sortDirection));
+    }
+
+    /**
+     * @return \Generator<string, array{0: Composer\SortDirection, 1: string}>
+     */
+    public static function provideSortDirectionAndValueWithSortedAndConstraints(): iterable
+    {
+        $values = [
+            'ascending-and-constraints-covering-different-versions' => [
+                Composer\SortDirection::ascending(),
+                '^1.0 || ^2.0',
+            ],
+            'ascending-and-constraints-covering-same-versions' => [
+                Composer\SortDirection::ascending(),
+                '^1.0 || ^1.0.0',
+            ],
+            'ascending-and-constraints-with-branch' => [
+                Composer\SortDirection::ascending(),
+                '^1.0 || dev-main',
+            ],
+            'ascending-identical-and-constraints' => [
+                Composer\SortDirection::ascending(),
+                '^1.0 || ^1.0',
+            ],
+            'ascending-one-and-constraint' => [
+                Composer\SortDirection::ascending(),
+                '^1.0',
+            ],
+            'descending-and-constraints-covering-different-versions' => [
+                Composer\SortDirection::descending(),
+                '^2.0 || ^1.0',
+            ],
+            'descending-and-constraints-covering-same-versions' => [
+                Composer\SortDirection::descending(),
+                '^1.0.0 || ^1.0',
+            ],
+            'descending-and-constraints-with-branch' => [
+                Composer\SortDirection::descending(),
+                'dev-main || ^1.0',
+            ],
+            'descending-identical-and-constraints' => [
+                Composer\SortDirection::descending(),
+                '^1.0 || ^1.0',
+            ],
+            'descending-one-and-constraint' => [
+                Composer\SortDirection::descending(),
+                '^1.0',
+            ],
+        ];
+
+        foreach ($values as $key => [$sortDirection, $value]) {
+            yield $key => [
+                $sortDirection,
+                $value,
+            ];
+        }
+    }
+
+    /**
+     * @dataProvider provideSortDirectionValueAndExpectedValueWithSortedAndConstraints
+     */
+    public function testWithSortedAndConstraintsReturnsOrConstraintWithSortedAndConstraints(
+        Composer\SortDirection $sortDirection,
+        string $value,
+        string $expectedValue
+    ): void {
+        $orConstraint = Composer\OrConstraint::fromString($value);
+
+        $mutated = $orConstraint->withSortedAndConstraints($sortDirection);
+
+        self::assertNotSame($orConstraint, $mutated);
+        self::assertSame($expectedValue, $mutated->toString());
+    }
+
+    /**
+     * @dataProvider provideSortDirectionValueAndExpectedValueWithSortedAndConstraints
+     */
+    public function testWithSortedAndConstraintsReturnsOrConstraintWithEqualIntervals(
+        Composer\SortDirection $sortDirection,
+        string $value
+    ): void {
+        $orConstraint = Composer\OrConstraint::fromString($value);
+
+        $mutated = $orConstraint->withSortedAndConstraints($sortDirection);
+
+        self::assertTrue($mutated->intervals()->equals($orConstraint->intervals()));
+    }
+
+    /**
+     * @return \Generator<string, array{0: Composer\SortDirection, 1: string, 2: string}>
+     */
+    public static function provideSortDirectionValueAndExpectedValueWithSortedAndConstraints(): iterable
+    {
+        $values = [
+            'ascending-and-constraints-covering-different-versions' => [
+                Composer\SortDirection::ascending(),
+                '^2.0 || ^1.0',
+                '^1.0 || ^2.0',
+            ],
+            'ascending-and-constraints-covering-same-versions' => [
+                Composer\SortDirection::ascending(),
+                '^1.0.0 || ^1.0',
+                '^1.0 || ^1.0.0',
+            ],
+            'ascending-and-constraints-with-branch' => [
+                Composer\SortDirection::ascending(),
+                'dev-main || ^1.0',
+                '^1.0 || dev-main',
+            ],
+            'ascending-and-constraints-with-separators' => [
+                Composer\SortDirection::ascending(),
+                '^5.0 | dev-main || ^4.0',
+                '^4.0 | ^5.0 || dev-main',
+            ],
+            'ascending-many-and-constraints' => [
+                Composer\SortDirection::ascending(),
+                'dev-main || ^5.0 || <2.0 || ^4.0 || 1.0.0-beta',
+                '<2.0 || 1.0.0-beta || ^4.0 || ^5.0 || dev-main',
+            ],
+            'descending-and-constraints-covering-different-versions' => [
+                Composer\SortDirection::descending(),
+                '^1.0 || ^2.0',
+                '^2.0 || ^1.0',
+            ],
+            'descending-and-constraints-covering-same-versions' => [
+                Composer\SortDirection::descending(),
+                '^1.0 || ^1.0.0',
+                '^1.0.0 || ^1.0',
+            ],
+            'descending-and-constraints-with-branch' => [
+                Composer\SortDirection::descending(),
+                '^1.0 || dev-main',
+                'dev-main || ^1.0',
+            ],
+            'descending-and-constraints-with-separators' => [
+                Composer\SortDirection::descending(),
+                '^4.0 | dev-main || ^5.0',
+                'dev-main | ^5.0 || ^4.0',
+            ],
+            'descending-many-and-constraints' => [
+                Composer\SortDirection::descending(),
+                'dev-main || ^5.0 || <2.0 || ^4.0 || 1.0.0-beta',
+                'dev-main || ^5.0 || ^4.0 || 1.0.0-beta || <2.0',
+            ],
+        ];
+
+        foreach ($values as $key => [$sortDirection, $value, $expectedValue]) {
+            yield $key => [
+                $sortDirection,
                 $value,
                 $expectedValue,
             ];
