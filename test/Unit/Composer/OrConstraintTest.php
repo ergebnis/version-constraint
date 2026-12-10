@@ -251,4 +251,177 @@ final class OrConstraintTest extends Framework\TestCase
 
         self::assertTrue($mutated->intervals()->equals($orConstraint->intervals()));
     }
+
+    /**
+     * @dataProvider provideValueWithoutRedundantAndConstraints
+     */
+    public function testWithoutRedundantAndConstraintsReturnsSameOrConstraintWhenAndConstraintsAreNotRedundant(string $value): void
+    {
+        $orConstraint = Composer\OrConstraint::fromString($value);
+
+        self::assertSame($orConstraint, $orConstraint->withoutRedundantAndConstraints());
+    }
+
+    /**
+     * @return \Generator<string, array{0: string}>
+     */
+    public static function provideValueWithoutRedundantAndConstraints(): iterable
+    {
+        $values = [
+            'and-constraint-with-abbreviated-alpha-version-covered-by-stable-and-constraint' => '1.0.0-a1 || ^1.0',
+            'and-constraint-with-abbreviated-beta-version-covered-by-stable-and-constraint' => '1.0.0-b1 || ^1.0',
+            'and-constraint-with-alpha-comparison-covered-by-stable-and-constraint' => '>=1.0.0-alpha1 <2.0 || ^1.0',
+            'and-constraint-with-alpha-version-covered-by-stable-and-constraint' => '1.0.0-alpha1 || ^1.0',
+            'and-constraint-with-beta-caret-covered-by-stable-and-constraint' => '^1.0-beta || ^1.0',
+            'and-constraint-with-beta-version-covered-by-stable-and-constraint' => '1.0.0-beta1 || ^1.0',
+            'and-constraint-with-dev-version-and-commit-reference-covered-by-stable-and-constraint' => '1.0.x-dev#abc123 || ^1.0',
+            'and-constraint-with-dev-version-covered-by-stable-and-constraint' => '1.0.x-dev || ^1.0',
+            'and-constraint-with-dot-dev-version-covered-by-stable-and-constraint' => '1.0.0.dev || ^1.0',
+            'and-constraint-with-inline-alias-of-beta-version-covered-by-stable-and-constraint' => '1.0.0-beta1 as 1.0.0 || ^1.0',
+            'and-constraint-with-less-stable-stability-flag-first-covered-by-and-constraint-with-more-stable-stability-flag' => '>=1.0@dev <1.5@beta || ^1.0@beta',
+            'and-constraint-with-less-stable-stability-flag-last-covered-by-and-constraint-with-more-stable-stability-flag' => '>=1.0@beta <1.5@dev || ^1.0@beta',
+            'and-constraint-with-less-stable-version-first-covered-by-and-constraint-with-more-stable-version' => '>=1.0.0-alpha1 <1.5.0-beta1 || ^1.0-beta',
+            'and-constraint-with-less-stable-version-last-covered-by-and-constraint-with-more-stable-version' => '>=1.0.0-beta1 <1.5.0-alpha1 || ^1.0-beta',
+            'and-constraint-with-rc-version-covered-by-stable-and-constraint' => '1.0.0-RC1 || ^1.0',
+            'and-constraint-with-stability-flag-covered-by-and-constraint-with-more-stable-stability-flag' => '^1.2@dev || ^1.0@beta',
+            'and-constraint-with-stability-flag-covered-by-and-constraint-without-stability-flag' => '^1.2@beta || ^1.0',
+            'and-constraints-covering-different-versions' => '^1.0 || ^2.0',
+            'and-constraints-overlapping' => '>=1.0 <1.5 || >=1.2 <2.0',
+            'one-and-constraint' => '^1.0',
+            'stable-and-constraint-covering-and-constraint-with-beta-version' => '^1.0 || 1.0.0-beta1',
+        ];
+
+        foreach ($values as $key => $value) {
+            yield $key => [
+                $value,
+            ];
+        }
+    }
+
+    /**
+     * @dataProvider provideValueAndExpectedValueWithoutRedundantAndConstraints
+     */
+    public function testWithoutRedundantAndConstraintsReturnsOrConstraintWithoutRedundantAndConstraints(
+        string $value,
+        string $expectedValue
+    ): void {
+        $orConstraint = Composer\OrConstraint::fromString($value);
+
+        $mutated = $orConstraint->withoutRedundantAndConstraints();
+
+        self::assertNotSame($orConstraint, $mutated);
+        self::assertSame($expectedValue, $mutated->toString());
+    }
+
+    /**
+     * @dataProvider provideValueAndExpectedValueWithoutRedundantAndConstraints
+     */
+    public function testWithoutRedundantAndConstraintsReturnsOrConstraintWithEqualIntervals(string $value): void
+    {
+        $orConstraint = Composer\OrConstraint::fromString($value);
+
+        $mutated = $orConstraint->withoutRedundantAndConstraints();
+
+        self::assertTrue($mutated->intervals()->equals($orConstraint->intervals()));
+    }
+
+    /**
+     * @return \Generator<string, array{0: string, 1: string}>
+     */
+    public static function provideValueAndExpectedValueWithoutRedundantAndConstraints(): iterable
+    {
+        $values = [
+            'and-constraint-covered-by-and-constraint-with-more-stable-stability-flag-and-by-and-constraint-with-less-stable-stability-flag' => [
+                '^1.2@beta || ^1.0 || ^1.0@dev',
+                '^1.0@dev',
+            ],
+            'and-constraint-covered-by-earlier-and-constraint' => [
+                '^1.0 || ^1.2',
+                '^1.0',
+            ],
+            'and-constraint-covered-by-later-and-constraint' => [
+                '^1.2 || ^1.0',
+                '^1.0',
+            ],
+            'and-constraint-covered-by-later-and-constraint-after-and-constraint-covering-other-versions' => [
+                '^2.0 || ^1.2 || ^1.0',
+                '^2.0 || ^1.0',
+            ],
+            'and-constraint-covered-by-stable-and-constraint-and-by-and-constraint-with-same-inferred-stability' => [
+                '1.0.0-beta1 || ^1.0 || ^1.0-beta',
+                '^1.0 || ^1.0-beta',
+            ],
+            'and-constraint-with-patch-version-covered-by-later-and-constraint' => [
+                '1.0.0-p1 || ^1.0',
+                '^1.0',
+            ],
+            'and-constraint-with-stability-flag-covered-by-and-constraint-with-less-stable-stability-flag' => [
+                '^1.2@beta || ^1.0@dev',
+                '^1.0@dev',
+            ],
+            'and-constraint-with-stable-modifier-covered-by-later-and-constraint' => [
+                '1.0.0-stable || ^1.0',
+                '^1.0',
+            ],
+            'and-constraint-with-stable-version-covered-by-and-constraint-with-dev-version' => [
+                'master || dev-master',
+                'dev-master',
+            ],
+            'and-constraint-without-stability-flag-covered-by-earlier-and-constraint-with-stability-flag' => [
+                '^1.0@dev || ^1.0',
+                '^1.0@dev',
+            ],
+            'and-constraint-without-stability-flag-covered-by-later-and-constraint-with-stability-flag' => [
+                '^1.0 || ^1.0@dev',
+                '^1.0@dev',
+            ],
+            'and-constraint-without-stability-flag-covered-by-later-and-constraint-with-stable-stability-flag' => [
+                '^1.0 || ^1.0@stable',
+                '^1.0@stable',
+            ],
+            'and-constraints-covered-in-chain' => [
+                '^1.4 || ^1.2 || ^1.0',
+                '^1.0',
+            ],
+            'and-constraints-covering-same-versions' => [
+                '^1.0 || ^1.0',
+                '^1.0',
+            ],
+            'and-constraints-covering-same-versions-written-differently' => [
+                '~1.0 || ^1.0 || >=1.0 <2.0',
+                '~1.0',
+            ],
+            'and-constraints-with-inline-alias' => [
+                'dev-main as 1.0.x-dev || dev-main',
+                'dev-main as 1.0.x-dev',
+            ],
+            'and-constraints-with-same-stability-flag' => [
+                '^1.0@dev || ^1.0@dev',
+                '^1.0@dev',
+            ],
+            'any-version-constraint' => [
+                '^1.0 || *',
+                '*',
+            ],
+            'branches-covering-same-versions' => [
+                'dev-main || dev-main',
+                'dev-main',
+            ],
+            'separators-as-written-when-first-and-constraint-is-redundant' => [
+                '^1.2 | ^1.0 || ^2.0',
+                '^1.0 || ^2.0',
+            ],
+            'separators-as-written-when-last-and-constraint-is-redundant' => [
+                '^1.0|^2.0 || ^2.1',
+                '^1.0|^2.0',
+            ],
+        ];
+
+        foreach ($values as $key => [$value, $expectedValue]) {
+            yield $key => [
+                $value,
+                $expectedValue,
+            ];
+        }
+    }
 }

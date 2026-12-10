@@ -179,6 +179,33 @@ final class OrConstraint implements VersionConstraint
         return $changed;
     }
 
+    public function withoutRedundantAndConstraints(): self
+    {
+        $andConstraints = [];
+        $separators = [];
+
+        foreach ($this->andConstraints as $index => $andConstraint) {
+            if ($this->isRedundant($index)) {
+                continue;
+            }
+
+            if ([] !== $andConstraints) {
+                $separators[] = $this->separators[$index - 1];
+            }
+
+            $andConstraints[] = $andConstraint;
+        }
+
+        if (\count($andConstraints) === \count($this->andConstraints)) {
+            return $this;
+        }
+
+        return new self(
+            $andConstraints,
+            $separators,
+        );
+    }
+
     /**
      * @param list<AndConstraint>     $andConstraints
      * @param array<int, OrSeparator> $separators
@@ -204,5 +231,161 @@ final class OrConstraint implements VersionConstraint
         }
 
         return $value;
+    }
+
+    private function isRedundant(int $index): bool
+    {
+        $andConstraint = $this->andConstraints[$index];
+
+        $intervals = $andConstraint->intervals();
+        $explicitStabilities = self::explicitStabilities($andConstraint);
+        $inferredStability = self::inferredStability($andConstraint);
+
+        foreach ($this->andConstraints as $otherIndex => $otherAndConstraint) {
+            $otherIntervals = $otherAndConstraint->intervals();
+
+            if (!$intervals->isSubsetOf($otherIntervals)) {
+                continue;
+            }
+
+            $otherExplicitStabilities = self::explicitStabilities($otherAndConstraint);
+
+            if (!self::isAtLeastAsUnstable($otherExplicitStabilities, $explicitStabilities)) {
+                continue;
+            }
+
+            $otherInferredStability = self::inferredStability($otherAndConstraint);
+
+            if (0 > $otherInferredStability->compare($inferredStability)) {
+                continue;
+            }
+
+            if ($otherIndex < $index) {
+                return true;
+            }
+
+            if (!$intervals->equals($otherIntervals)) {
+                return true;
+            }
+
+            if (!self::isAtLeastAsUnstable($explicitStabilities, $otherExplicitStabilities)) {
+                return true;
+            }
+
+            if (0 < $otherInferredStability->compare($inferredStability)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * @return list<Stability>
+     */
+    private static function explicitStabilities(AndConstraint $andConstraint): array
+    {
+        $explicitStabilities = [];
+
+        foreach ($andConstraint->singleVersionConstraints() as $singleVersionConstraint) {
+            if ($singleVersionConstraint instanceof StabilityFlagVersionConstraint) {
+                $explicitStabilities[] = $singleVersionConstraint->stabilityFlag()->toStability();
+            }
+        }
+
+        return self::sort($explicitStabilities);
+    }
+
+    /**
+     * @param list<Stability> $one
+     * @param list<Stability> $two
+     */
+    private static function isAtLeastAsUnstable(
+        array $one,
+        array $two
+    ): bool {
+        if ([] === $two) {
+            return true;
+        }
+
+        if ([] === $one) {
+            return false;
+        }
+
+        return 0 <= \end($one)->compare(\end($two));
+    }
+
+    private static function inferredStability(AndConstraint $andConstraint): Stability
+    {
+        $inferredStabilities = [
+            Stability::stable(),
+        ];
+
+        foreach ($andConstraint->singleVersionConstraints() as $singleVersionConstraint) {
+            $value = $singleVersionConstraint->toString();
+
+            if (1 === \preg_match('{^(?P<version>[^,\s@]+) as .+$}', $value, $matches)) {
+                $value = $matches['version'];
+            }
+
+            if (1 === \preg_match('{^[^,\s@]+$}', $value)) {
+                $inferredStabilities[] = self::parseStability($value);
+            }
+        }
+
+        $inferredStabilities = self::sort($inferredStabilities);
+
+        return $inferredStabilities[\count($inferredStabilities) - 1];
+    }
+
+    /**
+     * @param list<Stability> $stabilities
+     *
+     * @return list<Stability>
+     */
+    private static function sort(array $stabilities): array
+    {
+        \usort($stabilities, static function (Stability $one, Stability $two): int {
+            return $one->compare($two);
+        });
+
+        return $stabilities;
+    }
+
+    private static function parseStability(string $value): Stability
+    {
+        if (1 === \preg_match('{^(?P<version>[^#]*)#.+$}', $value, $matches)) {
+            $value = $matches['version'];
+        }
+
+        if (0 === \strpos($value, 'dev-')) {
+            return Stability::dev();
+        }
+
+        if (1 === \preg_match('{(?:[._-]?(?P<modifier>stable|beta|b|rc|alpha|a|patch|pl|p)(?:[.-]?\d+)*+)?(?P<dev>[.-]?dev)?(?:\+.*)?$}', \strtolower($value), $matches, \PREG_UNMATCHED_AS_NULL)) {
+            if (null !== $matches['dev']) {
+                return Stability::dev();
+            }
+
+            if (
+                'beta' === $matches['modifier']
+                || 'b' === $matches['modifier']
+            ) {
+                return Stability::beta();
+            }
+
+            if (
+                'alpha' === $matches['modifier']
+                || 'a' === $matches['modifier']
+            ) {
+                return Stability::alpha();
+            }
+
+            if ('rc' === $matches['modifier']) {
+                return Stability::rc();
+            }
+        }
+
+        return Stability::stable();
     }
 }
