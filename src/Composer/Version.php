@@ -158,6 +158,24 @@ final class Version
         return self::KIND_NAMED_BRANCH === $this->kind;
     }
 
+    public function stability(): Stability
+    {
+        $normalizedVersion = $this->normalizedVersion->toString();
+
+        if (
+            0 === \strpos($normalizedVersion, 'dev-')
+            || '-dev' === \substr($normalizedVersion, -4)
+        ) {
+            return Stability::dev();
+        }
+
+        if (1 === \preg_match('{-(?P<stability>RC|beta|alpha)(?:[.-]?\d+)*$}', $normalizedVersion, $matches)) {
+            return Stability::fromString($matches['stability']);
+        }
+
+        return Stability::stable();
+    }
+
     /**
      * @throws InvalidNumericVersion
      */

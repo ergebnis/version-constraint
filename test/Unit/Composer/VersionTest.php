@@ -25,6 +25,7 @@ use PHPUnit\Framework;
  * @uses \Ergebnis\VersionConstraint\Composer\NormalizedVersion
  * @uses \Ergebnis\VersionConstraint\Composer\NumericVersion
  * @uses \Ergebnis\VersionConstraint\Composer\Pattern
+ * @uses \Ergebnis\VersionConstraint\Composer\Stability
  */
 final class VersionTest extends Framework\TestCase
 {
@@ -223,6 +224,132 @@ final class VersionTest extends Framework\TestCase
                 $value,
             ];
         }
+    }
+
+    /**
+     * @dataProvider provideValueAndExpectedStability
+     */
+    public function testStabilityReturnsStability(
+        string $value,
+        Composer\Stability $expectedStability
+    ): void {
+        $version = Composer\Version::fromString($value);
+
+        self::assertEquals($expectedStability, $version->stability());
+    }
+
+    /**
+     * @return \Generator<string, array{0: string, 1: Composer\Stability}>
+     */
+    public static function provideValueAndExpectedStability(): iterable
+    {
+        $values = [
+            'alpha' => [
+                '1.0.0-alpha1',
+                Composer\Stability::alpha(),
+            ],
+            'alpha-abbreviated' => [
+                '1.0.0-a1',
+                Composer\Stability::alpha(),
+            ],
+            'beta' => [
+                '1.0.0-beta1',
+                Composer\Stability::beta(),
+            ],
+            'beta-abbreviated' => [
+                '1.0.0-b1',
+                Composer\Stability::beta(),
+            ],
+            'beta-dev' => [
+                '1.0.0-beta1-dev',
+                Composer\Stability::dev(),
+            ],
+            'beta-with-dotted-number' => [
+                '1.2-beta1.2.3',
+                Composer\Stability::beta(),
+            ],
+            'beta-without-number' => [
+                '1.0.0-beta',
+                Composer\Stability::beta(),
+            ],
+            'date' => [
+                '20100102',
+                Composer\Stability::stable(),
+            ],
+            'named-branch' => [
+                'dev-main',
+                Composer\Stability::dev(),
+            ],
+            'named-branch-with-dev-suffix' => [
+                'main-dev',
+                Composer\Stability::dev(),
+            ],
+            'named-branch-without-prefix' => [
+                'master',
+                Composer\Stability::dev(),
+            ],
+            'numeric-branch' => [
+                '1.x-dev',
+                Composer\Stability::dev(),
+            ],
+            'patch' => [
+                '1.0.0-patch1',
+                Composer\Stability::stable(),
+            ],
+            'patch-abbreviated' => [
+                '1.0.0-p1',
+                Composer\Stability::stable(),
+            ],
+            'rc' => [
+                '1.0.0-RC1',
+                Composer\Stability::rc(),
+            ],
+            'rc-lowercase' => [
+                '1.0.0-rc1',
+                Composer\Stability::rc(),
+            ],
+            'rc-with-build-metadata' => [
+                '1.0.0-RC1+build',
+                Composer\Stability::rc(),
+            ],
+            'rc-with-dotted-number' => [
+                '1.0.0-RC1.2',
+                Composer\Stability::rc(),
+            ],
+            'stable' => [
+                '1.0.0',
+                Composer\Stability::stable(),
+            ],
+            'stable-with-build-metadata' => [
+                '1.0.0+build',
+                Composer\Stability::stable(),
+            ],
+            'stable-with-prefix' => [
+                'v1.0.0',
+                Composer\Stability::stable(),
+            ],
+        ];
+
+        foreach ($values as $key => [$value, $expectedStability]) {
+            yield $key => [
+                $value,
+                $expectedStability,
+            ];
+        }
+    }
+
+    /**
+     * @dataProvider \Ergebnis\VersionConstraint\Test\DataProvider\Composer\VersionProvider::validBranchesWithDevSuffix
+     * @dataProvider \Ergebnis\VersionConstraint\Test\DataProvider\Composer\VersionProvider::validButNotNumeric
+     * @dataProvider \Ergebnis\VersionConstraint\Test\DataProvider\Composer\VersionProvider::validNumeric
+     */
+    public function testStabilityReturnsStabilityComposerParsesFromNormalizedVersion(string $value): void
+    {
+        $version = Composer\Version::fromString($value);
+
+        $expectedStability = Composer\Stability::fromString(Semver\VersionParser::parseStability($version->toNormalizedVersion()->toString()));
+
+        self::assertEquals($expectedStability, $version->stability());
     }
 
     /**

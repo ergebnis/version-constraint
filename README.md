@@ -96,6 +96,22 @@ if ($version->isNumeric()) {
 echo $versionConstraint->toString(); // >=1.2
 ```
 
+##### Tell the stability of a `Composer\Version`
+
+```php
+<?php
+
+declare(strict_types=1);
+
+use Ergebnis\VersionConstraint;
+
+$version = VersionConstraint\Composer\Version::fromString('1.2.0-b1');
+
+echo $version->stability()->toString(); // beta
+```
+
+`Composer\Version::stability()` returns the `Composer\Stability` of the normalized version, the way Composer determines the stability of a package version: `'dev'` for branches and versions with a `-dev` suffix, `'RC'`, `'beta'`, or `'alpha'` for versions with such a modifier, and `'stable'` otherwise, also for patch versions such as `'1.2.0-p1'`.
+
 #### `Composer\NormalizedVersion`
 
 ##### Compare two `Composer\NormalizedVersion`s
