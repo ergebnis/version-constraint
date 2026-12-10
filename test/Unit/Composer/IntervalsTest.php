@@ -414,6 +414,188 @@ final class IntervalsTest extends Framework\TestCase
     }
 
     /**
+     * @dataProvider provideVersionConstraintWithSmallerIntervalsAndVersionConstraintWithGreaterIntervals
+     */
+    public function testCompareReturnsMinusOneWhenIntervalsAreSmaller(
+        Composer\VersionConstraint $versionConstraintWithSmallerIntervals,
+        Composer\VersionConstraint $versionConstraintWithGreaterIntervals
+    ): void {
+        self::assertSame(-1, $versionConstraintWithSmallerIntervals->intervals()->compare($versionConstraintWithGreaterIntervals->intervals()));
+    }
+
+    /**
+     * @dataProvider provideVersionConstraintWithSmallerIntervalsAndVersionConstraintWithGreaterIntervals
+     */
+    public function testCompareReturnsOneWhenIntervalsAreGreater(
+        Composer\VersionConstraint $versionConstraintWithSmallerIntervals,
+        Composer\VersionConstraint $versionConstraintWithGreaterIntervals
+    ): void {
+        self::assertSame(1, $versionConstraintWithGreaterIntervals->intervals()->compare($versionConstraintWithSmallerIntervals->intervals()));
+    }
+
+    /**
+     * @return \Generator<string, array{0: Composer\VersionConstraint, 1: Composer\VersionConstraint}>
+     */
+    public static function provideVersionConstraintWithSmallerIntervalsAndVersionConstraintWithGreaterIntervals(): iterable
+    {
+        $parser = new Composer\RegularExpressionVersionConstraintParser();
+
+        $values = [
+            'beta-before-stable' => [
+                $parser->parse('1.0.0-beta'),
+                $parser->parse('1.0.0'),
+            ],
+            'branch-names-ascending' => [
+                $parser->parse('dev-a'),
+                $parser->parse('dev-b'),
+            ],
+            'branch-names-ascending-when-written-descending' => [
+                $parser->parse('dev-c || dev-a'),
+                $parser->parse('dev-b || dev-c'),
+            ],
+            'branch-names-in-natural-order' => [
+                $parser->parse('dev-feature-2'),
+                $parser->parse('dev-feature-10'),
+            ],
+            'branches-after-numeric-intervals' => [
+                $parser->parse('^1.0'),
+                $parser->parse('dev-main'),
+            ],
+            'caret-before-caret' => [
+                $parser->parse('^1.0'),
+                $parser->parse('^2.0'),
+            ],
+            'excluded-branch-names-ascending' => [
+                $parser->parse('!=dev-a'),
+                $parser->parse('!=dev-b'),
+            ],
+            'exclusive-end-after-inclusive-end' => [
+                $parser->parse('<1.0-dev'),
+                $parser->parse('<=1.0-dev'),
+            ],
+            'exclusive-start-after-inclusive-start' => [
+                $parser->parse('>=1.0-dev'),
+                $parser->parse('>1.0-dev'),
+            ],
+            'fewer-branch-names-before-more-branch-names' => [
+                $parser->parse('dev-a'),
+                $parser->parse('dev-a || dev-b'),
+            ],
+            'fewer-intervals-before-more-intervals' => [
+                $parser->parse('<1.0-stable'),
+                $parser->parse('!=1.0'),
+            ],
+            'included-branches-before-excluded-branches' => [
+                $parser->parse('v*'),
+                $parser->parse('*'),
+            ],
+            'less-than-before-greater-than-or-equal' => [
+                $parser->parse('<2.0'),
+                $parser->parse('>=2.0'),
+            ],
+            'narrower-before-wider-with-same-start' => [
+                $parser->parse('~1.2.3'),
+                $parser->parse('^1.2.3'),
+            ],
+            'no-branches-before-branches' => [
+                $parser->parse('^1.0'),
+                $parser->parse('^1.0 || dev-main'),
+            ],
+        ];
+
+        foreach ($values as $key => [$versionConstraintWithSmallerIntervals, $versionConstraintWithGreaterIntervals]) {
+            yield $key => [
+                $versionConstraintWithSmallerIntervals,
+                $versionConstraintWithGreaterIntervals,
+            ];
+        }
+    }
+
+    /**
+     * @dataProvider provideVersionConstraintOneAndTwoWithEqualIntervals
+     */
+    public function testCompareReturnsZeroWhenIntervalsAreEqual(
+        Composer\VersionConstraint $versionConstraintOne,
+        Composer\VersionConstraint $versionConstraintTwo
+    ): void {
+        self::assertSame(0, $versionConstraintOne->intervals()->compare($versionConstraintTwo->intervals()));
+    }
+
+    /**
+     * @dataProvider provideVersionConstraintOneAndTwo
+     */
+    public function testCompareReturnsZeroOnlyWhenEqualsReturnsTrue(
+        Composer\VersionConstraint $versionConstraintOne,
+        Composer\VersionConstraint $versionConstraintTwo
+    ): void {
+        $intervalsOne = $versionConstraintOne->intervals();
+        $intervalsTwo = $versionConstraintTwo->intervals();
+
+        self::assertSame($intervalsOne->equals($intervalsTwo), 0 === $intervalsOne->compare($intervalsTwo));
+    }
+
+    /**
+     * @dataProvider provideVersionConstraintOneAndTwo
+     */
+    public function testCompareIsAntisymmetric(
+        Composer\VersionConstraint $versionConstraintOne,
+        Composer\VersionConstraint $versionConstraintTwo
+    ): void {
+        $intervalsOne = $versionConstraintOne->intervals();
+        $intervalsTwo = $versionConstraintTwo->intervals();
+
+        self::assertSame($intervalsOne->compare($intervalsTwo), -$intervalsTwo->compare($intervalsOne));
+    }
+
+    /**
+     * @return \Generator<string, array{0: Composer\VersionConstraint, 1: Composer\VersionConstraint}>
+     */
+    public static function provideVersionConstraintOneAndTwo(): iterable
+    {
+        $parser = new Composer\RegularExpressionVersionConstraintParser();
+
+        $values = [
+            '*',
+            '!=1.5',
+            '!=dev-main',
+            '1.0 - 2.0',
+            '1.0.0-beta',
+            '1.2.*',
+            '1.2.3',
+            '1.x-dev',
+            '<2.0',
+            '>=2.0',
+            '^1.0',
+            '^1.0 || ^2.0',
+            '^1.0 || dev-main',
+            '^4.1',
+            'dev-a || dev-b',
+            'dev-b || dev-a',
+            'dev-feature-10',
+            'dev-feature-2',
+            'dev-main',
+            'v*',
+            '~1.2.3',
+            '~4.1',
+        ];
+
+        foreach ($values as $one) {
+            foreach ($values as $two) {
+                $key = \sprintf(
+                    '%s and %s',
+                    $one,
+                    $two,
+                );
+
+                yield $key => [
+                    $parser->parse($one),
+                    $parser->parse($two),
+                ];
+            }
+        }
+    }
+
+    /**
      * @return array{numeric: list<array{0: string, 1: string, 2: string, 3: string}>, branches: array{names: list<string>, exclude: bool}}
      */
     private static function composerIntervals(string $value): array

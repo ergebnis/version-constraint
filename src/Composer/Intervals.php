@@ -15,6 +15,14 @@ namespace Ergebnis\VersionConstraint\Composer;
 
 final class Intervals
 {
+    private const END_OPERATOR_ORDER = [
+        '<' => 0,
+        '<=' => 1,
+    ];
+    private const START_OPERATOR_ORDER = [
+        '>' => 1,
+        '>=' => 0,
+    ];
     private NumericIntervals $numericIntervals;
     private Branches $branches;
 
@@ -70,5 +78,136 @@ final class Intervals
         }
 
         return true;
+    }
+
+    public function compare(self $other): int
+    {
+        $result = self::compareNumericIntervals(
+            $this->numericIntervals,
+            $other->numericIntervals,
+        );
+
+        if (0 !== $result) {
+            return $result;
+        }
+
+        return self::compareBranches(
+            $this->branches,
+            $other->branches,
+        );
+    }
+
+    private static function compareNumericIntervals(
+        NumericIntervals $a,
+        NumericIntervals $b
+    ): int {
+        $valuesOfA = $a->values();
+        $valuesOfB = $b->values();
+
+        if (
+            [] === $valuesOfA
+            && [] !== $valuesOfB
+        ) {
+            return 1;
+        }
+
+        if (
+            [] !== $valuesOfA
+            && [] === $valuesOfB
+        ) {
+            return -1;
+        }
+
+        $count = \min(
+            \count($valuesOfA),
+            \count($valuesOfB),
+        );
+
+        for ($index = 0; $count > $index; ++$index) {
+            $result = self::compareBounds(
+                $valuesOfA[$index]->start(),
+                $valuesOfB[$index]->start(),
+                self::START_OPERATOR_ORDER,
+            );
+
+            if (0 !== $result) {
+                return $result;
+            }
+
+            $result = self::compareBounds(
+                $valuesOfA[$index]->end(),
+                $valuesOfB[$index]->end(),
+                self::END_OPERATOR_ORDER,
+            );
+
+            if (0 !== $result) {
+                return $result;
+            }
+        }
+
+        return \count($valuesOfA) <=> \count($valuesOfB);
+    }
+
+    /**
+     * @param array<string, int> $operatorOrder
+     */
+    private static function compareBounds(
+        Bound $a,
+        Bound $b,
+        array $operatorOrder
+    ): int {
+        $result = $a->version()->compare($b->version());
+
+        if (0 !== $result) {
+            return $result;
+        }
+
+        return $operatorOrder[$a->operator()->toString()] <=> $operatorOrder[$b->operator()->toString()];
+    }
+
+    private static function compareBranches(
+        Branches $a,
+        Branches $b
+    ): int {
+        $result = $a->isExclusive() <=> $b->isExclusive();
+
+        if (0 !== $result) {
+            return $result;
+        }
+
+        $namesOfA = self::sortedNames($a);
+        $namesOfB = self::sortedNames($b);
+
+        $count = \min(
+            \count($namesOfA),
+            \count($namesOfB),
+        );
+
+        for ($index = 0; $count > $index; ++$index) {
+            $result = \strnatcmp(
+                $namesOfA[$index],
+                $namesOfB[$index],
+            );
+
+            if (0 !== $result) {
+                return $result <=> 0;
+            }
+        }
+
+        return \count($namesOfA) <=> \count($namesOfB);
+    }
+
+    /**
+     * @return list<string>
+     */
+    private static function sortedNames(Branches $branches): array
+    {
+        $names = \array_map(static function (Branch $branch): string {
+            return $branch->toString();
+        }, $branches->values());
+
+        \sort($names, \SORT_NATURAL);
+
+        return $names;
     }
 }
