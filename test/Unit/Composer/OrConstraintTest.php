@@ -36,6 +36,7 @@ use PHPUnit\Framework;
  * @uses \Ergebnis\VersionConstraint\Composer\InlineAliasSeparator
  * @uses \Ergebnis\VersionConstraint\Composer\InlineAliasVersionConstraint
  * @uses \Ergebnis\VersionConstraint\Composer\InvalidAndConstraint
+ * @uses \Ergebnis\VersionConstraint\Composer\InvalidAndConstraintPreference
  * @uses \Ergebnis\VersionConstraint\Composer\InvalidOrConstraint
  * @uses \Ergebnis\VersionConstraint\Composer\InvalidVersionConstraint
  * @uses \Ergebnis\VersionConstraint\Composer\LessThanOrEqualVersionRange
@@ -43,6 +44,7 @@ use PHPUnit\Framework;
  * @uses \Ergebnis\VersionConstraint\Composer\NotEqualVersionConstraint
  * @uses \Ergebnis\VersionConstraint\Composer\OrConstraint
  * @uses \Ergebnis\VersionConstraint\Composer\OrSeparator
+ * @uses \Ergebnis\VersionConstraint\Composer\PreferSimplerAndConstraint
  * @uses \Ergebnis\VersionConstraint\Composer\SingleVersionConstraintParser
  * @uses \Ergebnis\VersionConstraint\Composer\SortDirection
  * @uses \Ergebnis\VersionConstraint\Composer\StabilityFlag
@@ -253,6 +255,46 @@ final class OrConstraintTest extends Framework\TestCase
         self::assertTrue($mutated->intervals()->equals($orConstraint->intervals()));
     }
 
+    public function testWithoutRedundantAndConstraintsThrowsInvalidAndConstraintPreferenceWhenAndConstraintPreferenceReturnsAndConstraintThatWasNotPassed(): void
+    {
+        $andConstraintPreference = new class() implements Composer\AndConstraintPreference {
+            public function preferred(
+                Composer\AndConstraint $andConstraint,
+                Composer\AndConstraint ...$andConstraints
+            ): Composer\AndConstraint {
+                return Composer\AndConstraint::fromString($andConstraint->toString());
+            }
+        };
+
+        $orConstraint = Composer\OrConstraint::fromString('>=1.0 <2.0 || ^1.0');
+
+        $this->expectException(Composer\InvalidAndConstraintPreference::class);
+
+        $orConstraint->withoutRedundantAndConstraints($andConstraintPreference);
+    }
+
+    public function testWithoutRedundantAndConstraintsKeepsAndConstraintThatAndConstraintPreferenceReturns(): void
+    {
+        $andConstraintPreference = new class() implements Composer\AndConstraintPreference {
+            public function preferred(
+                Composer\AndConstraint $andConstraint,
+                Composer\AndConstraint ...$andConstraints
+            ): Composer\AndConstraint {
+                if ([] === $andConstraints) {
+                    return $andConstraint;
+                }
+
+                return $andConstraints[\count($andConstraints) - 1];
+            }
+        };
+
+        $orConstraint = Composer\OrConstraint::fromString('^1.0 || >=1.0 <2.0 || ^2.0 || ~1.0');
+
+        $mutated = $orConstraint->withoutRedundantAndConstraints($andConstraintPreference);
+
+        self::assertSame('^2.0 || ~1.0', $mutated->toString());
+    }
+
     /**
      * @dataProvider provideValueWithoutRedundantAndConstraints
      */
@@ -260,7 +302,7 @@ final class OrConstraintTest extends Framework\TestCase
     {
         $orConstraint = Composer\OrConstraint::fromString($value);
 
-        self::assertSame($orConstraint, $orConstraint->withoutRedundantAndConstraints());
+        self::assertSame($orConstraint, $orConstraint->withoutRedundantAndConstraints(new Composer\PreferSimplerAndConstraint()));
     }
 
     /**
@@ -309,7 +351,7 @@ final class OrConstraintTest extends Framework\TestCase
     ): void {
         $orConstraint = Composer\OrConstraint::fromString($value);
 
-        $mutated = $orConstraint->withoutRedundantAndConstraints();
+        $mutated = $orConstraint->withoutRedundantAndConstraints(new Composer\PreferSimplerAndConstraint());
 
         self::assertNotSame($orConstraint, $mutated);
         self::assertSame($expectedValue, $mutated->toString());
@@ -322,7 +364,7 @@ final class OrConstraintTest extends Framework\TestCase
     {
         $orConstraint = Composer\OrConstraint::fromString($value);
 
-        $mutated = $orConstraint->withoutRedundantAndConstraints();
+        $mutated = $orConstraint->withoutRedundantAndConstraints(new Composer\PreferSimplerAndConstraint());
 
         self::assertTrue($mutated->intervals()->equals($orConstraint->intervals()));
     }
@@ -387,6 +429,18 @@ final class OrConstraintTest extends Framework\TestCase
             ],
             'and-constraints-covering-same-versions' => [
                 '^1.0 || ^1.0',
+                '^1.0',
+            ],
+            'and-constraints-covering-same-versions-with-fewer-single-version-constraints-later' => [
+                '>=1.0 <2.0 || ^1.0',
+                '^1.0',
+            ],
+            'and-constraints-covering-same-versions-with-shorter-and-constraint-later' => [
+                '^1.0.0 || ^1.0',
+                '^1.0',
+            ],
+            'and-constraints-covering-same-versions-with-simplest-and-constraint-last' => [
+                '^1.0.0 || >=1.0 <2.0 || ^1.0',
                 '^1.0',
             ],
             'and-constraints-covering-same-versions-written-differently' => [
