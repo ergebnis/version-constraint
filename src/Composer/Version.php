@@ -162,10 +162,11 @@ final class Version
     {
         $normalizedVersion = $this->normalizedVersion->toString();
 
-        if (
-            0 === \strpos($normalizedVersion, 'dev-')
-            || '-dev' === \substr($normalizedVersion, -4)
-        ) {
+        if (0 === \strpos($normalizedVersion, 'dev-')) {
+            return Stability::dev();
+        }
+
+        if ('-dev' === \substr($normalizedVersion, -4)) {
             return Stability::dev();
         }
 
@@ -321,10 +322,11 @@ final class Version
         array $matches,
         string $group
     ): string {
-        if (
-            !\array_key_exists($group, $matches)
-            || '' === $matches[$group]
-        ) {
+        if (!\array_key_exists($group, $matches)) {
+            return '.0';
+        }
+
+        if ('' === $matches[$group]) {
             return '.0';
         }
 
@@ -380,10 +382,11 @@ final class Version
             return 'beta';
         }
 
-        if (
-            'p' === $stability
-            || 'pl' === $stability
-        ) {
+        if ('p' === $stability) {
+            return 'patch';
+        }
+
+        if ('pl' === $stability) {
             return 'patch';
         }
 

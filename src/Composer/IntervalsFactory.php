@@ -162,10 +162,16 @@ final class IntervalsFactory
             $value,
         );
 
-        if (
-            !self::isEmpty($matches, 1)
-            || !self::isEmpty($matches, 2)
-        ) {
+        if (!self::isEmpty($matches, 1)) {
+            return [
+                self::single(
+                    '>=',
+                    '0.0.0.0-dev',
+                ),
+            ];
+        }
+
+        if (!self::isEmpty($matches, 2)) {
             return [
                 self::single(
                     '>=',
@@ -384,12 +390,46 @@ final class IntervalsFactory
 
         $low = self::normalize($matches['from']) . $stabilitySuffix;
 
-        if (
-            !self::isEmptyExceptZero($matches, 13)
-            || !self::isEmpty($matches, 15)
-            || !self::isEmpty($matches, 17)
-            || !self::isEmpty($matches, 18)
-        ) {
+        if (!self::isEmptyExceptZero($matches, 13)) {
+            return [
+                self::single(
+                    '>=',
+                    $low,
+                ),
+                self::single(
+                    '<=',
+                    self::normalize($matches['to']),
+                ),
+            ];
+        }
+
+        if (!self::isEmpty($matches, 15)) {
+            return [
+                self::single(
+                    '>=',
+                    $low,
+                ),
+                self::single(
+                    '<=',
+                    self::normalize($matches['to']),
+                ),
+            ];
+        }
+
+        if (!self::isEmpty($matches, 17)) {
+            return [
+                self::single(
+                    '>=',
+                    $low,
+                ),
+                self::single(
+                    '<=',
+                    self::normalize($matches['to']),
+                ),
+            ];
+        }
+
+        if (!self::isEmpty($matches, 18)) {
             return [
                 self::single(
                     '>=',

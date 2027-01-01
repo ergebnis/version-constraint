@@ -434,17 +434,19 @@ final class OrConstraint implements VersionConstraint
                 return Stability::dev();
             }
 
-            if (
-                'beta' === $matches['modifier']
-                || 'b' === $matches['modifier']
-            ) {
+            if ('beta' === $matches['modifier']) {
                 return Stability::beta();
             }
 
-            if (
-                'alpha' === $matches['modifier']
-                || 'a' === $matches['modifier']
-            ) {
+            if ('b' === $matches['modifier']) {
+                return Stability::beta();
+            }
+
+            if ('alpha' === $matches['modifier']) {
+                return Stability::alpha();
+            }
+
+            if ('a' === $matches['modifier']) {
                 return Stability::alpha();
             }
 
