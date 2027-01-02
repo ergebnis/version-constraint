@@ -596,7 +596,7 @@ final class IntervalsTest extends Framework\TestCase
     }
 
     /**
-     * @return array{numeric: list<array{0: string, 1: string, 2: string, 3: string}>, branches: array{names: list<string>, exclude: bool}}
+     * @return array{branches: array{exclude: bool, names: list<string>}, numeric: list<array{0: string, 1: string, 2: string, 3: string}>}
      */
     private static function composerIntervals(string $value): array
     {
@@ -629,7 +629,7 @@ final class IntervalsTest extends Framework\TestCase
     }
 
     /**
-     * @return array{numeric: list<array{0: string, 1: string, 2: string, 3: string}>, branches: array{names: list<string>, exclude: bool}}
+     * @return array{branches: array{exclude: bool, names: list<string>}, numeric: list<array{0: string, 1: string, 2: string, 3: string}>}
      */
     private static function intervals(Composer\Intervals $intervals): array
     {
