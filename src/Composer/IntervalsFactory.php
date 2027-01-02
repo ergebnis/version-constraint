@@ -812,7 +812,8 @@ final class IntervalsFactory
 
                 if (
                     0 !== $start->version()->compare($end->version())
-                    || ('>' !== $start->operator()->toString() || '<=' !== $end->operator()->toString()) && ('>=' !== $start->operator()->toString() || '<' !== $end->operator()->toString())
+                    || ('>' !== $start->operator()->toString() || '<=' !== $end->operator()->toString())
+                    && ('>=' !== $start->operator()->toString() || '<' !== $end->operator()->toString())
                 ) {
                     $numericIntervals[] = NumericInterval::create(
                         $start,
